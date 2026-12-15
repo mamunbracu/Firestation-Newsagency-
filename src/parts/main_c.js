@@ -40,7 +40,7 @@ const setP=(o,p,v)=>{const ks=p.split('.');let a=o;ks.slice(0,-1).forEach(k=>{if
 const F=(k,l,t='text',x={})=>({k,l,t,...x});
 const LINK_HELP='Use a page like #/contact or #/shop/stationery-and-school, a full https:// link, tel:+612… or mailto:…';
 const TABS=[
- {id:'overview',label:'Overview',icon:'grid',special:true},
+ {id:'overview',label:'Dashboard',icon:'chart',special:true},
  {id:'activity',label:'Activity log',icon:'activity',special:true},
  {id:'orders',label:'Orders',icon:'shopbag',special:true},
  {sep:true},
@@ -66,7 +66,7 @@ const TABS=[
  {id:'shop',label:'Shop categories',icon:'cart',hint:'Stationery, lottery, magazines, newspapers, confectionery, supermarket, wholesale… add as many as you like.',fields:[
    {t:'group',l:'Online shop & checkout',fields:[F('shop.settings.enabled','Online shopping cart on','toggle'),F('shop.settings.orderEmail','Orders email (receives order emails)'),F('shop.settings.pickup','Click & collect','toggle'),F('shop.settings.pickupNote','Pickup note'),F('shop.settings.delivery','Local delivery','toggle'),F('shop.settings.deliveryFee','Delivery fee ($)'),F('shop.settings.freeOver','Free delivery over ($, 0 = never)'),F('shop.settings.postcodes','Delivery postcodes (comma separated)'),F('shop.settings.deliveryNote','Delivery note'),F('shop.settings.minOrder','Minimum order ($)'),F('shop.settings.payInStore','Payment: pay in store','toggle'),F('shop.settings.paypal','Payment: PayPal & cards','toggle'),F('shop.settings.paypalClientId','PayPal Client ID (Live)','text',{h:'From developer.paypal.com → Apps & Credentials → your Live app. Cards are accepted through PayPal.'}),F('shop.settings.bank','Payment: bank transfer','toggle'),F('shop.settings.bankDetails','Bank details shown after ordering','textarea'),F('shop.settings.terms','Checkout small print','textarea')]},
    F('shop.eyebrow','Small label'),F('shop.title','Title'),F('shop.subtitle','Intro','textarea'),
-   F('shop.items','Categories (aisles)','list',{title:'title',item:[F('title','Name'),F('id','Page address','text',{h:'Used in the link: #/shop/this-address. Lowercase words with dashes.'}),F('desc','Description','textarea'),F('icon','Icon','icon'),F('art','Illustration (shown when there is no photo)','art'),F('color','Colour','color'),F('noCart','In store only (no online orders)','toggle'),F('img','Photo (optional)','image'),F('link','Send to another page instead (optional)','text',{h:'Leave empty to open this category\'s product page. Example: #/lotto'}),F('products','Products in this aisle','list',{title:'name',item:[F('name','Product name'),F('desc','Short description','textarea'),F('price','Price (e.g. $4.50) — items with a price can be bought online'),F('tag','Badge (optional, e.g. New, Popular)'),F('art','Illustration','art'),F('img','Photo (optional — replaces the illustration)','image')],make:()=>({name:'New product',desc:'',price:'',tag:'',art:'store',img:''})})],make:()=>({id:'new-aisle-'+Date.now().toString(36).slice(-4),icon:'star',title:'New aisle',desc:'',art:'store',img:'',color:'#d7261e',link:'',products:[]})})
+   F('shop.items','Categories (aisles)','list',{title:'title',item:[F('title','Name'),F('id','Page address','text',{h:'Used in the link: #/shop/this-address. Lowercase words with dashes.'}),F('desc','Description','textarea'),F('icon','Icon','icon'),F('art','Card icon','art'),F('color','Colour','color'),F('noCart','In store only (no online orders)','toggle'),F('img','Photo (optional)','image'),F('link','Send to another page instead (optional)','text',{h:'Leave empty to open this category\'s product page. Example: #/lotto'}),F('products','Products in this aisle','list',{title:'name',item:[F('name','Product name'),F('desc','Short description','textarea'),F('price','Price (e.g. $4.50) — items with a price can be bought online'),F('tag','Badge (optional, e.g. New, Popular)'),F('show','Product card shows','select',{o:[['icon','Icon'],['image','Image (photo)']]}),F('art','Icon','art'),F('img','Image (used when "Image" is chosen)','image')],make:()=>({name:'New product',desc:'',price:'',tag:'',show:'icon',art:'store',img:''})})],make:()=>({id:'new-aisle-'+Date.now().toString(36).slice(-4),icon:'star',title:'New aisle',desc:'',art:'store',img:'',color:'#d7261e',link:'',products:[]})})
  ]},
  {id:'lotto',label:'Lotto & scratchies',icon:'ticket',hint:'Each game is a flip card: artwork and draw days on the front, how to play on the back. Draw days like "Monday, Wednesday & Friday" or "Every day" power the "Draw today" badges.',fields:[
    {t:'group',l:'Home page "Play the draw" tiles',fields:[F('lotto.drawEyebrow','Small label'),F('lotto.drawTitle','Title'),F('lotto.drawNote','Line under each game')]},
@@ -117,10 +117,10 @@ const meta=()=>ls.json(LS_META,{});const setMeta=o=>ls.set(LS_META,JSON.stringif
 /* =====================================================================
    3D STAFF LOGIN (Three.js) + timed loader
    ===================================================================== */
-const LS_LOADSECS='fsn_login_secs';
+const LS_LOADSECS='fsn_login_secs_v2';
 const Login3D={
   el:null,three:null,
-  secs(){const v=parseInt(ls.get(LS_LOADSECS,'30'),10);return isNaN(v)?30:Math.max(0,Math.min(120,v))},
+  secs(){const v=parseFloat(ls.get(LS_LOADSECS,'2'));return isNaN(v)?2:Math.max(1,Math.min(10,v))},
   open(){
     if(this.el)return;
     const fbMode=FB.on,el=document.createElement('div');el.className='l3d';el.setAttribute('role','dialog');el.setAttribute('aria-label','Staff login');
@@ -167,10 +167,10 @@ const Login3D={
       fg.style.strokeDashoffset=100-v;pct.textContent=v+'%';bar.style.width=v+'%';left.textContent=p<1?Math.ceil((dur-(t-t0))/1000)+'s left':'Ready';
       const si=Math.min(4,Math.floor(e*5));step.textContent=names[si];items.forEach((li,i)=>{li.classList.toggle('done',i<si||p>=1);li.classList.toggle('now',i===si&&p<1)});
       this.three&&this.three.progress(e);
-      if(p<1)requestAnimationFrame(loop);else setTimeout(()=>this.finish(),500)};
+      if(p<1)requestAnimationFrame(loop);else setTimeout(()=>this.finish(),150)};
     requestAnimationFrame(loop);
   },
-  finish(){this.loading=false;const el=this.el;el.classList.add('done');setTimeout(()=>{this.close(true);Admin.mount();renderPage()},700)},
+  finish(){this.loading=false;const el=this.el;el.classList.add('done');setTimeout(()=>{this.close(true);Admin.mount();renderPage()},250)},
   close(keep){
     const el=this.el;if(!el)return;this.el=null;removeEventListener('keydown',this.kd);removeEventListener('keydown',this.kp);
     el.classList.remove('show');setTimeout(()=>{this.three&&this.three.dispose();this.three=null;el.remove();if(!$('.adm-drawer'))document.body.classList.remove('lock')},450);
@@ -232,7 +232,7 @@ const Admin={
   isAuthed(){return FB.on?!!FB.user:sessionStorage.getItem(SS_AUTH)==='1'},
   pin(){return ls.get(LS_PIN)||DEFAULT_PIN},
   open(){if(this.root&&$('.adm-drawer',this.root))return;this.mount()},
-  close(force){const d=$('.adm-drawer',this.root),o=$('.adm-overlay',this.root);if(!force&&this.dirty&&!confirm('You have unsaved changes. Close anyway? (They stay in the preview until you reload.)'))return;this.flushEdits();d&&d.classList.remove('show');o&&o.classList.remove('show');setTimeout(()=>{this.root.innerHTML='';this.fab()},350);if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search)},
+  close(force){const d=$('.adm-drawer',this.root),o=$('.adm-overlay',this.root);if(!force&&this.dirty&&!confirm('You have unsaved changes. Go back to the website without saving? (They stay until you reload.)'))return;document.body.classList.remove('adm-full','lock');this.flushEdits();d&&d.classList.remove('show');o&&o.classList.remove('show');setTimeout(()=>{this.root.innerHTML='';this.fab()},350);if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search)},
   fab(){if(!this.isAuthed()||!this.root)return;const f=document.createElement('div');f.className='adm-fab';f.innerHTML=`<button type="button">${icon('edit')} Edit website<span class="adm-badge" data-badge></span></button>`;f.onclick=()=>{f.remove();this.mount()};this.root.appendChild(f);this.updateBadge()},
   async mount(){
     this.root=$('#admin-root');this.root.innerHTML='';
@@ -243,6 +243,7 @@ const Admin={
     this.root.append(ov,d);this.authed=this.isAuthed();
     if(!this.snapshot)this.snapshot=clone(C);
     this.authed?this.renderPanel(d):this.renderLogin(d);
+    document.body.classList.add('adm-full','lock');scrollTo(0,0);
     requestAnimationFrame(()=>{ov.classList.add('show');d.classList.add('show')});
   },
   authChanged(){if(!this.root)return;const d=$('.adm-drawer',this.root);if(!d)return;const a=this.isAuthed();if(a!==this.authed){this.authed=a;if(a){Activity.add('login',`${this.who()} signed in`);this.renderPanel(d)}else this.renderLogin(d)}},
@@ -269,9 +270,9 @@ const Admin={
       <button class="adm-ib" data-bell aria-label="Notifications" title="Notifications">${icon('bell')}<span class="adm-badge" data-badge></span></button>
       <button class="adm-ib" data-theme-toggle aria-label="Colour theme" title="Colour theme">${icon('palette')}</button>
       <button class="adm-ib" data-out title="Sign out" aria-label="Sign out">${icon('logout')}</button>
-      <button class="adm-ib" data-x aria-label="Close editor">${icon('x')}</button></div>
+      <button class="adm-back" data-x type="button" title="Back to the website">${icon('left')}<span>Back to website</span></button></div>
      <div class="adm-body"><div class="adm-scrim"></div><nav class="adm-tabs">${TABS.map(t=>t.sep?'<div class="sep"></div>':`<button type="button" data-tab="${t.id}" class="${t.id===this.tab?'on':''}">${icon(t.icon)}${esc(t.label)}</button>`).join('')}</nav><div class="adm-main"></div></div>
-     <div class="adm-foot"><span class="status"><i></i><span>All changes saved</span></span><button class="adm-btn" data-preview>${icon('eye')} Preview</button><button class="adm-btn" data-discard>Discard</button><button class="adm-btn pri" data-save>${icon('save')} Save changes</button></div>`;
+     <div class="adm-foot"><span class="status"><i></i><span>All changes saved</span></span><button class="adm-btn" data-discard>Discard</button><button class="adm-btn pri" data-save>${icon('save')} Save changes</button></div>`;
     $('[data-x]',d).onclick=()=>this.close();
     $('[data-theme-toggle]',d).onclick=toggleTheme;
     $('[data-bell]',d).onclick=e=>{e.stopPropagation();this.toggleNotifs()};
@@ -281,7 +282,6 @@ const Admin={
     $('.adm-tabs',d).onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;this.flushEdits();this.tab=b.dataset.tab;$$('.adm-tabs button',d).forEach(x=>x.classList.toggle('on',x===b));menu(false);this.renderTab()};
     $('[data-save]',d).onclick=()=>this.save();
     $('[data-discard]',d).onclick=()=>{if(!this.dirty)return toast('Nothing to discard.');if(!confirm('Discard all unsaved changes?'))return;this.pending={};C=clone(this.snapshot);this.dirty=false;this.status();renderAll();this.renderTab();Activity.add('discard','Discarded unsaved changes')};
-    $('[data-preview]',d).onclick=()=>{const was=this.dirty;this.dirty=false;this.close();this.dirty=was};
     this.renderTab();this.status();this.updateBadge();
   },
   updateBadge(){const n=Notify.unread();$$('[data-badge]').forEach(b=>b.textContent=n?(n>99?'99+':n):'')},
@@ -300,7 +300,7 @@ const Admin={
     const off=e=>{if(!p.isConnected){removeEventListener('click',off);return}if(!p.contains(e.target)&&!e.target.closest('[data-bell]')){p.remove();removeEventListener('click',off)}};
     setTimeout(()=>addEventListener('click',off),0);
   },
-  status(){const s=$('.adm-foot .status',this.root);if(!s)return;s.classList.toggle('dirty',this.dirty);$('span',s).textContent=this.dirty?'Unsaved changes — live preview shown behind':'All changes saved'},
+  status(){const s=$('.adm-foot .status',this.root);if(!s)return;s.classList.toggle('dirty',this.dirty);$('span',s).textContent=this.dirty?'Unsaved changes — press Save':'All changes saved'},
   changed(label){
     this.dirty=true;this.status();
     const t=(TABS.find(x=>x.id===this.tab)||{}).label||'Content';(this.pending[t]=this.pending[t]||new Set()).add(label||'content');
@@ -326,15 +326,88 @@ const Admin={
     if(t.id==='data'){main.appendChild(this.dataTab());return}
     const box=document.createElement('div');t.fields.forEach(f=>box.appendChild(this.field(f,C)));main.appendChild(box);
   },
-  overview(main){
-    const m=meta(),acts=Activity.list(),size=JSON.stringify(C).length,today=acts.filter(a=>Date.now()-a.t<864e5).length;
-    const k=(ic,val,lab,c)=>`<div class="kpi" style="--k:${c}">${icon(ic)}<b>${esc(val)}</b><small>${esc(lab)}</small></div>`;
-    main.innerHTML=`<h3>Good ${sydParts().h<12?'morning':sydParts().h<17?'afternoon':'evening'} 👋</h3><p class="hint">${esc(C.brand.name)} · ${esc(openStatus().text)} · ${FB.on?'Live mode — saving publishes instantly.':'Local mode — save, then download the website to publish.'}</p>
-    <div class="kpis">${k('save',this.dirty?'Unsaved':'Saved','Current status',this.dirty?'#f59e0b':'#16a34a')}${k('clock',m.savedAt?ago(m.savedAt):'Never','Last saved','#0d9488')}${k('globe',m.publishedAt?ago(m.publishedAt):'Not yet','Last published','#d7261e')}${k('activity',today,'Changes in 24 h','#2563eb')}${k('bell',Notify.unread(),'Unread notifications','#db2777')}${k('cart',C.shop.items.length+' / '+C.shop.items.reduce((n,c)=>n+(c.products||[]).length,0),'Aisles / products','#f97316')}${k('ticket',C.lotto.games.length,'Lotto games','#7c3aed')}${k('database',(size/1024).toFixed(0)+' KB','Content size','#475569')}</div>
-    <div class="qa"><button class="adm-btn pri" data-go="data">${icon('download')} Publish / download</button><button class="adm-btn" data-go="hero">${icon('star')} Edit hero</button><button class="adm-btn" data-go="shop">${icon('cart')} Shop categories</button><button class="adm-btn" data-go="lotto">${icon('ticket')} Lotto games</button><button class="adm-btn" data-go="hours">${icon('clock')} Opening hours</button><button class="adm-btn" data-go="news">${icon('news')} New announcement</button></div>
-    <fieldset class="adm-group"><legend>Recent activity</legend>${this.actHTML(acts.slice(0,8))}<button class="adm-btn sm" data-go="activity" style="margin:6px 0 12px">${icon('activity')} View full activity log</button></fieldset>`;
-    $$('[data-go]',main).forEach(b=>b.onclick=()=>{this.tab=b.dataset.go;$$('.adm-tabs button',this.root).forEach(x=>x.classList.toggle('on',x.dataset.tab===this.tab));this.renderTab()});
+  async loadOrders(){if(FB.on&&FB.user){const qs=await FB.db.collection('orders').orderBy('date','desc').limit(500).get();return qs.docs.map(d=>d.data())}return ls.json(LS_ORDERS,[])},
+  async setOrderStatus(id,st){if(FB.on&&FB.user){await FB.db.collection('orders').doc(id).update({status:st})}else{const l=ls.json(LS_ORDERS,[]),o=l.find(x=>x.id===id);if(o){o.status=st;ls.set(LS_ORDERS,JSON.stringify(l))}}Activity.add('edit',`Order ${id} marked ${st}`)},
+  dashPeriod:'30',dashQ:'',dashSt:'',dashN:25,
+  async overview(main){
+    main.innerHTML=`<p class="hint">Loading dashboard…</p>`;
+    let all=[];try{all=await this.loadOrders()}catch(e){main.innerHTML=`<p class="adm-err">Could not load orders: ${esc(e.message)}</p>`;return}
+    this.drawDash(main,all);
   },
+  drawDash(main,all){
+    const SC={new:'#d7261e',preparing:'#f59e0b',ready:'#2563eb',completed:'#16a34a',cancelled:'#6b7280'},ST=Object.keys(SC);
+    const P=this.dashPeriod,DAY=864e5,now=Date.now(),sod=(t=>{const d=new Date(t);d.setHours(0,0,0,0);return +d})(now);
+    const span=P==='today'?DAY:P==='all'?Infinity:+P*DAY,from=P==='today'?sod:P==='all'?0:sod-(+P-1)*DAY;
+    const inP=o=>o.date>=from,prevFrom=P==='today'?sod-DAY:from-span;
+    const live=o=>o.status!=='cancelled',L=all.filter(inP),A=L.filter(live),prev=P==='all'?[]:all.filter(o=>o.date>=prevFrom&&o.date<from&&live(o));
+    const sum=(l,f)=>l.reduce((n,o)=>n+(+f(o)||0),0);
+    const rev=sum(A,o=>o.total),prevRev=sum(prev,o=>o.total),items=sum(A,o=>o.items.reduce((n,i)=>n+i.qty,0)),aov=A.length?rev/A.length:0;
+    const paid=sum(A.filter(o=>o.payment&&o.payment.status==='paid'),o=>o.total),gst=rev/11,deliv=sum(A,o=>o.delivery),goods=sum(A,o=>o.subtotal),canc=sum(L.filter(o=>!live(o)),o=>o.total);
+    const open=all.filter(o=>['new','preparing','ready'].includes(o.status));
+    const delta=(a,b)=>P==='all'?'':b?`<em class="${a>=b?'up':'down'}">${a>=b?'▲':'▼'} ${Math.abs(Math.round((a-b)/b*100))}%</em>`:a?'<em class="up">▲ new</em>':'';
+    const card=(ic,v,l,c,ex='')=>`<div class="dk" style="--k:${c}"><span class="dk-i">${icon(ic)}</span><div><small>${l}</small><b>${v}</b>${ex}</div></div>`;
+    // time series
+    let buckets=[];
+    if(P==='today'){for(let h=7;h<=20;h++)buckets.push({l:(h%12||12)+(h<12?'a':'p'),t0:sod+h*36e5,t1:sod+(h+1)*36e5})}
+    else{const n=P==='all'?30:+P,step=n>31?7:1,cnt=Math.ceil(n/step);for(let i=cnt-1;i>=0;i--){const t0=sod-(i*step+step-1)*DAY,t1=sod-(i*step)*DAY+DAY;buckets.push({l:new Date(step>1?t0:t0).toLocaleDateString('en-AU',{day:'numeric',month:'short'}),t0,t1})}}
+    buckets.forEach(b=>{const os=all.filter(o=>live(o)&&o.date>=b.t0&&o.date<b.t1);b.v=sum(os,o=>o.total);b.n=os.length});
+    const byCat={},byProd={};A.forEach(o=>o.items.forEach(i=>{byCat[i.cat||'Other']=(byCat[i.cat||'Other']||0)+i.qty*i.price;const p=byProd[i.name]||(byProd[i.name]={q:0,v:0,cat:i.cat});p.q+=i.qty;p.v+=i.qty*i.price}));
+    const stCount=ST.map(s=>[s,L.filter(o=>o.status===s).length,SC[s]]).filter(x=>x[1]);
+    const pm={};A.forEach(o=>{const m=(o.payment&&o.payment.method)||'other';pm[m]=(pm[m]||0)+o.total});
+    const PMC={store:'#0d9488',paypal:'#2563eb',bank:'#7c3aed',other:'#6b7280'},PML={store:'Pay in store',paypal:'PayPal / card',bank:'Bank transfer',other:'Other'};
+    const ful=[['Click & collect',A.filter(o=>o.fulfilment.type!=='delivery').length,'#f59e0b'],['Delivery',A.filter(o=>o.fulfilment.type==='delivery').length,'#d7261e']].filter(x=>x[1]);
+    const hist=all.filter(o=>(!this.dashSt||o.status===this.dashSt)&&(!this.dashQ||(o.id+' '+o.customer.name+' '+o.customer.phone+' '+o.items.map(i=>i.name).join(' ')).toLowerCase().includes(this.dashQ.toLowerCase())));
+    const pl={today:'Today','7':'7 days','30':'30 days','90':'90 days',all:'All time'};
+    const stSel=(o)=>`<select class="ds-st" data-ost="${esc(o.id)}" style="--s:${SC[o.status]||'#999'}">${ST.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select>`;
+    main.innerHTML=`<div class="dash">
+    <div class="dash-top"><div><h3>Good ${sydParts().h<12?'morning':sydParts().h<17?'afternoon':'evening'} 👋</h3><p class="hint">${esc(C.brand.name)} · ${esc(openStatus().text)}${FB.on?'':' · Showing orders placed in this browser (turn on live mode for all orders)'}</p></div>
+     <div class="dash-per">${Object.entries(pl).map(([k,l])=>`<button type="button" data-per="${k}" class="${k===P?'on':''}">${l}</button>`).join('')}</div></div>
+    <div class="dks">${card('card',money(rev),'Sales ('+pl[P].toLowerCase()+')','#d7261e',delta(rev,prevRev))}${card('shopbag',A.length,'Orders','#2563eb',delta(A.length,prev.length))}${card('chart',money(aov),'Average order','#7c3aed')}${card('box',items,'Items sold','#0d9488')}${card('clock',open.length,'Current orders','#f59e0b',open.filter(o=>o.status==='new').length?`<em class="nw">${open.filter(o=>o.status==='new').length} new</em>`:'')}${card('check',money(paid),'Paid online','#16a34a')}</div>
+    <div class="dgrid">
+     <div class="dc span2"><div class="dc-h"><b>${icon('chart')} Sales</b><small>${P==='today'?'by hour':P==='all'?'last 30 days':P==='90'?'by week':'by day'}</small></div>${this.barChart(buckets)}</div>
+     <div class="dc"><div class="dc-h"><b>${icon('shopbag')} Orders by status</b></div>${this.donut(stCount.map(([s,n,c])=>[s[0].toUpperCase()+s.slice(1),n,c]),L.length,'orders')}</div>
+     <div class="dc"><div class="dc-h"><b>${icon('grid')} Sales by category</b></div>${this.hbars(Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([k,v])=>[k,v,(C.shop.items.find(c=>c.title===k)||{}).color||'#d7261e']))}</div>
+     <div class="dc"><div class="dc-h"><b>${icon('card')} Payment methods</b></div>${this.donut(Object.entries(pm).map(([k,v])=>[PML[k]||k,v,PMC[k]||'#6b7280']),rev,'',true)}</div>
+     <div class="dc"><div class="dc-h"><b>${icon('truck')} Collect vs delivery</b></div>${this.donut(ful,A.length,'orders')}</div>
+     <div class="dc span2"><div class="dc-h"><b>${icon('star')} Top products</b><small>${pl[P]}</small></div>${Object.keys(byProd).length?`<table class="dt"><thead><tr><th>Product</th><th>Category</th><th class="r">Qty</th><th class="r">Sales</th></tr></thead><tbody>${Object.entries(byProd).sort((a,b)=>b[1].v-a[1].v).slice(0,8).map(([n,p])=>`<tr><td><b>${esc(n)}</b></td><td>${esc(p.cat||'')}</td><td class="r">${p.q}</td><td class="r">${money(p.v)}</td></tr>`).join('')}</tbody></table>`:this.noData()}</div>
+     <div class="dc"><div class="dc-h"><b>${icon('database')} Finance</b><small>${pl[P]}</small></div><ul class="fin">
+      <li><span>Products sold</span><b>${money(goods)}</b></li><li><span>Delivery fees</span><b>${money(deliv)}</b></li><li class="tot"><span>Total sales</span><b>${money(rev)}</b></li>
+      <li><span>GST included (1/11)</span><b>${money(gst)}</b></li><li><span>Sales excl. GST</span><b>${money(rev-gst)}</b></li>
+      <li><span>Paid online</span><b class="g">${money(paid)}</b></li><li><span>To collect in store / bank</span><b class="o">${money(rev-paid)}</b></li><li><span>Cancelled orders</span><b class="m">${money(canc)}</b></li></ul>
+      <button type="button" class="adm-btn sm" data-csv-o>${icon('download')} Export orders (CSV)</button></div>
+    </div>
+    <div class="dc"><div class="dc-h"><b>${icon('clock')} Current orders</b><small>${open.length} to prepare or hand over</small></div>
+     ${open.length?`<div class="co-cards">${open.map(o=>`<div class="coc" style="--s:${SC[o.status]}"><div class="coc-h"><b>${esc(o.id)}</b><span>${esc(ago(o.date))}</span></div><p><b>${esc(o.customer.name)}</b> · <a href="tel:${esc(o.customer.phone)}">${esc(o.customer.phone)}</a></p><p class="coc-i">${o.items.map(i=>`${i.qty}× ${esc(i.name)}`).join(', ')}</p><div class="coc-f"><span>${o.fulfilment.type==='delivery'?icon('truck')+' Delivery':icon('shopbag')+' Collect'} · <b>${money(o.total)}</b> ${o.payment.status==='paid'?'<em class="pd">PAID</em>':'<em class="tp">TO PAY</em>'}</span>${stSel(o)}</div></div>`).join('')}</div>`:this.noData('No current orders — all caught up.')}</div>
+    <div class="dc"><div class="dc-h"><b>${icon('activity')} Order history</b><small>${all.length} orders in total</small></div>
+     <div class="dh-tools"><input type="search" placeholder="Search order, customer, phone or product…" value="${esc(this.dashQ)}" data-dq><select data-ds><option value="">All statuses</option>${ST.map(s=>`<option ${s===this.dashSt?'selected':''}>${s}</option>`).join('')}</select></div>
+     ${hist.length?`<div class="dt-wrap"><table class="dt"><thead><tr><th>Date</th><th>Order</th><th>Customer</th><th>Items</th><th>Type</th><th>Payment</th><th class="r">Total</th><th>Status</th></tr></thead><tbody>${hist.slice(0,this.dashN).map(o=>`<tr><td>${new Date(o.date).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}<small>${new Date(o.date).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'})}</small></td><td><b>${esc(o.id)}</b></td><td>${esc(o.customer.name)}<small>${esc(o.customer.phone)}</small></td><td>${o.items.reduce((n,i)=>n+i.qty,0)}<small title="${esc(o.items.map(i=>i.qty+'× '+i.name).join(', '))}">${esc(o.items[0]?o.items[0].name:'')}${o.items.length>1?' +'+(o.items.length-1):''}</small></td><td>${o.fulfilment.type==='delivery'?'Delivery':'Collect'}</td><td>${esc(PML[o.payment.method]||o.payment.method)}<small>${o.payment.status==='paid'?'Paid':'To pay'}</small></td><td class="r"><b>${money(o.total)}</b></td><td>${stSel(o)}</td></tr>`).join('')}</tbody></table></div>${hist.length>this.dashN?`<button type="button" class="adm-btn sm" data-more style="margin-top:10px">Show more (${hist.length-this.dashN} left)</button>`:''}`:this.noData(all.length?'No orders match your search.':'No orders yet. Orders from the online shop will appear here.')}</div>
+    <div class="dc"><div class="dc-h"><b>${icon('globe')} Website</b></div>
+     <div class="qa"><button class="adm-btn pri" data-go="data">${icon('download')} Publish / download</button><button class="adm-btn" data-go="shop">${icon('cart')} Products</button><button class="adm-btn" data-go="hero">${icon('star')} Home banner</button><button class="adm-btn" data-go="hours">${icon('clock')} Opening hours</button><button class="adm-btn" data-go="news">${icon('news')} News</button><button class="adm-btn" data-go="activity">${icon('activity')} Activity log</button></div>
+     <p class="hint" style="margin:10px 0 0">${C.shop.items.length} aisles · ${C.shop.items.reduce((n,c)=>n+(c.products||[]).length,0)} products · ${this.dirty?'<b style="color:#f59e0b">unsaved changes</b>':'all changes saved'} · last saved ${meta().savedAt?ago(meta().savedAt):'never'}</p></div>
+    </div>`;
+    $$('[data-per]',main).forEach(b=>b.onclick=()=>{this.dashPeriod=b.dataset.per;this.drawDash(main,all)});
+    $$('[data-go]',main).forEach(b=>b.onclick=()=>{this.tab=b.dataset.go;$$('.adm-tabs button',this.root).forEach(x=>x.classList.toggle('on',x.dataset.tab===this.tab));this.renderTab()});
+    $$('[data-ost]',main).forEach(s=>s.onchange=async()=>{try{await this.setOrderStatus(s.dataset.ost,s.value)}catch(e){return toast('Could not update: '+e.message)}const o=all.find(x=>x.id===s.dataset.ost);if(o)o.status=s.value;const y=main.scrollTop;this.drawDash(main,all);main.scrollTop=y;toast(`Order ${s.dataset.ost} → ${s.value}`)});
+    const q=$('[data-dq]',main);q.oninput=()=>{this.dashQ=q.value;clearTimeout(this._dq);this._dq=setTimeout(()=>{const y=main.scrollTop;this.drawDash(main,all);main.scrollTop=y;const i=$('[data-dq]',main);i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
+    $('[data-ds]',main).onchange=e=>{this.dashSt=e.target.value;const y=main.scrollTop;this.drawDash(main,all);main.scrollTop=y};
+    const mo=$('[data-more]',main);mo&&(mo.onclick=()=>{this.dashN+=25;const y=main.scrollTop;this.drawDash(main,all);main.scrollTop=y});
+    $('[data-csv-o]',main).onclick=()=>{const rows=[['Date','Order','Customer','Phone','Email','Items','Type','Payment','Paid','Subtotal','Delivery','Total','GST','Status']].concat(all.map(o=>[new Date(o.date).toLocaleString('en-AU'),o.id,o.customer.name,o.customer.phone,o.customer.email,o.items.map(i=>i.qty+'x '+i.name).join('; '),o.fulfilment.type,o.payment.method,o.payment.status==='paid'?'yes':'no',o.subtotal,o.delivery,o.total,o.gst,o.status]));dl(new Blob([rows.map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}),'orders-'+todayIso()+'.csv')};
+  },
+  noData(t){return `<div class="dc-empty">${icon('chart')}<span>${esc(t||'No sales in this period yet.')}</span></div>`},
+  barChart(B){
+    const max=Math.max(...B.map(b=>b.v),0);if(!max)return this.noData();
+    const W=640,H=220,pl=46,pb=26,pt=12,bw=(W-pl-8)/B.length,nice=(m=>{const p=Math.pow(10,Math.floor(Math.log10(m))),f=m/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p})(max),ticks=[0,.25,.5,.75,1];
+    const y=v=>pt+(H-pt-pb)*(1-v/nice),every=Math.ceil(B.length/10);
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales chart">${ticks.map(t=>`<line x1="${pl}" x2="${W-4}" y1="${y(nice*t)}" y2="${y(nice*t)}" class="gl"/><text x="${pl-6}" y="${y(nice*t)+4}" text-anchor="end" class="ax">$${nice*t>=1000?(nice*t/1000)+'k':Math.round(nice*t)}</text>`).join('')}
+     ${B.map((b,i)=>{const x=pl+i*bw+bw*.18,w=bw*.64,h=H-pb-y(b.v);return `<g class="bar"><rect x="${x}" y="${y(b.v)}" width="${w}" height="${Math.max(0,h)}" rx="${Math.min(5,w/3)}" style="animation-delay:${i*25}ms"><title>${b.l}: ${money(b.v)} · ${b.n} order${b.n===1?'':'s'}</title></rect>${b.v?`<text x="${x+w/2}" y="${y(b.v)-4}" text-anchor="middle" class="bv">${b.v>=1000?'$'+(b.v/1000).toFixed(1)+'k':'$'+Math.round(b.v)}</text>`:''}${i%every===0?`<text x="${x+w/2}" y="${H-8}" text-anchor="middle" class="ax">${b.l}</text>`:''}</g>`}).join('')}</svg>`;
+  },
+  donut(D,total,unit,isMoney){
+    const t=D.reduce((n,d)=>n+d[1],0);if(!t)return this.noData();
+    let a=0;const r=46,C2=2*Math.PI*r;
+    return `<div class="donut"><svg viewBox="0 0 120 120" role="img" aria-label="Breakdown chart"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--a-line)" stroke-width="16"/>${D.map(([l,v,c])=>{const len=v/t*C2,s=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${c}" stroke-width="16" stroke-dasharray="${len} ${C2-len}" stroke-dashoffset="${-a}" transform="rotate(-90 60 60)"><title>${l}: ${isMoney?money(v):v}</title></circle>`;a+=len;return s}).join('')}<text x="60" y="58" text-anchor="middle" class="dn-v">${isMoney?(t>=1000?'$'+(t/1000).toFixed(1)+'k':'$'+Math.round(t)):t}</text><text x="60" y="74" text-anchor="middle" class="dn-l">${isMoney?'total':esc(unit)}</text></svg>
+     <ul>${D.map(([l,v,c])=>`<li><i style="background:${c}"></i><span>${esc(l)}</span><b>${isMoney?money(v):v}</b><small>${Math.round(v/t*100)}%</small></li>`).join('')}</ul></div>`;
+  },
+  hbars(D){if(!D.length)return this.noData();const m=Math.max(...D.map(d=>d[1]));return `<div class="hb">${D.map(([l,v,c],i)=>`<div class="hb-r"><span>${esc(l)}</span><div><i style="width:${v/m*100}%;background:${c};animation-delay:${i*60}ms"></i></div><b>${money(v)}</b></div>`).join('')}</div>`},
   actHTML(list,grouped){
     if(!list.length)return '<p style="color:#8a837a;margin:8px 0 14px">No activity yet.</p>';
     let day='',h='<div class="act-list">';
@@ -374,7 +447,7 @@ const Admin={
       case 'strings':{wrap.innerHTML=`${lab}<textarea>${esc((val||[]).join('\n'))}</textarea><small>One item per line.</small>`;$('textarea',wrap).oninput=e=>set(e.target.value.split('\n').map(s=>s.trim()).filter(Boolean));break}
       case 'toggle':{wrap.innerHTML=`<label class="adm-tog"><input type="checkbox" ${f.k.endsWith('closed')?(val?'checked':''):(val!==false?'checked':'')}> ${esc(f.l)}</label>`;$('input',wrap).onchange=e=>set(e.target.checked);break}
       case 'color':{wrap.innerHTML=`${lab}<div class="adm-color"><input type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(val)?val:'#d7261e')}"><input type="text" value="${esc(val||'')}"></div>`;const[c,t]=$$('input',wrap);c.oninput=()=>{t.value=c.value;set(c.value)};t.oninput=()=>{if(/^#[0-9a-f]{6}$/i.test(t.value)){c.value=t.value;set(t.value)}};break}
-      case 'select':{wrap.innerHTML=`${lab}<select>${f.opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select>`;$('select',wrap).onchange=e=>set(e.target.value);break}
+      case 'select':{const OP=(f.opts||f.o).map(o=>Array.isArray(o)?o:[o,o]),cv=val==null||val===''?OP[0][0]:val;wrap.innerHTML=`${lab}<select>${OP.map(([v,l])=>`<option value="${esc(v)}" ${v===cv?'selected':''}>${esc(l)}</option>`).join('')}</select>`;$('select',wrap).onchange=e=>set(e.target.value);break}
       case 'art':case 'icon':{const isArt=f.t==='art';const draw=v=>{wrap.innerHTML=`${lab}<button type="button" class="adm-pickbtn"><span class="pv ${isArt?'':'ico-pv'}">${isArt?art(v):icon(v)}</span><span class="pn"><b>${esc(isArt?(ART[v]||{n:'Choose…'}).n:(v||'Choose…'))}</b><small>${isArt?'Illustration library':'Icon library'} · tap to search &amp; change</small></span>${icon('search')}</button>`;$('button',wrap).onclick=()=>Picker.open(isArt?'art':'icon',v,nv=>{set(nv);draw(nv)})};draw(val);break}
       case 'image':return this.imageField(lab,set,val);
       case 'list':return this.listField(f,obj,val);
@@ -417,7 +490,7 @@ const Admin={
   },
   takeFocus(f){const F=this.focus;if(!F)return undefined;if(f.k==='shop.items'){F.stage=1;return F.cat}if(f.k==='products'&&F.stage===1&&this._curItem===F.catObj){this.focus=null;setTimeout(()=>{const el=$$('.adm-item[open] .adm-item[open]',this.root).pop()||$$('.adm-item[open]',this.root)[0];el&&el.scrollIntoView({block:'start',behavior:'smooth'})},150);return F.prod}return undefined},
   showShop(){if(this.root&&$('.adm-drawer',this.root)&&this.authed&&$('.adm-main',this.root)){$$('.adm-tabs button',this.root).forEach(x=>x.classList.toggle('on',x.dataset.tab==='shop'));this.renderTab();return true}this.open();return false},
-  quickAdd(id){const i=C.shop.items.findIndex(x=>x.id===id);if(i<0)return;const cat=C.shop.items[i];cat.products=cat.products||[];cat.products.push({name:'New product',desc:'',price:'',tag:'New',art:cat.art||'store',img:''});this.focus={cat:i,prod:cat.products.length-1,catObj:cat};this.tab='shop';this.showShop();setTimeout(()=>this.structural('add','Added a new product to '+cat.title+' — fill in the details'),60)},
+  quickAdd(id){const i=C.shop.items.findIndex(x=>x.id===id);if(i<0)return;const cat=C.shop.items[i];cat.products=cat.products||[];cat.products.push({name:'New product',desc:'',price:'',tag:'New',show:'icon',art:cat.art||'store',img:''});this.focus={cat:i,prod:cat.products.length-1,catObj:cat};this.tab='shop';this.showShop();setTimeout(()=>this.structural('add','Added a new product to '+cat.title+' — fill in the details'),60)},
   quickEdit(id,prod){const i=C.shop.items.findIndex(x=>x.id===id);if(i<0)return;const p=prod!=null&&prod!==''?+prod:undefined;this.focus={cat:i,prod:p,catObj:C.shop.items[i]};this.tab='shop';this.showShop()},
   logoLib(){
     const w=document.createElement('div');w.className='adm-f';
@@ -463,7 +536,7 @@ const Admin={
       <p class="hint" style="margin-top:0">Content size: ${(size/1024).toFixed(0)} KB</p><div class="adm-meter"><i style="width:${pct}%;background:${pct>80?'#dc2626':'#16a34a'}"></i></div><small style="color:#8a837a">Keep under 1 MB for live mode — image links keep it small.</small>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button type="button" class="adm-btn" data-exp>${icon('download')} Export content (.json)</button><label class="adm-btn">${icon('upload')} Import content<input type="file" accept="application/json,.json" hidden data-imp></label><button type="button" class="adm-btn danger" data-reset>Reset to original content</button></div>
     </fieldset>
-    ${FB.on?'':`<fieldset class="adm-group"><legend>Staff PIN</legend><div class="adm-grid2"><div class="adm-f"><label>New PIN (numbers, 4–8 digits)</label><input type="password" inputmode="numeric" data-pin></div><div class="adm-f"><label>Repeat new PIN</label><input type="password" inputmode="numeric" data-pin2></div></div><button type="button" class="adm-btn" data-setpin>${icon('lock')} Change PIN</button><div class="adm-f" style="margin-top:14px"><label>Login loading screen (seconds)</label><input type="number" min="0" max="120" data-loadsecs value="${Login3D.secs()}"><small>How long the 3D loader shows after a correct PIN. Default 30.</small></div><small style="color:#8a837a;display:block;margin:8px 0 12px">The PIN locks the editor in this browser. For individual staff accounts, use live mode below.</small></fieldset>`}
+    ${FB.on?'':`<fieldset class="adm-group"><legend>Staff PIN</legend><div class="adm-grid2"><div class="adm-f"><label>New PIN (numbers, 4–8 digits)</label><input type="password" inputmode="numeric" data-pin></div><div class="adm-f"><label>Repeat new PIN</label><input type="password" inputmode="numeric" data-pin2></div></div><button type="button" class="adm-btn" data-setpin>${icon('lock')} Change PIN</button><div class="adm-f" style="margin-top:14px"><label>Login loading screen (seconds)</label><input type="number" min="1" max="10" step="0.5" data-loadsecs value="${Login3D.secs()}"><small>How long the 3D loader shows after a correct PIN. Default 30.</small></div><small style="color:#8a837a;display:block;margin:8px 0 12px">The PIN locks the editor in this browser. For individual staff accounts, use live mode below.</small></fieldset>`}
     <fieldset class="adm-group"><legend>Live mode (Firebase)</legend>
       <p class="hint" style="margin-top:0">Optional. With a free Firebase project, edits go live instantly, staff sign in with email + password, and the activity log and notifications are shared between all staff.</p>
       <ol style="font-size:.86rem;padding-left:18px;margin:0 0 10px"><li>Create a project at console.firebase.google.com and add a Web app.</li><li>Turn on <b>Authentication → Email/Password</b> and add each staff member.</li><li>Create a <b>Firestore database</b> and paste these rules:</li></ol>
@@ -491,7 +564,7 @@ service cloud.firestore {
     $('[data-exp]',w).onclick=()=>{dl(new Blob([JSON.stringify(C,null,2)],{type:'application/json'}),'firestation-content-'+todayIso()+'.json');Activity.add('settings','Exported a content backup')};
     $('[data-imp]',w).onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(!d.brand||!d.hero)throw 0;C=withDefaults(merge(clone(BAKED),d));this.structural('import',`Imported content from ${file.name} — press Save to keep it`);this.renderTab()}catch(x){toast('That file is not a valid content export.')}};
     $('[data-reset]',w).onclick=()=>{if(!confirm('Reset ALL content to the original version? You can still Discard before saving.'))return;C=withDefaults(clone(BAKED));this.structural('reset','Reset all content to the original version — press Save to keep it');this.renderTab()};
-    const ldi=$('[data-loadsecs]',w);if(ldi)ldi.onchange=()=>{const v=Math.max(0,Math.min(120,parseInt(ldi.value,10)||0));ldi.value=v;ls.set(LS_LOADSECS,String(v));Activity.add('settings',`Set the login loading screen to ${v} seconds`)};
+    const ldi=$('[data-loadsecs]',w);if(ldi)ldi.onchange=()=>{const v=Math.max(1,Math.min(10,parseFloat(ldi.value)||2.5));ldi.value=v;ls.set(LS_LOADSECS,String(v));Activity.add('settings',`Set the login loading screen to ${v} seconds`)};
     const sp=$('[data-setpin]',w);if(sp)sp.onclick=()=>{const v=$('[data-pin]',w).value,v2=$('[data-pin2]',w).value;if(!/^\d{4,8}$/.test(v))return toast('PIN must be 4–8 digits.');if(v!==v2)return toast('The two PINs do not match.');ls.set(LS_PIN,v);$('[data-pin]',w).value=$('[data-pin2]',w).value='';Activity.add('settings','Changed the staff PIN');toast('PIN changed for this browser ✓')};
     $('[data-fbsave]',w).onclick=async()=>{let cfg;try{const raw=$('[data-fbcfg]',w).value.trim().replace(/^[^{]*/,'').replace(/[^}]*$/,'');cfg=Function('"use strict";return ('+raw+')')();if(!cfg.apiKey||!cfg.projectId)throw 0}catch(x){return toast('Paste the config object that contains apiKey and projectId.',4000)}
       ls.set(LS_FB,JSON.stringify(cfg));toast('Connecting…');try{await fbInit();Activity.add('settings','Connected Firebase live mode');sessionStorage.removeItem(SS_AUTH);this.authed=false;this.renderLogin($('.adm-drawer',this.root))}catch(e){toast('Could not connect: '+e.message,5000)}};
