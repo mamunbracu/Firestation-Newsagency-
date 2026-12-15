@@ -178,14 +178,22 @@ function rLotto(){
   <div class="warn rv">${icon('shield')}<span>${esc(l.warning)}</span></div>
   </div></section>`;
 }
+function chipHref(chip,aisleId){
+  const cat=C.shop.items.find(x=>x.id===aisleId);if(!cat)return '#/shop';
+  const w=chip.toLowerCase().split(/\s+/).filter(x=>x.length>2);
+  const p=(cat.products||[]).find(p=>{const n=p.name.toLowerCase();return w.every(x=>n.includes(x.replace(/s$/,'')))})||(cat.products||[]).find(p=>w.some(x=>p.name.toLowerCase().includes(x.replace(/s$/,''))));
+  return p?prodHref(cat,p):catHref(cat)+'?q='+encodeURIComponent(chip);
+}
 function rDrinks(){
-  const d=C.drinks;
+  const d=C.drinks,aisle=d.aisle||'cold-drinks-and-ice-cream',cat=C.shop.items.find(x=>x.id===aisle);
   return `<section id="drinks" class="sec"><div class="wrap drinks-grid">
-   <div class="fridge rv" aria-hidden="true"><span class="frost">❄ ICE COLD ❄</span>${Array.from({length:10},(_, i)=>`<span class="snowf" style="left:${8+i*9}%;animation-duration:${6+i%4*2}s;animation-delay:-${i*1.3}s">❄</span>`).join('')}${(d.cans||[]).slice(0,3).map((c,i)=>`<div class="can-wrap" data-can="${i}"><div class="can"></div><div class="can-shadow"></div></div>`).join('')}</div>
+   <div class="fridge rv" aria-hidden="true"><span class="frost">❄ ICE COLD ❄</span>${Array.from({length:10},(_,i)=>`<span class="snowf" style="left:${8+i*9}%;animation-duration:${6+i%4*2}s;animation-delay:-${i*1.3}s">❄</span>`).join('')}${(d.cans||[]).slice(0,3).map((c,i)=>`<div class="can-wrap" data-can="${i}"><div class="can"></div><div class="can-shadow"></div></div>`).join('')}</div>
    <div class="rv d2"><span class="eyebrow">${icon('snow')}${esc(d.eyebrow)}</span><h2 class="h2">${esc(d.title)}</h2><p class="lead">${esc(d.text)}</p>
-    <div class="chips">${(d.chips||[]).map(c=>`<span>${esc(c)}</span>`).join('')}</div>
+    <div class="chips">${(d.chips||[]).map(c=>`<a href="${esc(chipHref(c,aisle))}">${esc(c)} ${icon('arrow')}</a>`).join('')}</div>
     ${d.btnLabel?`<a class="btn btn-red" ${linkAttrs(d.btnHref)}>${esc(d.btnLabel)} ${icon('arrow')}</a>`:''}
-   </div></div></section>`;
+   </div></div>
+   ${cat&&(cat.products||[]).length?`<div class="wrap" style="margin-top:56px"><div class="head rv" style="margin-bottom:22px"><div><span class="eyebrow">${icon('drink')}In the fridges</span><h3 class="h3">${esc(cat.title)}</h3></div><a class="btn btn-outline btn-sm" href="${esc(catHref(cat))}">View aisle ${icon('arrow')}</a></div><div class="prod-grid">${cat.products.map((p,i)=>pcard(cat,p,i)).join('')}</div></div>`:''}
+  </section>`;
 }
 function rParcels(){
   const p=C.parcels,c=C.contact;
@@ -258,13 +266,29 @@ function rNews(o={}){
   const n=C.news;let items=(n.items||[]).map((p,i)=>({...p,i})).sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(o.limit)items=items.slice(0,o.limit);
   return `<section id="news" class="sec"><div class="wrap">${head(n,o.limit?`<a class="btn btn-outline btn-sm" href="#/news">All news ${icon('arrow')}</a>`:headArt('megaphone'))}<div class="news-grid">${items.length?items.map((p,j)=>`<article class="post rv d${j%3}" id="post-${p.i}"><div class="meta">${p.tag?`<span class="tag">${esc(p.tag)}</span>`:''}<time datetime="${esc(p.date)}">${esc(fmtDate(p.date))}</time></div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></article>`).join(''):'<p class="lead">No announcements right now — check back soon.</p>'}</div></div></section>`;
 }
+function nextChange(){
+  const n=sydParts(),now=n.h*3600+n.mi*60+n.s,base=Date.UTC(n.y,n.m-1,n.d);
+  const dayAt=k=>{const t=new Date(base+k*864e5),iso=t.toISOString().slice(0,10),day=DAYS[(DAYS.indexOf(n.day)+k)%7];return {day,iso,h:hoursFor(day,iso)}};
+  const t0=dayAt(0).h;
+  if(t0&&!t0.closed){const o=toMin(t0.open)*60,c=toMin(t0.close)*60;if(now>=o&&now<c)return {open:true,secs:c-now,label:'Closes in',when:`today at ${fmtTime(t0.close)}`};if(now<o)return {open:false,secs:o-now,label:'Opens in',when:`today at ${fmtTime(t0.open)}`}}
+  for(let k=1;k<=7;k++){const D=dayAt(k);if(D.h&&!D.h.closed)return {open:false,secs:86400-now+(k-1)*86400+toMin(D.h.open)*60,label:'Opens in',when:`${k===1?'tomorrow':D.day} at ${fmtTime(D.h.open)}`}}
+  return {open:false,secs:0,label:'Closed',when:''};
+}
+function cdHTML(){return `<div class="cd" data-countdown aria-live="off"><div class="cd-l"><span class="cd-dot"></span><div><b data-cd-label>—</b><small data-cd-when></small></div></div><div class="cd-t">${['Hours','Minutes','Seconds'].map(u=>`<span class="cd-u"><b data-cd-${u[0].toLowerCase()}>00</b><small>${u}</small></span>`).join('<i>:</i>')}</div></div>`}
+function tickCountdown(){
+  const els=$$('[data-countdown]');if(!els.length)return;const x=nextChange(),s=Math.max(0,x.secs),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
+  els.forEach(el=>{el.classList.toggle('is-open',x.open);$('[data-cd-label]',el).textContent=x.label;$('[data-cd-when]',el).textContent=x.when?`${x.open?'We close':'We open'} ${x.when}`:'';
+    [['h',h],['m',m],['s',sec]].forEach(([k,v])=>{const b=$(`[data-cd-${k}]`,el),t=pad2(v);if(b.textContent!==t){b.textContent=t;b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick')}})});
+}
 function rHours(){
-  const h=C.hours, wk=weekDates(), st=openStatus(), n=sydParts();
-  const cards=wk.map((d,i)=>{const hr=hoursFor(d.name,d.iso),today=d.rel===0;
-    return `<div class="cal ${today?'today':''} ${hr.closed?'closed':''} ${d.rel<0?'past':''}" style="--i:${i}" title="${esc(d.name)}"><div class="ch">${today?'Today':d.name.slice(0,3)}</div><div class="cd">${d.date}</div><div class="cm">${esc(d.mon)}</div>${hr.label?`<div class="sp">${esc(hr.label)}</div>`:''}<div class="ct">${hr.closed?'Closed':`${fmtTime(hr.open)}<small>to ${fmtTime(hr.close)}</small>`}</div>${today?`<div class="bar"><i data-w="${todayProgress()}"></i></div>`:''}</div>`}).join('');
-  return `<section id="hours" class="sec"><div class="blob" style="width:380px;height:380px;background:var(--accent);right:-140px;top:10%"></div><div class="wrap">${head(h,headArt('clock'))}
-   <div class="cal-top rv"><div class="clock"><span class="face"><i class="hh"></i><i class="mm"></i><i class="ss"></i></span><div><b data-clock>--:--</b><small>${esc(n.day)} in Sydney</small></div></div><span class="status-chip" data-status><i class="dot ${st.open?'':'closed'}"></i>${esc(st.text)}</span></div>
+  const h=C.hours,wk=weekDates(),n=sydParts();
+  const cards=wk.map((d,i)=>{const hr=hoursFor(d.name,d.iso),today=d.rel===0,sh=t=>fmtTime(t).replace(':00','').replace(/(am|pm)/,m=>m[0]);
+    return `<div class="cal ${today?'today':''} ${hr.closed?'closed':''} ${d.rel<0?'past':''}" style="--i:${i}" title="${esc(d.name)}"><div class="ch">${today?'Today':d.name.slice(0,3)}</div><div class="cd-num">${d.date}</div><div class="cm">${esc(d.mon)}</div>${hr.label?`<div class="sp" title="${esc(hr.label)}">★</div>`:''}<div class="ct">${hr.closed?'Closed':`<span class="full">${fmtTime(hr.open)} – ${fmtTime(hr.close)}</span><span class="short">${sh(hr.open)}–${sh(hr.close)}</span>`}</div>${today?`<div class="bar"><i data-w="${todayProgress()}"></i></div>`:''}</div>`}).join('');
+  const sp=(h.special||[]).filter(s=>wk.some(d=>d.iso===s.date));
+  return `<section id="hours" class="sec"><div class="wrap">${head(h,headArt('clock'))}
+   <div class="hours-top rv"><div class="clock"><span class="face"><i class="hh"></i><i class="mm"></i><i class="ss"></i></span><div><b data-clock>--:--</b><small>${esc(n.day)} · Sydney time</small></div></div>${cdHTML()}</div>
    <div class="week" id="week">${cards}</div>
+   ${sp.length?`<ul class="sp-list">${sp.map(s=>`<li>★ <b>${esc(s.label)}</b> — ${esc(fmtDate(s.date))}: ${s.closed?'Closed':`${fmtTime(s.open)} – ${fmtTime(s.close)}`}</li>`).join('')}</ul>`:''}
    ${h.note?`<p class="hours-note">${icon('info')} ${esc(h.note)}</p>`:''}</div></section>`;
 }
 function rContact(){
@@ -275,6 +299,7 @@ function rContact(){
     <a class="ccard" href="tel:${esc(tel)}"><span class="ci">${icon('call')}</span><div><b>Phone</b><span>${esc(c.phone)}</span></div></a>
     <a class="ccard" href="mailto:${esc(c.email)}"><span class="ci">${icon('mail')}</span><div><b>Email</b><span>${esc(c.email)}</span></div></a>
     <a class="ccard" href="#/hours"><span class="ci">${icon('clock')}</span><div><b>Opening hours</b><span>${esc(todayText())} · see the full week</span></div></a>
+    ${cdHTML()}
    </div>
    <div class="rv d2">
     <div class="map"><iframe title="Map to ${esc(C.brand.name)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(c.mapQuery||c.address)}&output=embed"></iframe></div>
@@ -410,7 +435,7 @@ function initReveal(){
   $$('.rv,#week').forEach(e=>io.observe(e));
 }
 function initTilt(){
-  if(!fine||reduceMotion) return;
+  return;
   $$('.tcard').forEach(card=>{
     card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;card.style.transform=`perspective(900px) rotateY(${(x-.5)*14}deg) rotateX(${(.5-y)*12}deg) translateY(-6px)`;card.style.setProperty('--gx',x*100+'%');card.style.setProperty('--gy',y*100+'%')});
     card.addEventListener('pointerleave',()=>{card.style.transform=''});
@@ -419,7 +444,7 @@ function initTilt(){
 function initGames(){
   $$('.gcard').forEach(g=>{const t=()=>{g.classList.toggle('flip');g.setAttribute('aria-pressed',g.classList.contains('flip'))};
     g.addEventListener('click',t);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}});
-    if(fine&&!reduceMotion){const art=$('.g-art img',g);g.addEventListener('pointermove',e=>{if(g.classList.contains('flip'))return;const r=g.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;$('.gcard-in',g).style.transform=`rotateY(${x*16}deg) rotateX(${-y*12}deg)`});g.addEventListener('pointerleave',()=>{$('.gcard-in',g).style.transform=''});g.addEventListener('click',()=>{$('.gcard-in',g).style.transform=''})}
+    if(false){const art=$('.g-art img',g);g.addEventListener('pointermove',e=>{if(g.classList.contains('flip'))return;const r=g.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;$('.gcard-in',g).style.transform=`rotateY(${x*16}deg) rotateX(${-y*12}deg)`});g.addEventListener('pointerleave',()=>{$('.gcard-in',g).style.transform=''});g.addEventListener('click',()=>{$('.gcard-in',g).style.transform=''})}
   });
 }
 function initCans(){
@@ -463,6 +488,7 @@ function initScrollSpy(){
   ids.forEach(h=>{const s=document.getElementById(h.slice(1));if(s)window.__spy.observe(s)});
 }
 function tickClock(){
+  tickCountdown();
   const n=sydParts();
   $$('[data-clock]').forEach(el=>{const h=n.h%12||12;el.textContent=`${h}:${pad2(n.mi)} ${n.h>=12?'pm':'am'}`});
   $$('.clock .face').forEach(f=>{$('.hh',f).style.transform=`rotate(${(n.h%12)*30+n.mi/2}deg)`;$('.mm',f).style.transform=`rotate(${n.mi*6}deg)`;$('.ss',f).style.transform=`rotate(${n.s*6}deg)`});
@@ -477,8 +503,8 @@ const Search={
     navItems().forEach(n=>add('Pages',n.label,n.desc||'Open page',n.icon||'star',normHref(n.href)));
     C.shop.items.forEach(c=>{add('Aisles',c.title,c.desc,c.icon,catHref(c),null,'shop aisle category');(c.products||[]).forEach(p=>add('Products',p.name,`${c.title}${p.price?' · '+p.price:''}`,c.icon,prodHref(c,p),null,(p.desc||'')+' '+c.title+' '+(p.tag||'')))});
     C.lotto.games.forEach((g,i)=>add('Lotto games',g.name,`${g.days}${g.tag?' · '+g.tag:''}`,'ticket','#/lotto','#game-'+i,g.how+' lotto lottery'));
-    C.services.items.forEach((s,i)=>add('Services',s.title,s.text,s.icon,'#/services','#svc-'+i));
-    (C.drinks.chips||[]).forEach(c=>add('Drinks',c,'In our fridges','drink','#/drinks'));
+    C.services.items.forEach((s,i)=>add('Services',s.title,s.text,s.icon,'#/services','#svc-'+i,(s.points||[]).join(' ')));
+    (C.drinks.chips||[]).forEach(c=>add('Drinks',c,'In our fridges','drink',chipHref(c,C.drinks.aisle||'cold-drinks-and-ice-cream')));
     (C.parcels.points||[]).forEach(p=>add('Parcels',p,'Parcel services','box','#/parcels',null,'post postage'));
     (C.wholesale.points||[]).forEach(p=>add('Wholesale',p,'Bulk supply for businesses','truck','#/wholesale'));
     (C.news.items||[]).forEach((p,i)=>add('News',p.title,p.text,'news','#/news','#post-'+i));
@@ -486,7 +512,25 @@ const Search={
     add('Visit','Address',C.contact.address,'pin','#/contact',null,'location map directions');
     add('Visit','Call '+C.contact.phone,'Phone the store','call','tel:'+telOf(C.contact.phone),null,'phone');
     add('Visit','Email us',C.contact.email,'mail','mailto:'+C.contact.email);
-    this.idx=I;
+    const sec=(href,o,ico)=>{if(o&&o.title)add('Pages',o.title,o.eyebrow||'',ico,href,null,(o.text||'')+' '+(o.subtitle||''))};
+    sec('#/',{title:String(C.hero.title).replace('|',' '),eyebrow:'Home',text:C.hero.subtitle},'home');
+    sec('#/shop',C.shop,'cart');sec('#/lotto',C.lotto,'ticket');sec('#/drinks',C.drinks,'drink');sec('#/parcels',C.parcels,'box');sec('#/services',C.services,'card');sec('#/wholesale',C.wholesale,'truck');sec('#/gallery',C.gallery,'image');sec('#/about',C.about,'info');sec('#/news',C.news,'news');sec('#/hours',C.hours,'clock');sec('#/contact',C.contact,'pin');
+    const E=C.essentials||{items:[]};E.items.forEach(e=>add('Everyday essentials',e.title,e.text,e.icon||'star',normHref(e.link||'#/shop')));
+    C.services.items.forEach((s,i)=>(s.points||[]).forEach(p=>add('Services',p,s.title,s.icon,'#/services','#svc-'+i)));
+    (C.parcels.steps||[]).forEach(s=>add('Parcels',s.title,s.text,'box','#/parcels'));
+    (C.gallery.items||[]).forEach(g=>add('Gallery',g.caption,'Photo in our gallery','image','#/gallery'));
+    String(C.lotto.international||'').split('·').map(x=>x.trim()).filter(Boolean).forEach(x=>add('Lotto games',x,'International entries at the counter','globe','#/lotto',null,'international lottery'));
+    add('Lotto games',C.lotto.scratchTitle||'Scratch-Its',(C.lotto.scratchPrices||[]).join(' · '),'ticket','#/lotto',null,'scratchies instant');
+    add('Lotto games','Syndicates',C.lotto.syndicateText||'','ticket','#/lotto',null,'syndicate share');
+    add('Lotto games','Gamble responsibly',C.lotto.warning||'','shield','#/lotto',null,'gambling help 18+');
+    const A=C.about;(A.values||[]).forEach(v=>add('About us',v.title,v.text,v.icon||'star','#/about'));(A.offer||[]).forEach(o=>add('About us',o,A.offerTitle||'What we offer','check','#/about'));
+    String(A.text||'').split(/\n\s*\n/).forEach(p=>add('About us',p.slice(0,60)+(p.length>60?'…':''),'Our story','info','#/about',null,p));
+    if(A.sisterShow)add('About us',A.sisterTitle,A.sisterText,'printer',A.sisterLink||'#/about');
+    (C.hours.special||[]).forEach(s=>add('Visit',s.label,`${fmtDate(s.date)} · ${s.closed?'Closed':fmtTime(s.open)+' – '+fmtTime(s.close)}`,'calendar','#/hours',null,'holiday hours'));
+    if(C.contact.frontNote)add('Visit','Front entrance',C.contact.frontNote,'pin','#/contact');
+    if(C.contact.rear)add('Visit','Rear entrance',C.contact.rear,'pin','#/contact');
+    (C.footer.social||[]).filter(s=>s.url).forEach(s=>add('Visit',s.network[0].toUpperCase()+s.network.slice(1),'Follow us','globe',s.url));
+    const seen=new Set();this.idx=I.filter(x=>{const k=x.g+'|'+x.title+'|'+x.href;if(seen.has(k))return false;seen.add(k);return true});
   },
   open(){
     this.build();const el=$('#search');
@@ -575,6 +619,7 @@ function renderMain(){
 function initPage(){
   initReveal();initTilt();initGames();initCans();initScratch();initLucky();initRing();initCounters();initForm();initCatTools();initHero3D();tickClock();setActiveNav();
   $$('[data-back]').forEach(b=>b.onclick=()=>goBack(b.dataset.back));
+  $$('.pcard,.tcard,.svc2,.ess,.tile,.dtile').forEach(card=>{const svgs=$$('svg.art-svg',card);if(!svgs.length)return;svgs.forEach(s=>{try{s.pauseAnimations();s.setCurrentTime(0)}catch(e){}});card.addEventListener('mouseenter',()=>svgs.forEach(s=>{try{s.unpauseAnimations()}catch(e){}}));card.addEventListener('mouseleave',()=>svgs.forEach(s=>{try{s.pauseAnimations()}catch(e){}}))});
   $$('[data-focus]').forEach(a=>a.addEventListener('click',()=>{Router.pending=a.dataset.focus}));
   $$('[data-quick-add]').forEach(b=>b.onclick=()=>Admin.quickAdd(b.dataset.quickAdd));
   $$('[data-quick-edit]').forEach(b=>b.onclick=()=>Admin.quickEdit(b.dataset.quickEdit,b.dataset.prod));
@@ -594,6 +639,7 @@ function initCatTools(){
   const apply=()=>{const q=inp.value.trim().toLowerCase();let n=0;cards.forEach(c=>{const ok=!q||c.dataset.name.includes(q);c.hidden=!ok;if(ok){n++;c.classList.add('in')}});none.hidden=!!n;
     const sorted=[...cards];if(sel.value)sorted.sort((a,b)=>$('b',a).textContent.localeCompare($('b',b).textContent)*(sel.value==='az'?1:-1));sorted.forEach(c=>g.appendChild(c))};
   inp.oninput=apply;sel.onchange=apply;
+  const qm=(location.hash.split('?')[1]||'').match(/(?:^|&)q=([^&]*)/);if(qm){inp.value=decodeURIComponent(qm[1]).replace(/s$/i,'');apply()}
 }
 function onRoute(){
   let h=location.hash||'#/';

@@ -1,5 +1,5 @@
 {
- "_ts": 5,
+ "_ts": 6,
  "meta": {
   "title": "Fire Station Newsagency | Darlinghurst — Lotto, News, Stationery & Essentials",
   "description": "Family-run Darlinghurst newsagency since 1987. NSW Lotteries outlet, scratchies, newspapers, magazines, stationery, confectionery, cold drinks, supermarket items, parcels and wholesale supply. Open 7 days, 7am–8pm."
@@ -1416,6 +1416,14 @@
       "img": ""
      },
      {
+      "name": "Sports drinks",
+      "art": "bottle",
+      "desc": "Electrolyte and sports drinks.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
       "name": "Hot drinks",
       "art": "coffee",
       "desc": "Coffee, tea and hot chocolate.",
@@ -2205,8 +2213,9 @@
     "color": "#2a6df4"
    }
   ],
-  "btnLabel": "Find us",
-  "btnHref": "#/contact"
+  "btnLabel": "Shop all drinks",
+  "btnHref": "#/shop/cold-drinks-and-ice-cream",
+  "aisle": "cold-drinks-and-ice-cream"
  },
  "parcels": {
   "eyebrow": "Send · collect · drop off",
