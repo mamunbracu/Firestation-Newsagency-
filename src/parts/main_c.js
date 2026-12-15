@@ -42,71 +42,75 @@ const LINK_HELP='Use a page like #/contact or #/shop/stationery-and-school, a fu
 const TABS=[
  {id:'overview',label:'Dashboard',icon:'chart',special:true},
  {id:'activity',label:'Activity log',icon:'activity',special:true},
- {id:'orders',label:'Orders',icon:'shopbag',special:true},
+ {id:'orders',label:'Order history',icon:'shopbag',special:true},
+ {id:'payments',label:'Payments',icon:'card',special:true},
+ {id:'finance',label:'Finance tracker',icon:'wallet',special:true},
+ {id:'products',label:'Product table',icon:'table',special:true},
+ {id:'site',label:'Site settings',icon:'settings',special:true},
  {sep:true},
- {id:'brand',label:'Branding & logo',icon:'palette',hint:'Business name, logo, colours, theme and search-engine text.',fields:[
+ {id:'brand',site:true,short:'Name, logo & colours',c:'#d7261e',label:'Branding & logo',icon:'palette',hint:'Business name, logo, colours, theme and search-engine text.',fields:[
    F('_logos','Logo library','logolib'),
    {t:'group',l:'Name & logo text',fields:[F('brand.name','Business name'),F('brand.logoLine1','Logo line 1'),F('brand.logoLine2','Logo line 2'),F('brand.initials','Initials (for monogram logos)'),F('brand.since','Established year'),F('brand.showNameInNav','Show name text next to square logos','toggle')]},
    {t:'group',l:'Colours & theme',fields:[F('brand.primary','Primary (red)','color'),F('brand.dark','Dark','color'),F('brand.accent','Accent (yellow)','color'),F('brand.cream','Light background','color'),F('brand.defaultTheme','Default theme for visitors','select',{opts:[...Object.keys(THEMES),'auto']}),F('brand.themePicker','Let visitors choose a colour theme','toggle')]},
    {t:'group',l:'Search engines & browser tab',fields:[F('meta.title','Page title'),F('meta.description','Description','textarea')]}
  ]},
- {id:'nav',label:'Sidebar & menu',icon:'sidebar',hint:'The sidebar shows on big screens; on phones it opens from the menu button. The search bar and theme switch sit in the top bar.',fields:[
+ {id:'nav',site:true,short:'Menu & top bar',c:'#475569',label:'Sidebar & menu',icon:'sidebar',hint:'The sidebar shows on big screens; on phones it opens from the menu button. The search bar and theme switch sit in the top bar.',fields:[
    F('nav','Menu pages','list',{title:'label',item:[F('label','Label'),F('icon','Icon','icon'),F('art','Illustration on the home tiles','art'),F('desc','Short description (home tiles)'),F('href','Page link','text',{h:'Pages: #/shop, #/lotto, #/drinks, #/parcels, #/services, #/wholesale, #/gallery, #/about, #/news, #/hours, #/contact — or a category like #/shop/stationery-and-school, or any https:// link'}),F('show','Visible','toggle')],make:()=>({label:'New link',href:'#/contact',icon:'star',art:'store',desc:'',show:true})}),
    {t:'group',l:'Sidebar card',fields:[F('sidebar.cardTitle','Card title (empty = hide)'),F('sidebar.cardText','Card text'),F('sidebar.cardBtn','Button text'),F('sidebar.cardHref','Button link','text',{h:LINK_HELP})]},
    {t:'group',l:'Announcement bar (very top)',fields:[F('topbar.show','Show announcement bar','toggle'),F('topbar.text','Text'),F('topbar.linkText','Link text'),F('topbar.link','Link','text',{h:LINK_HELP})]}
  ]},
- {id:'sections',label:'Home page blocks',icon:'layers',hint:'Choose which blocks appear on the home page and in what order. The hero always comes first. Every other page (Shop, Lotto, About…) has its own address and appears in the menu.',fields:[F('sections','Home page blocks','sections')]},
- {id:'hero',label:'Hero (top)',icon:'star',hint:'The first thing visitors see. Use | in the headline to break it into two lines.',fields:[
+ {id:'sections',site:true,short:'Show, hide & order',c:'#7c3aed',label:'Home page blocks',icon:'layers',hint:'Choose which blocks appear on the home page and in what order. The hero always comes first. Every other page (Shop, Lotto, About…) has its own address and appears in the menu.',fields:[F('sections','Home page blocks','sections')]},
+ {id:'hero',site:true,short:'Big banner at the top',c:'#f59e0b',label:'Hero (top)',icon:'star',hint:'The first thing visitors see. Use | in the headline to break it into two lines.',fields:[
    F('hero.eyebrow','Small label'),F('hero.title','Headline (use | for a new line)'),F('hero.subtitle','Sub text','textarea'),
    {t:'group',l:'Buttons',fields:[F('hero.btn1Label','Button 1 text'),F('hero.btn1Href','Button 1 link','text',{h:LINK_HELP}),F('hero.btn2Label','Button 2 text'),F('hero.btn2Href','Button 2 link','text',{h:LINK_HELP})]},
    F('hero.badges','Badges (one per line)','strings'),F('hero.show3d','Show 3D floating objects','toggle'),
    {t:'group',l:'Scrolling banner',fields:[F('ticker.show','Show banner','toggle'),F('ticker.items','Words (one per line)','strings')]}
  ]},
- {id:'essentials',label:'Everyday essentials',icon:'sparkles',hint:'The 3D "New in store" shelf on the home page. Each card can link to a shop aisle.',fields:[F('essentials.eyebrow','Small label'),F('essentials.title','Title'),F('essentials.text','Intro','textarea'),F('essentials.items','Cards','list',{title:'title',item:[F('title','Title'),F('text','Short text'),F('icon','Icon','icon'),F('art','Illustration (when no photo)','art'),F('img','Photo','image'),F('color','Colour','color'),F('link','Link','text',{h:LINK_HELP})],make:()=>({title:'New card',text:'',icon:'star',art:'store',img:'',color:'#d7261e',link:'#/shop'})})]},
+ {id:'essentials',site:true,short:'New-in-store shelf',c:'#db2777',label:'Everyday essentials',icon:'sparkles',hint:'The 3D "New in store" shelf on the home page. Each card can link to a shop aisle.',fields:[F('essentials.eyebrow','Small label'),F('essentials.title','Title'),F('essentials.text','Intro','textarea'),F('essentials.items','Cards','list',{title:'title',item:[F('title','Title'),F('text','Short text'),F('icon','Icon','icon'),F('art','Illustration (when no photo)','art'),F('img','Photo','image'),F('color','Colour','color'),F('link','Link','text',{h:LINK_HELP})],make:()=>({title:'New card',text:'',icon:'star',art:'store',img:'',color:'#d7261e',link:'#/shop'})})]},
  {id:'shop',label:'Shop & products',icon:'cart',hint:'Stationery, lottery, magazines, newspapers, confectionery, supermarket, wholesale… add as many as you like.',fields:[
    {t:'group',l:'Online shop & checkout',fields:[F('shop.settings.enabled','Online shopping cart on','toggle'),F('shop.settings.orderEmail','Orders email (receives order emails)'),F('shop.settings.pickup','Click & collect','toggle'),F('shop.settings.pickupNote','Pickup note'),F('shop.settings.delivery','Local delivery','toggle'),F('shop.settings.deliveryFee','Delivery fee ($)'),F('shop.settings.freeOver','Free delivery over ($, 0 = never)'),F('shop.settings.postcodes','Delivery postcodes (comma separated)'),F('shop.settings.deliveryNote','Delivery note'),F('shop.settings.minOrder','Minimum order ($)'),F('shop.settings.payInStore','Payment: pay in store','toggle'),F('shop.settings.paypal','Payment: PayPal & cards','toggle'),F('shop.settings.paypalClientId','PayPal Client ID (Live)','text',{h:'From developer.paypal.com → Apps & Credentials → your Live app. Cards are accepted through PayPal.'}),F('shop.settings.bank','Payment: bank transfer','toggle'),F('shop.settings.bankDetails','Bank details shown after ordering','textarea'),F('shop.settings.terms','Checkout small print','textarea')]},
    F('shop.eyebrow','Small label'),F('shop.title','Title'),F('shop.subtitle','Intro','textarea'),
    F('shop.items','Categories (aisles)','list',{title:'title',item:[F('title','Name'),F('id','Page address','text',{h:'Used in the link: #/shop/this-address. Lowercase words with dashes.'}),F('desc','Description','textarea'),F('icon','Icon','icon'),F('art','Card icon','art'),F('color','Colour','color'),F('noCart','In store only (no online orders)','toggle'),F('img','Photo (optional)','image'),F('link','Send to another page instead (optional)','text',{h:'Leave empty to open this category\'s product page. Example: #/lotto'}),F('products','Products in this aisle','list',{title:'name',item:[F('name','Product name'),F('desc','Short description','textarea'),F('price','Price (e.g. $4.50) — items with a price can be bought online'),F('tag','Badge (optional, e.g. New, Popular)'),F('show','Product card shows','select',{o:[['icon','Icon'],['image','Image (photo)']]}),F('art','Icon','art'),F('img','Image (used when "Image" is chosen)','image')],make:()=>({name:'New product',desc:'',price:'',tag:'',show:'icon',art:'store',img:''})})],make:()=>({id:'new-aisle-'+Date.now().toString(36).slice(-4),icon:'star',title:'New aisle',desc:'',art:'store',img:'',color:'#d7261e',link:'',products:[]})})
  ]},
- {id:'lotto',label:'Lotto & scratchies',icon:'ticket',hint:'Each game is a flip card: artwork and draw days on the front, how to play on the back. Draw days like "Monday, Wednesday & Friday" or "Every day" power the "Draw today" badges.',fields:[
+ {id:'lotto',site:true,short:'Games & draw days',c:'#16a34a',label:'Lotto & scratchies',icon:'ticket',hint:'Each game is a flip card: artwork and draw days on the front, how to play on the back. Draw days like "Monday, Wednesday & Friday" or "Every day" power the "Draw today" badges.',fields:[
    {t:'group',l:'Home page "Play the draw" tiles',fields:[F('lotto.drawEyebrow','Small label'),F('lotto.drawTitle','Title'),F('lotto.drawNote','Line under each game')]},
    F('lotto.eyebrow','Small label'),F('lotto.title','Title'),F('lotto.text','Intro','textarea'),
    F('lotto.games','Games','list',{title:'name',item:[F('name','Game'),F('tag','Short tag'),F('days','Draw days'),F('color','Card colour','color'),F('img','Game artwork / logo','image'),F('how','How to play','textarea'),F('pick','How to pick'),F('divisions','Prize divisions'),F('odds','Top prize odds')],make:()=>({name:'New game',tag:'',days:'Saturday',color:'#2563eb',img:'',how:'',pick:'',divisions:'',odds:''})}),
    F('lotto.international','International entries (separate with ·)'),F('lotto.scratchTitle','Scratchies title'),F('lotto.scratchPrices','Scratchie prices (one per line)','strings'),F('lotto.scratchReveal','Hidden message under the scratch card'),F('lotto.syndicateText','Syndicates text','textarea'),F('lotto.warning','Responsible gambling message','textarea')
  ]},
- {id:'drinks',label:'Drinks',icon:'drink',hint:'The fridge section with spinning 3D cans.',fields:[
+ {id:'drinks',site:true,short:'Fridge & cans',c:'#0891b2',label:'Drinks',icon:'drink',hint:'The fridge section with spinning 3D cans.',fields:[
    F('drinks.eyebrow','Small label'),F('drinks.title','Title'),F('drinks.text','Text','textarea'),F('drinks.chips','Drink types (one per line)','strings'),
    F('drinks.cans','3D cans (up to 3)','list',{title:'label',max:3,item:[F('label','Can label'),F('color','Can colour','color')],make:()=>({label:'COLD',color:'#2a6df4'})}),
    F('drinks.btnLabel','Button text'),F('drinks.btnHref','Button link','text',{h:LINK_HELP})
  ]},
- {id:'parcels',label:'Parcel services',icon:'box',hint:'The parcel section with the rotating 3D box.',fields:[
+ {id:'parcels',site:true,short:'Parcel steps',c:'#b45309',label:'Parcel services',icon:'box',hint:'The parcel section with the rotating 3D box.',fields:[
    F('parcels.eyebrow','Small label'),F('parcels.title','Title'),F('parcels.text','Text','textarea'),
    F('parcels.steps','Steps','list',{title:'title',item:[F('title','Step title'),F('text','Step text')],make:()=>({title:'New step',text:''})}),
    F('parcels.points','Ticked points (one per line)','strings'),F('parcels.boxLabel','Label on the 3D box'),F('parcels.btnLabel','Button text'),F('parcels.btnHref','Button link','text',{h:LINK_HELP})
  ]},
- {id:'services',label:'Services',icon:'card',hint:'Every service card on the Services page (and the highlights on the home page).',fields:[F('services.eyebrow','Small label'),F('services.title','Title'),F('services.text','Intro','textarea'),F('services.items','Services','list',{title:'title',item:[F('title','Name'),F('text','Short text'),F('points','Bullet points (one per line)','strings'),F('icon','Icon','icon'),F('art','Illustration (when no photo)','art'),F('img','Photo (optional)','image'),F('color','Accent colour','color'),F('link','Button link (optional)','text',{h:LINK_HELP})],make:()=>({icon:'star',art:'store',title:'New service',text:'',points:[],link:'',img:''})})]},
- {id:'wholesale',label:'Wholesale',icon:'truck',hint:'Bulk supply for businesses.',fields:[F('wholesale.eyebrow','Small label'),F('wholesale.title','Title'),F('wholesale.text','Text','textarea'),F('wholesale.points','What you supply (one per line)','strings'),F('wholesale.btnLabel','Button text'),F('wholesale.btnHref','Button link','text',{h:LINK_HELP})]},
- {id:'gallery',label:'3D gallery',icon:'image',hint:'Photos in the spinning 3D ring. Upload photos or paste image links.',fields:[F('gallery.eyebrow','Small label'),F('gallery.title','Title'),F('gallery.text','Text'),F('gallery.items','Photos','list',{title:'caption',item:[F('img','Photo','image'),F('caption','Caption')],make:()=>({img:'',caption:'New photo'})})]},
- {id:'about',label:'About',icon:'home',hint:'Your story, numbers and the sister-store card.',fields:[
+ {id:'services',site:true,short:'All service cards',c:'#2563eb',label:'Services',icon:'card',hint:'Every service card on the Services page (and the highlights on the home page).',fields:[F('services.eyebrow','Small label'),F('services.title','Title'),F('services.text','Intro','textarea'),F('services.items','Services','list',{title:'title',item:[F('title','Name'),F('text','Short text'),F('points','Bullet points (one per line)','strings'),F('icon','Icon','icon'),F('art','Illustration (when no photo)','art'),F('img','Photo (optional)','image'),F('color','Accent colour','color'),F('link','Button link (optional)','text',{h:LINK_HELP})],make:()=>({icon:'star',art:'store',title:'New service',text:'',points:[],link:'',img:''})})]},
+ {id:'wholesale',site:true,short:'Bulk supply',c:'#0d9488',label:'Wholesale',icon:'truck',hint:'Bulk supply for businesses.',fields:[F('wholesale.eyebrow','Small label'),F('wholesale.title','Title'),F('wholesale.text','Text','textarea'),F('wholesale.points','What you supply (one per line)','strings'),F('wholesale.btnLabel','Button text'),F('wholesale.btnHref','Button link','text',{h:LINK_HELP})]},
+ {id:'gallery',site:true,short:'Photos',c:'#9333ea',label:'3D gallery',icon:'image',hint:'Photos in the spinning 3D ring. Upload photos or paste image links.',fields:[F('gallery.eyebrow','Small label'),F('gallery.title','Title'),F('gallery.text','Text'),F('gallery.items','Photos','list',{title:'caption',item:[F('img','Photo','image'),F('caption','Caption')],make:()=>({img:'',caption:'New photo'})})]},
+ {id:'about',site:true,short:'Your story',c:'#ea580c',label:'About',icon:'home',hint:'Your story, numbers and the sister-store card.',fields:[
    F('about.eyebrow','Small label'),F('about.title','Title'),F('about.text','Story (blank line = new paragraph)','textarea'),F('about.img','Photo','image'),
    F('about.stats','Numbers','list',{title:'label',item:[F('value','Number (e.g. 1987, 1000+)'),F('label','Label')],make:()=>({value:'10',label:'New stat'})}),
    F('about.values','Values cards','list',{title:'title',item:[F('icon','Icon','icon'),F('title','Title'),F('text','Text')],make:()=>({icon:'star',title:'New value',text:''})}),
    {t:'group',l:'What we offer & call to action',fields:[F('about.offerTitle','Offer heading'),F('about.offer','What we offer (one per line)','strings'),F('about.ctaTitle','Call-to-action title'),F('about.ctaText','Call-to-action text','textarea')]},
    {t:'group',l:'Sister store',fields:[F('about.sisterShow','Show sister store card','toggle'),F('about.sisterTitle','Title'),F('about.sisterText','Text','textarea'),F('about.sisterLink','Link'),F('about.sisterBtn','Button text')]}
  ]},
- {id:'news',label:'Announcements',icon:'news',hint:'Newest date shows first.',fields:[F('news.eyebrow','Small label'),F('news.title','Title'),F('news.items','Posts','list',{title:'title',item:[F('date','Date','date'),F('tag','Tag'),F('title','Title'),F('text','Text','textarea')],make:()=>({date:todayIso(),tag:'News',title:'New announcement',text:''})})]},
- {id:'hours',label:'Opening hours',icon:'clock',hint:'Weekly hours power the calendar, the sidebar progress ring and every "Open now" badge (Sydney time). Add special dates for public holidays.',fields:[
+ {id:'news',site:true,short:'Announcements',c:'#e11d48',label:'Announcements',icon:'news',hint:'Newest date shows first.',fields:[F('news.eyebrow','Small label'),F('news.title','Title'),F('news.items','Posts','list',{title:'title',item:[F('date','Date','date'),F('tag','Tag'),F('title','Title'),F('text','Text','textarea')],make:()=>({date:todayIso(),tag:'News',title:'New announcement',text:''})})]},
+ {id:'hours',site:true,short:'Opening times',c:'#0f766e',label:'Opening hours',icon:'clock',hint:'Weekly hours power the calendar, the sidebar progress ring and every "Open now" badge (Sydney time). Add special dates for public holidays.',fields:[
    F('hours.eyebrow','Small label'),F('hours.title','Title'),F('hours.text','Intro','textarea'),
    F('contact.schedule','Weekly hours','schedule'),
    F('hours.special','Special / holiday hours','list',{title:'label',item:[F('date','Date','date'),F('label','Label (e.g. Christmas Day)'),F('open','Opens','time'),F('close','Closes','time'),F('closed','Closed all day','toggle')],make:()=>({date:todayIso(),label:'Public holiday',open:'09:00',close:'17:00',closed:false})}),
    F('hours.note','Note under the calendar')
  ]},
- {id:'contact',label:'Contact',icon:'pin',hint:'Address, phone, email, map and the contact form.',fields:[
+ {id:'contact',site:true,short:'Address, map & form',c:'#dc2626',label:'Contact',icon:'pin',hint:'Address, phone, email, map and the contact form.',fields:[
    F('contact.eyebrow','Small label'),F('contact.title','Title'),F('contact.address','Address'),F('contact.frontNote','Front entrance note'),F('contact.rear','Second entrance / note'),F('contact.phone','Phone'),F('contact.email','Email'),F('contact.mapQuery','Map search text'),
    {t:'group',l:'Contact form',fields:[F('contact.formShow','Show contact form','toggle'),F('contact.formTitle','Form title')]},
    {t:'group',l:'Home page visit band',fields:[F('visit.title','Title'),F('visit.text','Text')]}
  ]},
- {id:'footer',label:'Footer & social',icon:'globe',hint:'Leave a social link empty to hide it.',fields:[F('footer.text','About text','textarea'),F('footer.copyright','Copyright ({year} = current year)'),F('footer.social','Social links','list',{title:'network',item:[F('network','Network','select',{opts:['facebook','instagram','tiktok','youtube','google']}),F('url','Link')],make:()=>({network:'instagram',url:''})})]},
+ {id:'footer',site:true,short:'Footer & social links',c:'#334155',label:'Footer & social',icon:'globe',hint:'Leave a social link empty to hide it.',fields:[F('footer.text','About text','textarea'),F('footer.copyright','Copyright ({year} = current year)'),F('footer.social','Social links','list',{title:'network',item:[F('network','Network','select',{opts:['facebook','instagram','tiktok','youtube','google']}),F('url','Link')],make:()=>({network:'instagram',url:''})})]},
  {sep:true},
  {id:'data',label:'Data & publish',icon:'database',special:true}
 ];
@@ -271,7 +275,7 @@ const Admin={
       <button class="adm-ib" data-theme-toggle aria-label="Colour theme" title="Colour theme">${icon('palette')}</button>
       <button class="adm-ib" data-out title="Sign out" aria-label="Sign out">${icon('logout')}</button>
       <button class="adm-back" data-x type="button" title="Back to the website">${icon('left')}<span>Back to website</span></button></div>
-     <div class="adm-body"><div class="adm-scrim"></div><nav class="adm-tabs">${TABS.map(t=>t.sep?'<div class="sep"></div>':`<button type="button" data-tab="${t.id}" class="${t.id===this.tab?'on':''}">${icon(t.icon)}${esc(t.label)}</button>`).join('')}</nav><div class="adm-main"></div></div>
+     <div class="adm-body"><div class="adm-scrim"></div><nav class="adm-tabs">${['overview','orders','payments','finance','products','shop','|','site','activity','data'].map(id=>{if(id==='|')return '<div class="sep"></div>';const t=TABS.find(x=>x.id===id);return `<button type="button" data-tab="${t.id}" class="${t.id===this.navKey(this.tab)?'on':''}">${icon(t.icon)}${esc(t.label)}</button>`}).join('')}</nav><div class="adm-main"></div></div>
      <div class="adm-foot"><span class="status"><i></i><span>All changes saved</span></span><button class="adm-btn" data-discard>Discard</button><button class="adm-btn pri" data-save>${icon('save')} Save changes</button></div>`;
     $('[data-x]',d).onclick=()=>this.close();
     $('[data-theme-toggle]',d).onclick=toggleTheme;
@@ -279,7 +283,7 @@ const Admin={
     $('[data-out]',d).onclick=async()=>{if(this.dirty&&!confirm('Sign out without saving?'))return;Activity.add('logout',`${this.who()} signed out`);this.dirty=false;sessionStorage.removeItem(SS_AUTH);if(FB.on&&FB.user)await FB.auth.signOut();this.authed=false;this.close(true);renderPage()};
     const menu=open=>{d.classList.toggle('menu-open',open);$('[data-menu]',d).setAttribute('aria-expanded',open)};
     $('[data-menu]',d).onclick=()=>menu(!d.classList.contains('menu-open'));$('.adm-scrim',d).onclick=()=>menu(false);
-    $('.adm-tabs',d).onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;this.flushEdits();this.tab=b.dataset.tab;$$('.adm-tabs button',d).forEach(x=>x.classList.toggle('on',x===b));menu(false);this.renderTab()};
+    $('.adm-tabs',d).onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab==='shop')this.shopCat=null;this.go(b.dataset.tab)};
     $('[data-save]',d).onclick=()=>this.save();
     $('[data-discard]',d).onclick=()=>{if(!this.dirty)return toast('Nothing to discard.');if(!confirm('Discard all unsaved changes?'))return;this.pending={};C=clone(this.snapshot);this.dirty=false;this.status();renderAll();this.renderTab();Activity.add('discard','Discarded unsaved changes')};
     this.renderTab();this.status();this.updateBadge();
@@ -322,8 +326,13 @@ const Admin={
     if(t.id==='overview')return this.overview(main);
     if(t.id==='activity')return this.activityTab(main);
     if(t.id==='orders')return this.ordersTab(main);
+    if(t.id==='payments')return this.paymentsTab(main);
+    if(t.id==='finance')return this.financeTab(main);
+    if(t.id==='products')return this.productsTab(main);
+    if(t.id==='site')return this.siteTab(main);
     if(t.id==='shop')return this.shopTab(main);
-    main.innerHTML=`<h3>${esc(t.label)}</h3>${t.hint?`<p class="hint">${esc(t.hint)}</p>`:''}`;
+    main.innerHTML=`${t.site?`<button type="button" class="sa-back" data-tosite>${icon('left')} Site settings</button>`:''}<h3>${esc(t.label)}</h3>${t.hint?`<p class="hint">${esc(t.hint)}</p>`:''}`;
+    const ts=$('[data-tosite]',main);ts&&(ts.onclick=()=>this.go('site'));
     if(t.id==='data'){main.appendChild(this.dataTab());return}
     const box=document.createElement('div');t.fields.forEach(f=>box.appendChild(this.field(f,C)));main.appendChild(box);
   },
@@ -390,7 +399,7 @@ const Admin={
      ${DD||this.dashCat?`<div class="dh-chips">${DD?`<button type="button" data-clr="day">${icon('clock')} ${esc(DD.lf||DD.l)} ${icon('x')}</button>`:''}${this.dashCat?`<button type="button" data-clr="cat">${icon('grid')} ${esc(this.dashCat)} ${icon('x')}</button>`:''}</div>`:''}<div class="dh-tools"><input type="search" placeholder="Search order, customer, phone or product…" value="${esc(this.dashQ)}" data-dq><select data-ds><option value="">All statuses</option>${ST.map(s=>`<option ${s===this.dashSt?'selected':''}>${s}</option>`).join('')}</select></div>
      ${hist.length?`<div class="dt-wrap"><table class="dt"><thead><tr><th>Date</th><th>Order</th><th>Customer</th><th>Items</th><th>Type</th><th>Payment</th><th class="r">Total</th><th>Status</th></tr></thead><tbody>${hist.slice(0,this.dashN).map(o=>`<tr><td>${new Date(o.date).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}<small>${new Date(o.date).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'})}</small></td><td><b>${esc(o.id)}</b></td><td>${esc(o.customer.name)}<small>${esc(o.customer.phone)}</small></td><td>${o.items.reduce((n,i)=>n+i.qty,0)}<small title="${esc(o.items.map(i=>i.qty+'× '+i.name).join(', '))}">${esc(o.items[0]?o.items[0].name:'')}${o.items.length>1?' +'+(o.items.length-1):''}</small></td><td>${o.fulfilment.type==='delivery'?'Delivery':'Collect'}</td><td>${esc(PML[o.payment.method]||o.payment.method)}<small>${o.payment.status==='paid'?'Paid':'To pay'}</small></td><td class="r"><b>${money(o.total)}</b></td><td>${stSel(o)}</td></tr>`).join('')}</tbody></table></div>${hist.length>this.dashN?`<button type="button" class="adm-btn sm" data-more style="margin-top:10px">Show more (${hist.length-this.dashN} left)</button>`:''}`:this.noData(all.length?'No orders match your search.':'No orders yet. Orders from the online shop will appear here.')}</div>
     <div class="dc"><div class="dc-h"><b>${icon('globe')} Website</b></div>
-     <div class="qa"><button class="adm-btn pri" data-go="data">${icon('download')} Publish / download</button><button class="adm-btn" data-go="shop">${icon('cart')} Products</button><button class="adm-btn" data-go="hero">${icon('star')} Home banner</button><button class="adm-btn" data-go="hours">${icon('clock')} Opening hours</button><button class="adm-btn" data-go="news">${icon('news')} News</button><button class="adm-btn" data-go="activity">${icon('activity')} Activity log</button></div>
+     <div class="qa"><button class="adm-btn pri" data-go="data">${icon('download')} Publish / download</button><button class="adm-btn" data-go="shop">${icon('cart')} Products</button><button class="adm-btn" data-go="orders">${icon('shopbag')} Order history</button><button class="adm-btn" data-go="finance">${icon('wallet')} Finance</button><button class="adm-btn" data-go="site">${icon('settings')} Site settings</button><button class="adm-btn" data-go="activity">${icon('activity')} Activity log</button></div>
      <p class="hint" style="margin:10px 0 0">${C.shop.items.length} aisles · ${C.shop.items.reduce((n,c)=>n+(c.products||[]).length,0)} products · ${this.dirty?'<b style="color:#f59e0b">unsaved changes</b>':'all changes saved'} · last saved ${meta().savedAt?ago(meta().savedAt):'never'}</p></div>
     </div>`;
     const redraw=(a=false,toHist)=>{const y=main.scrollTop;this.drawDash(main,all,a);main.scrollTop=y;if(toHist){const h=$('.dc-hist',main);h&&h.scrollIntoView({behavior:'smooth',block:'start'})}};
@@ -405,7 +414,7 @@ const Admin={
     this.bindChart(main,buckets,b=>{this.dashDay=b;goHist()});
     this.bindDonuts(main,anim,(key,l)=>{if(key==='status'){this.dashSt=l.toLowerCase();goHist()}});
     this.countUp(main,anim);
-    $$('[data-go]',main).forEach(b=>b.onclick=()=>{this.tab=b.dataset.go;$$('.adm-tabs button',this.root).forEach(x=>x.classList.toggle('on',x.dataset.tab===this.tab));this.renderTab()});
+    $$('[data-go]',main).forEach(b=>b.onclick=()=>this.go(b.dataset.go));
     $$('[data-ost]',main).forEach(s=>s.onchange=async()=>{try{await this.setOrderStatus(s.dataset.ost,s.value)}catch(e){return toast('Could not update: '+e.message)}const o=all.find(x=>x.id===s.dataset.ost);if(o)o.status=s.value;const y=main.scrollTop;this.drawDash(main,all);main.scrollTop=y;toast(`Order ${s.dataset.ost} → ${s.value}`)});
     const q=$('[data-dq]',main);q.oninput=()=>{this.dashQ=q.value;clearTimeout(this._dq);this._dq=setTimeout(()=>{const y=main.scrollTop;this.drawDash(main,all);main.scrollTop=y;const i=$('[data-dq]',main);i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
     $('[data-ds]',main).onchange=e=>{this.dashSt=e.target.value;const y=main.scrollTop;this.drawDash(main,all);main.scrollTop=y};
@@ -472,7 +481,7 @@ const Admin={
     $$('[data-mv]',main).forEach(b=>b.onclick=()=>{const j=ci+ +b.dataset.mv,I=C.shop.items;[I[ci],I[j]]=[I[j],I[ci]];this.shopCat=j;this.structural('reorder',`Moved ${cat.title}`);this.renderTab()});
     $('[data-delcat]',main).onclick=()=>{if(!confirm(`Delete the whole "${cat.title}" category and its ${P.length} products?`))return;C.shop.items.splice(ci,1);this.structural('remove',`Deleted category ${cat.title}`);this.shopCat=null;this.renderTab()};
   },
-  editProduct(ci,pi,isNew){
+  editProduct(ci,pi,isNew,after){
     const cat=C.shop.items[ci],p=cat.products[pi];if(!p)return;
     const FS=[F('name','Product name'),F('price','Price (e.g. $4.50)','text',{h:'Products with a price can be bought online.'}),F('tag','Badge (optional — e.g. New, Popular, Sale)'),F('desc','Short description','textarea'),F('show','Product card shows','select',{o:[['icon','Icon'],['image','Image (photo)']]}),F('art','Icon','art'),F('img','Image','image')];
     const m=this.modal(isNew?'New product · '+cat.title:'Edit product · '+cat.title,(box,ov)=>{
@@ -482,11 +491,170 @@ const Admin={
       paint();box.addEventListener('input',()=>setTimeout(paint,30));box.addEventListener('change',()=>setTimeout(paint,30));box.addEventListener('click',()=>setTimeout(paint,400));
       this._paintPv=paint;
       if(isNew)setTimeout(()=>{const i=$('input',g);i&&(i.focus(),i.select())},250);
-    },()=>{this._paintPv=null;this.flushEdits();if(this.tab==='shop')this.renderTab()},`<button type="button" class="adm-btn danger" data-mdel>${icon('trash')} Delete</button>`);
+    },()=>{this._paintPv=null;this.flushEdits();if(after)after();else if(this.tab==='shop')this.renderTab()},`<button type="button" class="adm-btn danger" data-mdel>${icon('trash')} Delete</button>`);
     $('[data-mdel]',m.ov).onclick=()=>{if(!confirm(`Delete "${p.name}"?`))return;const i=cat.products.indexOf(p);if(i>-1)cat.products.splice(i,1);this.structural('remove',`Deleted "${p.name}" from ${cat.title}`);m.close()};
   },
   quickAdd(id){const i=C.shop.items.findIndex(x=>x.id===id);if(i<0)return;this.tab='shop';this.shopCat=i;this.open();setTimeout(()=>{this.renderTab();$('[data-addp]',this.root)&&$('[data-addp]',this.root).click()},300)},
   quickEdit(id,prod){const i=C.shop.items.findIndex(x=>x.id===id);if(i<0)return;this.tab='shop';this.shopCat=i;this.open();setTimeout(()=>{this.renderTab();if(prod!=null&&prod!=='')this.editProduct(i,+prod)},300)},
+  /* ================= navigation helpers ================= */
+  navKey(id){const t=TABS.find(x=>x.id===id);return t&&t.site?'site':id},
+  go(id){this.flushEdits();this.tab=id;const k=this.navKey(id);$$('.adm-tabs button',this.root).forEach(x=>x.classList.toggle('on',x.dataset.tab===k));const d=$('.adm-drawer',this.root);d&&d.classList.remove('menu-open');this.renderTab();const m=$('.adm-main',this.root);m&&(m.scrollTop=0)},
+  siteTab(main){
+    const S=TABS.filter(t=>t.site);
+    main.innerHTML=`<div class="sa"><div><h3>Site settings</h3><p class="hint">Everything visitors see on the website. Tap a section to edit it, then press <b>Save changes</b>.</p></div>
+     <div class="ss-grid">${S.map((t,i)=>`<button type="button" class="ss-card" data-st="${t.id}" style="--c:${t.c||'#d7261e'};animation-delay:${i*25}ms"><span class="ss-ic">${icon(t.icon)}</span><b>${esc(t.label)}</b><small>${esc(t.short||'')}</small></button>`).join('')}</div></div>`;
+    $$('[data-st]',main).forEach(b=>b.onclick=()=>this.go(b.dataset.st));
+  },
+  /* ================= data helpers ================= */
+  async updOrder(id,patch,msg){if(FB.on&&FB.user){await FB.db.collection('orders').doc(id).update(patch)}else{const l=ls.json(LS_ORDERS,[]),o=l.find(x=>x.id===id);if(o){Object.keys(patch).forEach(k=>{const ks=k.split('.');let t=o;while(ks.length>1)t=t[ks.shift()];t[ks[0]]=patch[k]});ls.set(LS_ORDERS,JSON.stringify(l))}}msg&&Activity.add('edit',msg)},
+  csv(rows,name){dl(new Blob([rows.map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}),name+'-'+todayIso()+'.csv')},
+  kc(ic,v,l,c,fm='int',sub=''){return `<div class="dk" style="--k:${c}"><span class="dk-i">${icon(ic)}</span><div><small>${l}</small><b data-cnt="${v}" data-fmt="${fm}">${fm==='money'?money(v):v}</b>${sub}</div></div>`},
+  SC:{new:'#d7261e',preparing:'#f59e0b',ready:'#2563eb',completed:'#16a34a',cancelled:'#6b7280'},
+  PML:{store:'Pay in store',paypal:'PayPal / card',bank:'Bank transfer',cash:'Cash',card:'Card (EFTPOS)',other:'Other'},
+  dateRange(st){const v=st.range||'all',DAY=864e5,n=new Date(),sod=+new Date(n.getFullYear(),n.getMonth(),n.getDate());
+    if(v==='today')return [sod,sod+DAY];if(v==='7')return [sod-6*DAY,sod+DAY];if(v==='30')return [sod-29*DAY,sod+DAY];
+    if(v==='month')return [+new Date(n.getFullYear(),n.getMonth(),1),+new Date(n.getFullYear(),n.getMonth()+1,1)];
+    if(v==='lmonth')return [+new Date(n.getFullYear(),n.getMonth()-1,1),+new Date(n.getFullYear(),n.getMonth(),1)];
+    if(v==='year')return [+new Date(n.getFullYear(),0,1),+new Date(n.getFullYear()+1,0,1)];return [0,Infinity]},
+  rangeSel(st,key){return `<select data-rg="${key}">${[['all','All time'],['today','Today'],['7','Last 7 days'],['30','Last 30 days'],['month','This month'],['lmonth','Last month'],['year','This year']].map(([v,l])=>`<option value="${v}" ${v===(st.range||'all')?'selected':''}>${l}</option>`).join('')}</select>`},
+  sortTh(st,k,l,r){const on=st.sort===k;return `<th class="srt${r?' r':''}${on?' on':''}" data-sort="${k}">${l}${on?(st.dir>0?' ▲':' ▼'):''}</th>`},
+  sortBy(list,st,get){if(!st.sort)return list;const g=get[st.sort];return [...list].sort((a,b)=>{const x=g(a),y=g(b);return (typeof x==='string'?x.localeCompare(y):x-y)*st.dir})},
+  bindTbl(main,st,redraw){
+    $$('[data-sort]',main).forEach(th=>th.onclick=()=>{if(st.sort===th.dataset.sort)st.dir*=-1;else{st.sort=th.dataset.sort;st.dir=th.classList.contains('r')?-1:1}redraw()});
+    $$('[data-rg]',main).forEach(s=>s.onchange=()=>{st.range=s.value;st.n=50;redraw()});
+    $$('[data-fq]',main).forEach(i=>i.oninput=()=>{st.q=i.value;clearTimeout(st._t);st._t=setTimeout(()=>{redraw();const n=$('[data-fq]',main);n.focus();n.setSelectionRange(n.value.length,n.value.length)},220)});
+    $$('[data-ff]',main).forEach(s=>s.onchange=()=>{st[s.dataset.ff]=s.value;redraw()});
+    const m=$('[data-more]',main);m&&(m.onclick=()=>{st.n=(st.n||50)+50;redraw()});
+  },
+  /* ================= ORDER HISTORY ================= */
+  oSt:{q:'',status:'',pay:'',type:'',range:'all',sort:'date',dir:-1,n:50},
+  async ordersTab(main){main.innerHTML='<p class="hint">Loading orders…</p>';let all;try{all=await this.loadOrders()}catch(e){main.innerHTML=`<p class="adm-err">Could not load orders: ${esc(e.message)}</p>`;return}this.drawOrders(main,all,true)},
+  drawOrders(main,all,anim){
+    const st=this.oSt,[a,b]=this.dateRange(st),q=st.q.toLowerCase(),SC=this.SC,ST=Object.keys(SC),PML=this.PML;
+    let L=all.filter(o=>o.date>=a&&o.date<b&&(!st.status||o.status===st.status)&&(!st.pay||o.payment.method===st.pay)&&(!st.type||(o.fulfilment.type==='delivery'?'delivery':'pickup')===st.type)&&(!q||(o.id+' '+o.customer.name+' '+o.customer.phone+' '+o.customer.email+' '+o.items.map(i=>i.name).join(' ')).toLowerCase().includes(q)));
+    L=this.sortBy(L,st,{date:o=>o.date,id:o=>o.id,cust:o=>o.customer.name,items:o=>o.items.reduce((n,i)=>n+i.qty,0),total:o=>o.total,status:o=>o.status});
+    const live=L.filter(o=>o.status!=='cancelled'),tot=live.reduce((n,o)=>n+o.total,0),mean=live.length?tot/live.length:0,sorted=live.map(o=>o.total).sort((x,y)=>x-y),med=sorted.length?(sorted.length%2?sorted[(sorted.length-1)/2]:(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2):0;
+    main.innerHTML=`<div class="dash${anim?'':' noanim'}"><div class="dash-top"><div><h3>Order history</h3><p class="hint">${all.length} orders${FB.on?'':' placed in this browser (live mode shows every customer order)'}. Click an order to see everything about it.</p></div><button type="button" class="adm-btn sm" data-csv>${icon('download')} Export CSV</button></div>
+     <div class="dks">${this.kc('shopbag',L.length,'Orders','#2563eb')}${this.kc('card',tot,'Order value','#d7261e','money')}${this.kc('chart',mean,'Mean order (average)','#7c3aed','money')}${this.kc('activity',med,'Median order','#0d9488','money')}${this.kc('clock',L.filter(o=>['new','preparing','ready'].includes(o.status)).length,'Open orders','#f59e0b')}${this.kc('x',L.filter(o=>o.status==='cancelled').length,'Cancelled','#6b7280')}</div>
+     <div class="dc"><div class="ft"><input type="search" data-fq placeholder="Search order, customer, phone, email or product…" value="${esc(st.q)}">${this.rangeSel(st)}
+      <select data-ff="status"><option value="">All statuses</option>${ST.map(s=>`<option ${s===st.status?'selected':''}>${s}</option>`).join('')}</select>
+      <select data-ff="pay"><option value="">All payments</option>${['store','paypal','bank'].map(s=>`<option value="${s}" ${s===st.pay?'selected':''}>${PML[s]}</option>`).join('')}</select>
+      <select data-ff="type"><option value="">Collect & delivery</option><option value="pickup" ${st.type==='pickup'?'selected':''}>Click & collect</option><option value="delivery" ${st.type==='delivery'?'selected':''}>Delivery</option></select></div>
+     ${L.length?`<div class="dt-wrap"><table class="dt"><thead><tr>${this.sortTh(st,'date','Date')}${this.sortTh(st,'id','Order')}${this.sortTh(st,'cust','Customer')}${this.sortTh(st,'items','Items',1)}<th>Type</th><th>Payment</th>${this.sortTh(st,'total','Total',1)}${this.sortTh(st,'status','Status')}</tr></thead><tbody>${L.slice(0,st.n).map(o=>`<tr class="clk" data-oid="${esc(o.id)}"><td>${new Date(o.date).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'2-digit'})}<small>${new Date(o.date).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'})}</small></td><td><b>${esc(o.id)}</b></td><td>${esc(o.customer.name)}<small>${esc(o.customer.phone)}</small></td><td class="r">${o.items.reduce((n,i)=>n+i.qty,0)}</td><td>${o.fulfilment.type==='delivery'?'Delivery':'Collect'}</td><td>${esc(PML[o.payment.method]||o.payment.method)}<small class="${o.payment.status==='paid'?'pd':'tp'}">${o.payment.status==='paid'?'Paid':'To pay'}</small></td><td class="r"><b>${money(o.total)}</b></td><td><span class="pill" style="--s:${SC[o.status]}">${esc(o.status)}</span></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="6">${L.length} orders shown</td><td class="r"><b>${money(L.reduce((n,o)=>n+o.total,0))}</b></td><td></td></tr></tfoot></table></div>${L.length>st.n?`<button type="button" class="adm-btn sm" data-more style="margin-top:10px">Show more (${L.length-st.n} left)</button>`:''}`:this.noData(all.length?'No orders match these filters.':'No orders yet.')}</div></div>`;
+    const redraw=()=>{const y=main.scrollTop;this.drawOrders(main,all,false);main.scrollTop=y};
+    this.bindTbl(main,st,redraw);this.countUp(main,anim);
+    $$('[data-oid]',main).forEach(r=>r.onclick=()=>this.orderModal(all.find(o=>o.id===r.dataset.oid),()=>redraw()));
+    $('[data-csv]',main).onclick=()=>this.csv([['Date','Order','Customer','Phone','Email','Items','Type','Address','Payment','Paid','Ref','Subtotal','Delivery','Total','GST','Status','Notes']].concat(L.map(o=>[new Date(o.date).toLocaleString('en-AU'),o.id,o.customer.name,o.customer.phone,o.customer.email,o.items.map(i=>i.qty+'x '+i.name).join('; '),o.fulfilment.type,o.fulfilment.address||'',o.payment.method,o.payment.status==='paid'?'yes':'no',o.payment.ref||'',o.subtotal,o.delivery,o.total,o.gst,o.status,o.notes||''])),'orders');
+  },
+  orderModal(o,after){if(!o)return;const SC=this.SC,ST=Object.keys(SC),PML=this.PML;
+    this.modal('Order '+o.id,box=>{box.innerHTML=`<div class="om">
+      <div class="om-h"><span class="pill big" style="--s:${SC[o.status]}">${esc(o.status)}</span><span>${new Date(o.date).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}</span></div>
+      <div class="om-g"><div><small>Customer</small><b>${esc(o.customer.name)}</b><a href="tel:${esc(o.customer.phone)}">${icon('call')} ${esc(o.customer.phone)}</a><a href="mailto:${esc(o.customer.email)}">${icon('mail')} ${esc(o.customer.email)}</a></div>
+       <div><small>${o.fulfilment.type==='delivery'?'Delivery to':'Pick up'}</small><b>${o.fulfilment.type==='delivery'?esc(o.fulfilment.address):'Click & collect in store'}</b>${o.notes?`<p class="om-n">“${esc(o.notes)}”</p>`:''}</div>
+       <div><small>Payment</small><b>${esc(PML[o.payment.method]||o.payment.method)}</b><span class="${o.payment.status==='paid'?'pd':'tp'}">${o.payment.status==='paid'?'Paid':'Not paid yet'}${o.payment.ref?' · ref '+esc(o.payment.ref):''}</span></div></div>
+      <table class="dt"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead><tbody>${o.items.map(i=>`<tr><td><b>${esc(i.name)}</b><small>${esc(i.cat||'')}</small></td><td class="r">${i.qty}</td><td class="r">${money(i.price)}</td><td class="r">${money(i.qty*i.price)}</td></tr>`).join('')}</tbody>
+       <tfoot><tr><td colspan="3">Subtotal</td><td class="r">${money(o.subtotal)}</td></tr><tr><td colspan="3">Delivery</td><td class="r">${money(o.delivery||0)}</td></tr><tr class="gt"><td colspan="3">Total (incl. GST ${money(o.gst||o.total/11)})</td><td class="r">${money(o.total)}</td></tr></tfoot></table>
+      <div class="om-act"><div class="adm-f"><label>Order status</label><select data-om-st>${ST.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div><div class="adm-f"><label>Payment</label><select data-om-pay><option value="pending" ${o.payment.status!=='paid'?'selected':''}>Not paid yet</option><option value="paid" ${o.payment.status==='paid'?'selected':''}>Paid</option></select></div></div></div>`;
+      $('[data-om-st]',box).onchange=async e=>{try{await this.updOrder(o.id,{status:e.target.value},`Order ${o.id} marked ${e.target.value}`);o.status=e.target.value;toast('Status updated');$('.om-h .pill',box).textContent=o.status;$('.om-h .pill',box).style.setProperty('--s',SC[o.status])}catch(x){toast('Could not update: '+x.message)}};
+      $('[data-om-pay]',box).onchange=async e=>{try{await this.updOrder(o.id,{'payment.status':e.target.value},`Order ${o.id} payment marked ${e.target.value}`);o.payment.status=e.target.value;toast('Payment updated')}catch(x){toast('Could not update: '+x.message)}};
+    },after,`<button type="button" class="adm-btn" onclick="window.print()">${icon('printer')} Print</button>`)},
+  /* ================= PAYMENTS ================= */
+  pSt:{q:'',pstat:'',pay:'',range:'all',sort:'date',dir:-1,n:50},
+  async paymentsTab(main){main.innerHTML='<p class="hint">Loading payments…</p>';let all;try{all=await this.loadOrders()}catch(e){main.innerHTML=`<p class="adm-err">${esc(e.message)}</p>`;return}this.drawPayments(main,all,true)},
+  drawPayments(main,all,anim){
+    const st=this.pSt,[a,b]=this.dateRange(st),q=st.q.toLowerCase(),PML=this.PML,PMC={store:'#0d9488',paypal:'#2563eb',bank:'#7c3aed',other:'#6b7280'};
+    const base=all.filter(o=>o.status!=='cancelled'&&o.date>=a&&o.date<b);
+    let L=base.filter(o=>(!st.pay||o.payment.method===st.pay)&&(!st.pstat||(o.payment.status==='paid'?'paid':'pending')===st.pstat)&&(!q||(o.id+' '+o.customer.name+' '+(o.payment.ref||'')).toLowerCase().includes(q)));
+    L=this.sortBy(L,st,{date:o=>o.date,id:o=>o.id,cust:o=>o.customer.name,method:o=>o.payment.method,amt:o=>o.total,pst:o=>o.payment.status});
+    const paid=base.filter(o=>o.payment.status==='paid'),rec=paid.reduce((n,o)=>n+o.total,0),out=base.reduce((n,o)=>n+o.total,0)-rec;
+    const by={};base.forEach(o=>{const m=o.payment.method;by[m]=by[m]||{n:0,v:0,p:0};by[m].n++;by[m].v+=o.total;if(o.payment.status==='paid')by[m].p+=o.total});
+    main.innerHTML=`<div class="dash${anim?'':' noanim'}"><div class="dash-top"><div><h3>Payments</h3><p class="hint">Every order payment. Mark pay-in-store and bank-transfer orders as paid when the money arrives.</p></div><button type="button" class="adm-btn sm" data-csv>${icon('download')} Export CSV</button></div>
+     <div class="dks">${this.kc('check',rec,'Received','#16a34a','money')}${this.kc('clock',out,'Outstanding (to collect)','#d97706','money')}${this.kc('card',paid.length,'Paid orders','#2563eb')}${this.kc('x',base.length-paid.length,'Unpaid orders','#d7261e')}</div>
+     <div class="dgrid"><div class="dc"><div class="dc-h"><b>${icon('card')} By payment method</b></div>${this.donut(Object.entries(by).map(([k,v])=>[PML[k]||k,v.v,PMC[k]||'#6b7280']),0,'',true)}</div>
+      <div class="dc span2"><div class="dc-h"><b>${icon('table')} Method summary</b></div>${Object.keys(by).length?`<table class="dt"><thead><tr><th>Method</th><th class="r">Orders</th><th class="r">Total</th><th class="r">Received</th><th class="r">Outstanding</th></tr></thead><tbody>${Object.entries(by).map(([k,v])=>`<tr><td><i class="dotc" style="background:${PMC[k]||'#6b7280'}"></i><b>${esc(PML[k]||k)}</b></td><td class="r">${v.n}</td><td class="r">${money(v.v)}</td><td class="r pd">${money(v.p)}</td><td class="r tp">${money(v.v-v.p)}</td></tr>`).join('')}</tbody></table>`:this.noData()}</div></div>
+     <div class="dc"><div class="ft"><input type="search" data-fq placeholder="Search order, customer or payment ref…" value="${esc(st.q)}">${this.rangeSel(st)}<select data-ff="pay"><option value="">All methods</option>${['store','paypal','bank'].map(s=>`<option value="${s}" ${s===st.pay?'selected':''}>${PML[s]}</option>`).join('')}</select><select data-ff="pstat"><option value="">Paid & unpaid</option><option value="paid" ${st.pstat==='paid'?'selected':''}>Paid</option><option value="pending" ${st.pstat==='pending'?'selected':''}>Not paid</option></select></div>
+     ${L.length?`<div class="dt-wrap"><table class="dt"><thead><tr>${this.sortTh(st,'date','Date')}${this.sortTh(st,'id','Order')}${this.sortTh(st,'cust','Customer')}${this.sortTh(st,'method','Method')}<th>Reference</th>${this.sortTh(st,'amt','Amount',1)}${this.sortTh(st,'pst','Status')}<th></th></tr></thead><tbody>${L.slice(0,st.n).map(o=>`<tr><td>${new Date(o.date).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'2-digit'})}</td><td><b>${esc(o.id)}</b></td><td>${esc(o.customer.name)}</td><td>${esc(PML[o.payment.method]||o.payment.method)}</td><td><small>${esc(o.payment.ref||'—')}</small></td><td class="r"><b>${money(o.total)}</b></td><td><span class="pill" style="--s:${o.payment.status==='paid'?'#16a34a':'#d97706'}">${o.payment.status==='paid'?'Paid':'Not paid'}</span></td><td class="r"><button type="button" class="adm-btn sm" data-tog="${esc(o.id)}">${o.payment.status==='paid'?'Mark unpaid':icon('check')+' Mark paid'}</button></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="5">${L.length} payments</td><td class="r"><b>${money(L.reduce((n,o)=>n+o.total,0))}</b></td><td colspan="2"></td></tr></tfoot></table></div>${L.length>st.n?`<button type="button" class="adm-btn sm" data-more style="margin-top:10px">Show more</button>`:''}`:this.noData('No payments match.')}</div></div>`;
+    const redraw=()=>{const y=main.scrollTop;this.drawPayments(main,all,false);main.scrollTop=y};
+    this.bindTbl(main,st,redraw);this.countUp(main,anim);this.bindDonuts(main,anim,()=>{});
+    $$('[data-tog]',main).forEach(btn=>btn.onclick=async()=>{const o=all.find(x=>x.id===btn.dataset.tog),v=o.payment.status==='paid'?'pending':'paid';try{await this.updOrder(o.id,{'payment.status':v},`Order ${o.id} payment marked ${v==='paid'?'paid':'unpaid'}`);o.payment.status=v;toast(v==='paid'?'Marked as paid ✓':'Marked as not paid');redraw()}catch(e){toast('Could not update: '+e.message)}});
+    $('[data-csv]',main).onclick=()=>this.csv([['Date','Order','Customer','Method','Reference','Amount','Paid']].concat(L.map(o=>[new Date(o.date).toLocaleString('en-AU'),o.id,o.customer.name,PML[o.payment.method]||o.payment.method,o.payment.ref||'',o.total,o.payment.status==='paid'?'yes':'no'])),'payments');
+  },
+  /* ================= PRODUCT TABLE ================= */
+  prSt:{q:'',cat:'',avail:'',sort:'',dir:1,n:100},
+  async productsTab(main){let all=[];try{all=await this.loadOrders()}catch(e){}this.drawProducts(main,all,true)},
+  drawProducts(main,all,anim){
+    const st=this.prSt,q=st.q.toLowerCase(),sold={};all.filter(o=>o.status!=='cancelled').forEach(o=>o.items.forEach(i=>{const k=i.key||i.name;sold[k]=sold[k]||{q:0,v:0};sold[k].q+=i.qty;sold[k].v+=i.qty*i.price}));
+    let L=[];C.shop.items.forEach((c,ci)=>(c.products||[]).forEach((p,pi)=>{const s=sold[cartKey(c,p)]||sold[p.name]||{q:0,v:0};L.push({c,ci,p,pi,price:priceOf(p),on:canBuy(c,p),sq:s.q,sv:s.v})}));
+    const total=L.length,online=L.filter(x=>x.on).length,noPrice=L.filter(x=>!x.price).length,avg=L.filter(x=>x.price).reduce((n,x)=>n+x.price,0)/(L.filter(x=>x.price).length||1);
+    L=L.filter(x=>(!st.cat||x.c.id===st.cat)&&(!st.avail||(st.avail==='online'?x.on:st.avail==='noprice'?!x.price:!x.on))&&(!q||(x.p.name+' '+(x.p.desc||'')+' '+(x.p.tag||'')+' '+x.c.title).toLowerCase().includes(q)));
+    L=this.sortBy(L,st,{name:x=>x.p.name,cat:x=>x.c.title,price:x=>x.price,sq:x=>x.sq,sv:x=>x.sv});
+    main.innerHTML=`<div class="dash${anim?'':' noanim'}"><div class="dash-top"><div><h3>Product table</h3><p class="hint">Every product in one table. Click a column to sort, click a row to edit.</p></div><div class="sa-btns"><button type="button" class="adm-btn sm" data-csv>${icon('download')} Export CSV</button><button type="button" class="adm-btn sm pri" data-goshop>${icon('cart')} Shop manager</button></div></div>
+     <div class="dks">${this.kc('box',total,'Total products','#2563eb')}${this.kc('cart',online,'Sold online','#16a34a')}${this.kc('x',noPrice,'Without a price','#d97706')}${this.kc('card',avg,'Average price','#7c3aed','money')}${this.kc('grid',C.shop.items.length,'Categories','#d7261e')}</div>
+     <div class="dc"><div class="ft"><input type="search" data-fq placeholder="Search products…" value="${esc(st.q)}"><select data-ff="cat"><option value="">All categories</option>${C.shop.items.map(c=>`<option value="${esc(c.id)}" ${c.id===st.cat?'selected':''}>${esc(c.title)}</option>`).join('')}</select><select data-ff="avail"><option value="">All products</option><option value="online" ${st.avail==='online'?'selected':''}>Online</option><option value="store" ${st.avail==='store'?'selected':''}>In store only</option><option value="noprice" ${st.avail==='noprice'?'selected':''}>No price</option></select></div>
+     ${L.length?`<div class="dt-wrap"><table class="dt"><thead><tr><th></th>${this.sortTh(st,'name','Product')}${this.sortTh(st,'cat','Category')}${this.sortTh(st,'price','Price',1)}<th>Shows</th><th>Online</th>${this.sortTh(st,'sq','Sold',1)}${this.sortTh(st,'sv','Revenue',1)}</tr></thead><tbody>${L.slice(0,st.n).map(x=>`<tr class="clk" data-pe="${x.ci}:${x.pi}" style="--c:${esc(x.c.color||'#d7261e')}"><td><span class="sa-pv sm">${this.pvAdm(x.c,x.p)}</span></td><td><b>${esc(x.p.name)}</b>${x.p.tag?`<small>${esc(x.p.tag)}</small>`:''}</td><td>${esc(x.c.title)}</td><td class="r">${x.price?money(x.price):'<span class="tp">—</span>'}</td><td>${x.p.show==='image'&&x.p.img?'Image':'Icon'}</td><td>${x.on?'<span class="pd">✓ Yes</span>':'<span class="tp">No</span>'}</td><td class="r">${x.sq}</td><td class="r">${money(x.sv)}</td></tr>`).join('')}</tbody></table></div>${L.length>st.n?`<button type="button" class="adm-btn sm" data-more style="margin-top:10px">Show more (${L.length-st.n} left)</button>`:''}`:this.noData('No products match.')}</div></div>`;
+    const redraw=()=>{const y=main.scrollTop;this.drawProducts(main,all,false);main.scrollTop=y};
+    this.bindTbl(main,st,redraw);this.countUp(main,anim);
+    $('[data-goshop]',main).onclick=()=>{this.shopCat=null;this.go('shop')};
+    $$('[data-pe]',main).forEach(r=>r.onclick=()=>{const [ci,pi]=r.dataset.pe.split(':').map(Number);this.editProduct(ci,pi,false,redraw)});
+    $('[data-csv]',main).onclick=()=>this.csv([['Product','Category','Price','Badge','Online','Sold','Revenue','Description']].concat(L.map(x=>[x.p.name,x.c.title,x.p.price||'',x.p.tag||'',x.on?'yes':'no',x.sq,x.sv.toFixed(2),x.p.desc||''])),'products');
+  },
+  /* ================= FINANCE TRACKER ================= */
+  fSt:{range:'month',type:'',q:'',sort:'date',dir:-1,n:50},
+  FCAT:{income:['In-store sales','Lotto commission','Parcel & postage','Wholesale','Services','Other income'],expense:['Stock purchase','Rent','Wages','Utilities','Supplies','Marketing','Bank & card fees','Insurance','Repairs','Other expense']},
+  async finLoad(){if(FB.on&&FB.user){const qs=await FB.db.collection('finance').get();return qs.docs.map(d=>d.data())}return ls.json('fsn_finance',[])},
+  async finSave(e,del){if(FB.on&&FB.user){const r=FB.db.collection('finance').doc(e.id);del?await r.delete():await r.set(e)}else{let l=ls.json('fsn_finance',[]);l=l.filter(x=>x.id!==e.id);if(!del)l.push(e);ls.set('fsn_finance',JSON.stringify(l))}},
+  async financeTab(main){main.innerHTML='<p class="hint">Loading finance…</p>';let o=[],f=[];try{[o,f]=await Promise.all([this.loadOrders(),this.finLoad()])}catch(e){main.innerHTML=`<p class="adm-err">${esc(e.message)}</p>`;return}this._fin={o,f};this.drawFinance(main,true)},
+  drawFinance(main,anim){
+    const st=this.fSt,[a,b]=this.dateRange(st),{o,f}=this._fin,q=st.q.toLowerCase();
+    const ts=e=>+new Date(e.date+'T12:00:00');
+    const rows=[...o.filter(x=>x.status!=='cancelled').map(x=>({id:x.id,auto:1,t:x.date,date:new Date(x.date).toISOString().slice(0,10),type:'income',category:'Online shop',desc:`Order ${x.id} · ${x.customer.name}`,amount:x.total,method:this.PML[x.payment.method]||x.payment.method})),...f.map(e=>({...e,t:ts(e)}))];
+    const inR=rows.filter(r=>r.t>=a&&r.t<b),inc=inR.filter(r=>r.type==='income').reduce((n,r)=>n+ +r.amount,0),exp=inR.filter(r=>r.type==='expense').reduce((n,r)=>n+ +r.amount,0),onl=inR.filter(r=>r.auto).reduce((n,r)=>n+ +r.amount,0),oc=inR.filter(r=>r.auto).length;
+    // monthly chart (last 6 months)
+    const now=new Date(),M=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),e=new Date(now.getFullYear(),now.getMonth()-i+1,1);const r=rows.filter(x=>x.t>=+d&&x.t<+e);M.push({l:d.toLocaleDateString('en-AU',{month:'short'}),lf:d.toLocaleDateString('en-AU',{month:'long',year:'numeric'}),i:r.filter(x=>x.type==='income').reduce((n,x)=>n+ +x.amount,0),e:r.filter(x=>x.type==='expense').reduce((n,x)=>n+ +x.amount,0)})}
+    const ec={};inR.filter(r=>r.type==='expense').forEach(r=>ec[r.category]=(ec[r.category]||0)+ +r.amount);const ECOL=['#d7261e','#f59e0b','#2563eb','#7c3aed','#0d9488','#db2777','#16a34a','#475569','#ea580c','#0891b2'];
+    const ic={};inR.filter(r=>r.type==='income').forEach(r=>ic[r.category]=(ic[r.category]||0)+ +r.amount);
+    let T=inR.filter(r=>(!st.type||r.type===st.type)&&(!q||(r.desc+' '+r.category+' '+(r.method||'')).toLowerCase().includes(q)));T=this.sortBy(T,st,{date:r=>r.t,cat:r=>r.category,amt:r=>+r.amount*(r.type==='expense'?-1:1),type:r=>r.type});
+    main.innerHTML=`<div class="dash${anim?'':' noanim'}"><div class="dash-top"><div><h3>Finance tracker</h3><p class="hint">Online orders are added automatically. Add your other income and expenses (stock, rent, wages…) to see your real profit.</p></div><div class="sa-btns">${this.rangeSel(st)}<button type="button" class="adm-btn sm" data-csv>${icon('download')} CSV</button><button type="button" class="adm-btn sm" data-fadd="expense">${icon('minus')} Expense</button><button type="button" class="adm-btn sm pri" data-fadd="income">${icon('plus')} Income</button></div></div>
+     <div class="dks">${this.kc('trend',inc,'Income','#16a34a','money')}${this.kc('wallet',exp,'Expenses','#d7261e','money')}${this.kc('chart',inc-exp,'Profit','#2563eb','money',`<em class="${inc-exp>=0?'up':'down'}">${inc?Math.round((inc-exp)/inc*100)+'% margin':''}</em>`)}${this.kc('cart',onl,'Online shop sales','#f97316','money')}${this.kc('card',oc?onl/oc:0,'Mean order','#7c3aed','money')}${this.kc('database',inc/11,'GST in income (est.)','#475569','money')}</div>
+     <div class="dgrid"><div class="dc span2 dc-fchart"><div class="dc-h"><b>${icon('chart')} Income vs expenses <small>last 6 months</small></b><span class="lg"><i style="background:#16a34a"></i>Income <i style="background:#d7261e"></i>Expenses <i style="background:#2563eb;border-radius:50%"></i>Profit</span></div>${this.finChart(M)}</div>
+      <div class="dc"><div class="dc-h"><b>${icon('wallet')} Expenses by category</b></div>${this.donut(Object.entries(ec).sort((x,y)=>y[1]-x[1]).map(([k,v],i)=>[k,v,ECOL[i%10]]),0,'',true)}</div>
+      <div class="dc"><div class="dc-h"><b>${icon('trend')} Income by source</b></div>${this.hbars(Object.entries(ic).sort((x,y)=>y[1]-x[1]).map(([k,v],i)=>[k,v,['#16a34a','#0d9488','#2563eb','#7c3aed','#f59e0b','#db2777','#475569'][i%7]]))}</div>
+      <div class="dc span2"><div class="dc-h"><b>${icon('database')} Profit & loss</b></div><ul class="fin">${Object.entries(ic).map(([k,v])=>`<li><span>${esc(k)}</span><b class="g">${money(v)}</b></li>`).join('')}<li class="tot"><span>Total income</span><b>${money(inc)}</b></li>${Object.entries(ec).map(([k,v])=>`<li><span>${esc(k)}</span><b class="m">− ${money(v)}</b></li>`).join('')}<li class="tot"><span>Total expenses</span><b>− ${money(exp)}</b></li><li class="tot"><span>Net profit</span><b style="color:${inc-exp>=0?'#16a34a':'#dc2626'}">${money(inc-exp)}</b></li></ul></div></div>
+     <div class="dc"><div class="dc-h"><b>${icon('table')} Transactions</b><small>${T.length} in this period</small></div><div class="ft"><input type="search" data-fq placeholder="Search transactions…" value="${esc(st.q)}"><select data-ff="type"><option value="">Income & expenses</option><option value="income" ${st.type==='income'?'selected':''}>Income</option><option value="expense" ${st.type==='expense'?'selected':''}>Expenses</option></select></div>
+     ${T.length?`<div class="dt-wrap"><table class="dt"><thead><tr>${this.sortTh(st,'date','Date')}${this.sortTh(st,'type','Type')}${this.sortTh(st,'cat','Category')}<th>Description</th><th>Method</th>${this.sortTh(st,'amt','Amount',1)}<th></th></tr></thead><tbody>${T.slice(0,st.n).map(r=>`<tr><td>${new Date(r.t).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'2-digit'})}</td><td><span class="pill" style="--s:${r.type==='income'?'#16a34a':'#d7261e'}">${r.type}</span></td><td>${esc(r.category)}</td><td>${esc(r.desc||'')}${r.auto?'<small>Automatic · from online shop</small>':''}</td><td>${esc(r.method||'')}</td><td class="r"><b class="${r.type==='income'?'pd':'neg'}">${r.type==='income'?'+':'−'} ${money(+r.amount)}</b></td><td class="r">${r.auto?'':`<button type="button" class="ib" data-fed="${esc(r.id)}" title="Edit">${icon('edit')}</button><button type="button" class="ib del" data-fdel="${esc(r.id)}" title="Delete">${icon('trash')}</button>`}</td></tr>`).join('')}</tbody></table></div>${T.length>st.n?`<button type="button" class="adm-btn sm" data-more style="margin-top:10px">Show more</button>`:''}`:this.noData('No transactions in this period — add income or an expense.')}</div></div>`;
+    const redraw=(an=false)=>{const y=main.scrollTop;this.drawFinance(main,an);main.scrollTop=y};
+    this.bindTbl(main,st,()=>redraw());this.countUp(main,anim);this.bindDonuts(main,anim,()=>{});
+    const svg=$('.dc-fchart svg',main);svg&&$$('[data-m]',svg).forEach(g=>{const m=M[g.dataset.m];g.onmousemove=e=>{$$('[data-m]',svg).forEach(x=>x.classList.toggle('on',x===g));this.tip(e,`<b>${m.lf}</b><span style="color:#86efac">Income ${money(m.i)}</span><span style="color:#fca5a5">Expenses ${money(m.e)}</span><span>Profit ${money(m.i-m.e)}</span>`)};g.onmouseleave=()=>{g.classList.remove('on');this.untip()}});
+    $$('[data-fadd]',main).forEach(b=>b.onclick=()=>this.finEntry({type:b.dataset.fadd},()=>redraw(true)));
+    $$('[data-fed]',main).forEach(b=>b.onclick=()=>this.finEntry(f.find(x=>x.id===b.dataset.fed),()=>redraw()));
+    $$('[data-fdel]',main).forEach(b=>b.onclick=async()=>{const e=f.find(x=>x.id===b.dataset.fdel);if(!e||!confirm(`Delete this ${e.type}: ${e.category} ${money(+e.amount)}?`))return;await this.finSave(e,true);f.splice(f.indexOf(e),1);Activity.add('remove',`Deleted ${e.type} ${e.category} ${money(+e.amount)}`);redraw()});
+    $('[data-csv]',main).onclick=()=>this.csv([['Date','Type','Category','Description','Method','Amount']].concat(T.map(r=>[r.date,r.type,r.category,r.desc||'',r.method||'',(r.type==='expense'?-1:1)*(+r.amount)])),'finance');
+  },
+  finChart(M){const max=Math.max(...M.map(m=>Math.max(m.i,m.e)),0);if(!max)return this.noData('No income or expenses yet.');
+    const W=640,H=230,pl=50,pb=26,pt=14,gw=(W-pl-8)/M.length,nice=(m=>{const p=Math.pow(10,Math.floor(Math.log10(m))),f=m/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p})(max),y=v=>pt+(H-pt-pb)*(1-Math.max(0,v)/nice);
+    const pts=M.map((m,k)=>[pl+k*gw+gw/2,y(m.i-m.e)]);
+    return `<svg class="chart fchart" viewBox="0 0 ${W} ${H}">${[0,.25,.5,.75,1].map(t=>`<line x1="${pl}" x2="${W-4}" y1="${y(nice*t)}" y2="${y(nice*t)}" class="gl"/><text x="${pl-6}" y="${y(nice*t)+4}" text-anchor="end" class="ax">$${nice*t>=1000?(nice*t/1000)+'k':Math.round(nice*t)}</text>`).join('')}
+     ${M.map((m,k)=>{const x=pl+k*gw,w=gw*.3;return `<g data-m="${k}" class="fg"><rect class="hit" x="${x}" y="${pt}" width="${gw}" height="${H-pt-pb}"/><rect class="bf inc" x="${x+gw*.18}" y="${y(m.i)}" width="${w}" height="${H-pb-y(m.i)}" rx="4" style="animation-delay:${k*60}ms"/><rect class="bf exp" x="${x+gw*.52}" y="${y(m.e)}" width="${w}" height="${H-pb-y(m.e)}" rx="4" style="animation-delay:${k*60+30}ms"/><text x="${x+gw/2}" y="${H-8}" text-anchor="middle" class="ax">${m.l}</text></g>`}).join('')}
+     <path class="ln prof" pathLength="1" d="${pts.map((p,k)=>(k?'L':'M')+p[0]+' '+p[1]).join(' ')}"/>${pts.map((p,k)=>`<circle class="dot pdot" cx="${p[0]}" cy="${p[1]}" r="4" style="animation-delay:${600+k*60}ms"/>`).join('')}</svg>`},
+  finEntry(e,after){const isNew=!e.id;const x=isNew?{id:'F'+Date.now().toString(36),date:todayIso(),type:e.type||'expense',category:'',desc:'',amount:'',method:'Card (EFTPOS)'}:{...e};
+    const m=this.modal(isNew?(x.type==='income'?'Add income':'Add expense'):'Edit '+x.type,box=>{box.innerHTML=`<div class="adm-grid2 fe">
+      <div class="adm-f"><label>Type</label><div class="seg-t big"><button type="button" data-ty="income" class="${x.type==='income'?'on':''}">${icon('plus')} Income</button><button type="button" data-ty="expense" class="${x.type==='expense'?'on':''}">${icon('minus')} Expense</button></div></div>
+      <div class="adm-f"><label>Date</label><input type="date" data-k="date" value="${esc(x.date)}"></div>
+      <div class="adm-f"><label>Amount ($)</label><input type="number" step="0.01" min="0" inputmode="decimal" data-k="amount" value="${esc(x.amount)}" placeholder="0.00"></div>
+      <div class="adm-f"><label>Category</label><input list="fcats" data-k="category" value="${esc(x.category)}" placeholder="Choose or type…"><datalist id="fcats"></datalist></div>
+      <div class="adm-f" style="grid-column:1/-1"><label>Description</label><input data-k="desc" value="${esc(x.desc)}" placeholder="e.g. Coca-Cola delivery invoice #1234"></div>
+      <div class="adm-f"><label>Paid with</label><select data-k="method">${['Cash','Card (EFTPOS)','Bank transfer','PayPal','Direct debit','Other'].map(v=>`<option ${v===x.method?'selected':''}>${v}</option>`).join('')}</select></div>
+      <p class="adm-err" data-fe style="grid-column:1/-1;margin:0"></p></div>`;
+      const fillCats=()=>{$('#fcats',box).innerHTML=this.FCAT[x.type].map(c=>`<option value="${esc(c)}">`).join('')};fillCats();
+      $$('[data-ty]',box).forEach(b=>b.onclick=()=>{x.type=b.dataset.ty;$$('[data-ty]',box).forEach(y=>y.classList.toggle('on',y===b));fillCats()});
+      $$('[data-k]',box).forEach(i=>i.oninput=i.onchange=()=>x[i.dataset.k]=i.value);
+      setTimeout(()=>$('[data-k=amount]',box).focus(),200);
+    },null,`<button type="button" class="adm-btn pri" data-fsave>${icon('save')} ${isNew?'Add':'Save'}</button>`);
+    const d=$('[data-mx].pri',m.ov);d&&d.remove();
+    $('[data-fsave]',m.ov).onclick=async()=>{const err=$('[data-fe]',m.ov);x.amount=String(Math.round(parseFloat(x.amount)*100)/100);if(!(+x.amount>0))return err.textContent='Enter an amount above $0.';if(!x.category.trim())return err.textContent='Choose a category.';if(!x.date)return err.textContent='Choose a date.';
+      try{await this.finSave(x)}catch(e){return err.textContent='Could not save: '+e.message}
+      const l=this._fin.f,i=l.findIndex(y=>y.id===x.id);if(i>-1)l[i]=x;else l.push(x);Activity.add(isNew?'add':'edit',`${isNew?'Added':'Updated'} ${x.type}: ${x.category} ${money(+x.amount)}`);toast(`${x.type==='income'?'Income':'Expense'} saved ✓`);m.close();after&&after()};
+  },
   noData(t){return `<div class="dc-empty">${icon('chart')}<span>${esc(t||'No sales in this period yet.')}</span></div>`},
   barChart(B,metric,type){
     const val=b=>metric==='orders'?b.n:b.v,fmt=v=>metric==='orders'?String(v):(v>=1000?'$'+(v/1000).toFixed(1)+'k':'$'+Math.round(v));
@@ -551,15 +719,6 @@ const Admin={
     const inp=$('input[type=search]',main);inp.oninput=()=>{this.actQuery=inp.value;clearTimeout(this._aq);this._aq=setTimeout(()=>{this.activityTab(main);const i=$('input[type=search]',main);i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
     $('[data-csv]',main).onclick=()=>dl(new Blob([Activity.csv()],{type:'text/csv'}),'website-activity-'+todayIso()+'.csv');
     $('[data-clear]',main).onclick=()=>{if(!confirm('Clear the activity log in this browser?'))return;Activity.clear();Activity.add('settings','Cleared the activity log')};
-  },
-  async ordersTab(main){
-    const ST=['new','preparing','ready','completed','cancelled'];
-    main.innerHTML=`<h3>Orders</h3><p class="hint">${FB.on?'Live orders from customers (newest first). Change the status as you prepare them.':'Live order inbox needs <b>live mode (Firebase)</b> — set it up in Data &amp; publish. Until then customers send each order to your orders email from the confirmation page, and this list only shows orders placed in <b>this browser</b>.'}</p><div class="ord-list"><p class="hint">Loading…</p></div>`;
-    let list=[];if(FB.on&&FB.user){try{const qs=await FB.db.collection('orders').orderBy('date','desc').limit(100).get();list=qs.docs.map(d=>d.data())}catch(e){main.querySelector('.ord-list').innerHTML=`<p class="adm-err">Could not load orders: ${esc(e.message)}</p>`;return}}else list=ls.json(LS_ORDERS,[]);
-    const box=main.querySelector('.ord-list');if(!list.length){box.innerHTML='<p class="hint">No orders yet.</p>';return}
-    const tot=list.filter(o=>o.status!=='cancelled').reduce((n,o)=>n+(o.total||0),0);
-    box.innerHTML=`<div class="kpis">${[['shopbag',list.length,'Orders'],['star',list.filter(o=>o.status==='new').length,'New'],['card',money(tot),'Order value']].map(([i,v,l])=>`<div class="kpi">${icon(i)}<b>${esc(v)}</b><small>${l}</small></div>`).join('')}</div>`+list.map(o=>`<details class="adm-item"><summary><span class="t">${esc(o.id)} · ${esc(o.customer.name)} · ${money(o.total)}</span><span class="off" style="background:${{new:'#d7261e',preparing:'#f59e0b',ready:'#2563eb',completed:'#16a34a',cancelled:'#6b7280'}[o.status]||'#999'}">${esc(o.status)}</span></summary><div class="in"><p style="margin:0 0 8px;font-size:.88rem">${new Date(o.date).toLocaleString('en-AU')} · ${o.fulfilment.type==='delivery'?'Delivery: '+esc(o.fulfilment.address):'Click & collect'} · ${o.payment.status==='paid'?'PAID ('+esc(o.payment.method)+')':'To pay: '+esc(o.payment.method)}</p><p style="margin:0 0 8px;font-size:.88rem">${icon('call')} <a href="tel:${esc(o.customer.phone)}">${esc(o.customer.phone)}</a> · ${icon('mail')} <a href="mailto:${esc(o.customer.email)}">${esc(o.customer.email)}</a></p><ul style="margin:0 0 8px;padding-left:18px;font-size:.88rem">${o.items.map(i=>`<li>${i.qty} × ${esc(i.name)} — ${money(i.qty*i.price)}</li>`).join('')}</ul>${o.notes?`<p style="font-size:.88rem"><b>Notes:</b> ${esc(o.notes)}</p>`:''}<div class="adm-f"><label>Status</label><select data-ost="${esc(o.id)}">${ST.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div></div></details>`).join('');
-    $$('[data-ost]',box).forEach(s=>s.onchange=async()=>{const id=s.dataset.ost;if(FB.on&&FB.user){try{await FB.db.collection('orders').doc(id).update({status:s.value})}catch(e){return toast('Could not update: '+e.message)}}else{const l=ls.json(LS_ORDERS,[]),o=l.find(x=>x.id===id);if(o){o.status=s.value;ls.set(LS_ORDERS,JSON.stringify(l))}}Activity.add('edit',`Order ${id} marked ${s.value}`)});
   },
   field(f,obj){
     if(f.t==='group'){const fs=document.createElement('fieldset');fs.className='adm-group';fs.innerHTML=`<legend>${esc(f.l)}</legend>`;const g=document.createElement('div');g.className='adm-grid2';f.fields.forEach(x=>{const el=this.field(x,obj);if(['textarea','strings','image','list'].includes(x.t))el.style.gridColumn='1/-1';g.appendChild(el)});fs.appendChild(g);return fs}
@@ -671,6 +830,9 @@ service cloud.firestore {
       allow write: if request.auth != null;
     }
     match /activity/{id} {
+      allow read, write: if request.auth != null;
+    }
+    match /finance/{id} {
       allow read, write: if request.auth != null;
     }
     match /orders/{id} {
