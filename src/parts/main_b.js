@@ -323,6 +323,25 @@ function rProduct(c,p){
   </div></section>`;
 }
 /* ---------------- home blocks ---------------- */
+function rEssentials(){
+  const e=C.essentials||{items:[]};
+  return `<section id="essentials" class="sec ess-sec"><div class="ess-bg" aria-hidden="true">${['#f97316','#0ea5e9','#16a34a','#db2777','#8b5cf6'].map((c,i)=>`<i style="--c:${c};--i:${i}"></i>`).join('')}</div><div class="wrap">
+   <div class="center-head rv"><span class="eyebrow">${icon('sparkles')}${esc(e.eyebrow)}</span><h2 class="h2">${esc(e.title)}</h2><p class="lead">${esc(e.text)}</p></div>
+   <div class="shelf3d">${e.items.map((it,i)=>`<a class="ess rv" href="${esc(normHref(it.link||'#/shop'))}" style="--c:${esc(it.color||'#d7261e')};--i:${i}">
+     <span class="ess-card"><span class="ess-media">${media(it.img,it.art||'store',it.title)}<i class="ess-shine"></i></span>
+     <span class="ess-ico">${icon(it.icon||'star')}</span><b>${esc(it.title)}</b><small>${esc(it.text)}</small><em>Shop now ${icon('arrow')}</em></span><span class="ess-shadow"></span></a>`).join('')}</div>
+  </div></section>`;
+}
+function rDraw(){
+  const l=C.lotto,today=DAYS.indexOf(sydParts().day);
+  return `<section id="draw" class="sec draw-sec"><div class="draw-balls" aria-hidden="true">${[['#facc15',7],['#ef4444',14],['#3b82f6',23],['#22c55e',31],['#a855f7',38],['#f97316',42],['#14b8a6',9],['#ec4899',27]].map(([c,n],i)=>`<i style="--c:${c};--i:${i}">${n}</i>`).join('')}</div><div class="wrap">
+   <div class="center-head rv"><span class="eyebrow">${icon('ticket')}${esc(l.drawEyebrow||l.eyebrow)}</span><h2 class="h2">${esc(l.drawTitle||'Play the draw, in store.')}</h2></div>
+   <div class="draw-grid">${l.games.map((g,i)=>{const k=nextDraw(g.days),dd=drawDays(g.days);const lab=/every ?day|daily/i.test(g.days)?'Every day':dd.length?dd.map(x=>x).join(' · '):g.days;
+     return `<a class="dtile rv" href="#/lotto" data-focus="#game-${i}" style="--g:${esc(g.color||'#d7261e')};--i:${i}"><span class="dt-in"><span class="dt-logo">${g.img?`<img src="${esc(src(g.img))}" alt="${esc(g.name)}" loading="lazy" onerror="window.__artfb(this,'lottoballs')">`:art('lottoballs')}</span>${k===0?'<span class="dt-today">Draw today</span>':''}<span class="dt-day">${esc(lab)}</span><b>${esc(g.name)}</b><small>${esc(l.drawNote||'Drawn in store')}</small></span></a>`}).join('')}</div>
+   <div class="draw-cta rv"><a class="btn btn-red" href="#/lotto">${icon('sparkles')} How to play every game</a><span class="fine">${esc(l.warning)}</span></div>
+  </div></section>`;
+}
+
 function rTiles(){
   const n=navItems().filter(x=>normHref(x.href)!=='#/'&&normHref(x.href).startsWith('#/'));
   return `<section id="explore" class="sec"><div class="wrap">${head({eyebrow:'Explore',title:'Everything we do, one tap away.'})}<div class="tiles">${n.map((x,i)=>`<a class="tile rv d${i%3}" href="${esc(normHref(x.href))}"><span class="tile-art">${art(x.art||'store')}</span><span class="tile-txt"><b>${esc(x.label)}</b><small>${esc(x.desc||'')}</small></span>${icon('arrow')}</a>`).join('')}</div></div></section>`;
@@ -339,7 +358,7 @@ function rVisit(){
   return `<section id="visit" class="visit-band"><div class="wrap visit-in rv"><span class="visit-art">${art('pin','big')}</span><div><h2>${esc(v.title||'Come and visit')}</h2><p>${esc(v.text||c.address)}</p></div><div class="visit-btns"><a class="btn btn-yellow" href="${esc(dir)}" target="_blank" rel="noopener">${icon('pin')} Directions</a><a class="btn btn-ghost" href="tel:${esc(telOf(c.phone))}">${icon('call')} Call</a><a class="btn btn-ghost" href="#/contact">${icon('mail')} Contact</a></div></div></section>`;
 }
 function rNotFound(){return `<section class="sec"><div class="wrap empty" style="padding:40px 0">${art('info','big')}<h3>We couldn't find that page</h3><p>It may have moved. Try the search, or head back home.</p><a class="btn btn-red" href="#/">${icon('home')} Back to home</a></div></section>`}
-const HOME_BLOCKS={pages:['Explore tiles',rTiles],shop:['Shop categories',()=>rShop({home:true})],services:['Services highlights',()=>rServices({limit:8})],lotto:['Lotto teaser',rLottoTeaser],hours:['Opening hours calendar',rHours],news:['Latest news',()=>rNews({limit:3})],visit:['Visit us band',rVisit]};
+const HOME_BLOCKS={essentials:['Everyday essentials (3D shelf)',rEssentials],draw:['Play the draw (3D lotto tiles)',rDraw],pages:['Explore tiles',rTiles],shop:['Shop categories',()=>rShop({home:true})],services:['Services highlights',()=>rServices({limit:8})],lotto:['Lotto teaser',rLottoTeaser],hours:['Opening hours calendar',rHours],news:['Latest news',()=>rNews({limit:3})],visit:['Visit us band',rVisit]};
 const PAGES={shop:['Shop',rShop,'chips'],lotto:['Lotto',rLotto,'ticket'],drinks:['Drinks',rDrinks,'can'],parcels:['Parcels',rParcels,'parcel'],services:['Services',rServices,'atm'],wholesale:['Wholesale',rWholesale,'truck'],gallery:['Gallery',rGallery,'camera'],about:['About',rAbout,'store'],news:['News',rNews,'megaphone'],hours:['Opening hours',rHours,'clock'],contact:['Contact',rContact,'pin']};
 const SECTIONS=HOME_BLOCKS;
 
@@ -556,6 +575,7 @@ function renderMain(){
 function initPage(){
   initReveal();initTilt();initGames();initCans();initScratch();initLucky();initRing();initCounters();initForm();initCatTools();initHero3D();tickClock();setActiveNav();
   $$('[data-back]').forEach(b=>b.onclick=()=>goBack(b.dataset.back));
+  $$('[data-focus]').forEach(a=>a.addEventListener('click',()=>{Router.pending=a.dataset.focus}));
   $$('[data-quick-add]').forEach(b=>b.onclick=()=>Admin.quickAdd(b.dataset.quickAdd));
   $$('[data-quick-edit]').forEach(b=>b.onclick=()=>Admin.quickEdit(b.dataset.quickEdit,b.dataset.prod));
 }

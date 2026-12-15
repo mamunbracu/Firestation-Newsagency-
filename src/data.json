@@ -1,5 +1,5 @@
 {
- "_ts": 4,
+ "_ts": 5,
  "meta": {
   "title": "Fire Station Newsagency | Darlinghurst — Lotto, News, Stationery & Essentials",
   "description": "Family-run Darlinghurst newsagency since 1987. NSW Lotteries outlet, scratchies, newspapers, magazines, stationery, confectionery, cold drinks, supermarket items, parcels and wholesale supply. Open 7 days, 7am–8pm."
@@ -131,6 +131,14 @@
  },
  "sections": [
   {
+   "id": "essentials",
+   "show": true
+  },
+  {
+   "id": "draw",
+   "show": true
+  },
+  {
    "id": "pages",
    "show": true
   },
@@ -139,8 +147,12 @@
    "show": true
   },
   {
-   "id": "lotto",
+   "id": "services",
    "show": true
+  },
+  {
+   "id": "lotto",
+   "show": false
   },
   {
    "id": "hours",
@@ -2159,7 +2171,10 @@
   ],
   "scratchReveal": "Pick yours up at the counter!",
   "syndicateText": "Counter syndicate shares available for the big jackpot weeks — ask in store.",
-  "warning": "Gamble responsibly. Lotteries are for adults 18+ only. Need help? Call GambleAware on 1800 858 858 or visit gambleaware.nsw.gov.au"
+  "warning": "Gamble responsibly. Lotteries are for adults 18+ only. Need help? Call GambleAware on 1800 858 858 or visit gambleaware.nsw.gov.au",
+  "drawEyebrow": "Official NSW Lotteries outlet",
+  "drawTitle": "Play the draw, in store.",
+  "drawNote": "Drawn in store"
  },
  "drinks": {
   "eyebrow": "Always ice cold",
@@ -2738,5 +2753,75 @@
  "visit": {
   "title": "If we don't carry it, we'll order it in.",
   "text": "114 Darlinghurst Road, Darlinghurst — open 7 days, 7am to 8pm."
+ },
+ "essentials": {
+  "eyebrow": "New in store",
+  "title": "Everyday essentials, now on the shelves.",
+  "text": "More than the morning paper. We've stocked up on the daily-needs range, so the quick top-up is always just around the corner.",
+  "items": [
+   {
+    "title": "Snacks & confectionery",
+    "text": "Chips, chocolate, lollies & grab-and-go",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/ess-snacks.jpg",
+    "art": "chips",
+    "icon": "candy",
+    "color": "#f97316",
+    "link": "#/shop/confectionery-and-snacks"
+   },
+   {
+    "title": "Cold & hot drinks",
+    "text": "Soft drinks, water, juice & coffee",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/ess-drinks.jpg",
+    "art": "can",
+    "icon": "drink",
+    "color": "#0ea5e9",
+    "link": "#/shop/cold-drinks-and-ice-cream"
+   },
+   {
+    "title": "Household & cleaning",
+    "text": "Cleaning, kitchen & laundry basics",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/ess-household.jpg",
+    "art": "spray",
+    "icon": "clean",
+    "color": "#16a34a",
+    "link": "#/shop/household"
+   },
+   {
+    "title": "Personal care",
+    "text": "Toiletries & everyday toiletry top-ups",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/ess-personal-care.jpg",
+    "art": "shampoo",
+    "icon": "heart",
+    "color": "#db2777",
+    "link": "#/shop/personal-care-and-first-aid"
+   },
+   {
+    "title": "Ice cream & frozen",
+    "text": "Tubs, sticks & the freezer favourites",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/ess-ice-cream.jpg",
+    "art": "cone",
+    "icon": "snow",
+    "color": "#8b5cf6",
+    "link": "#/shop/cold-drinks-and-ice-cream"
+   },
+   {
+    "title": "Health & first-aid",
+    "text": "Pain relief, bandaids & the basics",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/ess-health.jpg",
+    "art": "plaster",
+    "icon": "plus",
+    "color": "#ef4444",
+    "link": "#/shop/personal-care-and-first-aid"
+   },
+   {
+    "title": "Phone & tech",
+    "text": "Cables, chargers & accessories",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/ess-phone.jpg",
+    "art": "charger",
+    "icon": "phone",
+    "color": "#4f46e5",
+    "link": "#/shop/phone-and-tech-accessories"
+   }
+  ]
  }
 }

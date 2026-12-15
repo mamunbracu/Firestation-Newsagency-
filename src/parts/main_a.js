@@ -12,7 +12,7 @@ const FIREBASE_CONFIG = null; /* e.g. {"apiKey":"...","authDomain":"...","projec
 
 (function(){
 'use strict';
-const LS_KEY='fsn_site_content_v4', LS_FB='fsn_firebase_config', LS_PIN='fsn_admin_pin_v2', SS_AUTH='fsn_admin_ok',
+const LS_KEY='fsn_site_content_v5', LS_FB='fsn_firebase_config', LS_PIN='fsn_admin_pin_v2', SS_AUTH='fsn_admin_ok',
       LS_THEME='fsn_theme', LS_ACT='fsn_activity', LS_NOTIF='fsn_notifs', LS_META='fsn_meta', LS_SB='fsn_sb_mini', LS_DESK='fsn_desktop_alerts';
 const DEFAULT_PIN='1535';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
