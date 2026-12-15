@@ -281,15 +281,34 @@ function tickCountdown(){
     [['h',h],['m',m],['s',sec]].forEach(([k,v])=>{const b=$(`[data-cd-${k}]`,el),t=pad2(v);if(b.textContent!==t){b.textContent=t;b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick')}})});
 }
 function rHours(){
-  const h=C.hours,wk=weekDates(),n=sydParts();
-  const cards=wk.map((d,i)=>{const hr=hoursFor(d.name,d.iso),today=d.rel===0,sh=t=>fmtTime(t).replace(':00','').replace(/(am|pm)/,m=>m[0]);
-    return `<div class="cal ${today?'today':''} ${hr.closed?'closed':''} ${d.rel<0?'past':''}" style="--i:${i}" title="${esc(d.name)}"><div class="ch">${today?'Today':d.name.slice(0,3)}</div><div class="cd-num">${d.date}</div><div class="cm">${esc(d.mon)}</div>${hr.label?`<div class="sp" title="${esc(hr.label)}">★</div>`:''}<div class="ct">${hr.closed?'Closed':`<span class="full">${fmtTime(hr.open)} – ${fmtTime(hr.close)}</span><span class="short">${sh(hr.open)}–${sh(hr.close)}</span>`}</div>${today?`<div class="bar"><i data-w="${todayProgress()}"></i></div>`:''}</div>`}).join('');
-  const sp=(h.special||[]).filter(s=>wk.some(d=>d.iso===s.date));
+  const h=C.hours,n=sydParts(),wk=weekDates();
+  const rows=wk.map(d=>{const hr=hoursFor(d.name,d.iso),today=d.rel===0;return `<li class="${today?'today':''} ${d.rel<0?'past':''}"><span class="wd"><b>${esc(d.name)}</b><small>${d.date} ${esc(d.mon)}${hr.label?` · ${esc(hr.label)}`:''}</small></span><span class="wt">${hr.closed?'Closed':`${fmtTime(hr.open)} – ${fmtTime(hr.close)}`}</span>${today?`<i class="wbar"><i data-w="${todayProgress()}"></i></i>`:''}</li>`}).join('');
   return `<section id="hours" class="sec"><div class="wrap">${head(h,headArt('clock'))}
-   <div class="hours-top rv"><div class="clock"><span class="face"><i class="hh"></i><i class="mm"></i><i class="ss"></i></span><div><b data-clock>--:--</b><small>${esc(n.day)} · Sydney time</small></div></div>${cdHTML()}</div>
-   <div class="week" id="week">${cards}</div>
-   ${sp.length?`<ul class="sp-list">${sp.map(s=>`<li>★ <b>${esc(s.label)}</b> — ${esc(fmtDate(s.date))}: ${s.closed?'Closed':`${fmtTime(s.open)} – ${fmtTime(s.close)}`}</li>`).join('')}</ul>`:''}
+   <div class="hrs-grid">
+    <div class="hrs-left rv">
+      <div class="hours-top"><div class="clock"><span class="face"><i class="hh"></i><i class="mm"></i><i class="ss"></i></span><div><b data-clock>--:--</b><small>${esc(n.day)} · Sydney time</small></div></div></div>
+      ${cdHTML()}
+      <div class="wk-card"><h3>${icon('calendar')} This week</h3><ul class="wk-list" id="week">${rows}</ul></div>
+    </div>
+    <div class="mcal rv d2" id="mcal"></div>
+   </div>
    ${h.note?`<p class="hours-note">${icon('info')} ${esc(h.note)}</p>`:''}</div></section>`;
+}
+function initMonthCal(){
+  const el=$('#mcal');if(!el)return;const n=sydParts();let y=n.y,m=n.m-1,sel=todayIso();
+  const todayStr=todayIso(),MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const draw=()=>{
+    const first=new Date(Date.UTC(y,m,1)),startDow=(first.getUTCDay()+6)%7,dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+    let cells='';for(let i=0;i<startDow;i++)cells+='<span class="mc-empty"></span>';
+    for(let d=1;d<=dim;d++){const iso=`${y}-${pad2(m+1)}-${pad2(d)}`,dow=DAYS[(startDow+d-1)%7],hr=hoursFor(dow,iso),cls=[iso===todayStr?'today':'',iso===sel?'sel':'',iso<todayStr?'past':'',hr.closed?'closed':'',hr.label?'special':''].join(' ');
+      cells+=`<button type="button" class="mc-day ${cls}" data-d="${iso}" aria-label="${dow} ${d} ${MN[m]}: ${hr.closed?'closed':fmtTime(hr.open)+' to '+fmtTime(hr.close)}"><b>${d}</b><small>${hr.closed?'Closed':fmtTime(hr.open).replace(':00','')+'–'+fmtTime(hr.close).replace(':00','')}</small></button>`}
+    const sd=new Date(sel+'T00:00:00Z'),sdow=DAYS[(sd.getUTCDay()+6)%7],shr=hoursFor(sdow,sel);
+    el.innerHTML=`<div class="mc-head"><button type="button" class="mc-nav" data-m="-1" aria-label="Previous month">${icon('left')}</button><div><b>${MN[m]} ${y}</b><small>Tap a date to see its hours</small></div><button type="button" class="mc-nav" data-m="1" aria-label="Next month">${icon('right')}</button></div>
+      <div class="mc-dow">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mc-grid">${cells}</div>
+      <div class="mc-detail ${shr.closed?'closed':''}"><span class="mc-dd"><b>${sd.getUTCDate()}</b><small>${MN[sd.getUTCMonth()].slice(0,3)}</small></span><div><b>${esc(sdow)}${sel===todayStr?' · Today':''}</b><span>${shr.closed?'Closed all day':`Open ${fmtTime(shr.open)} – ${fmtTime(shr.close)}`}${shr.label?` · ${esc(shr.label)}`:''}</span></div></div>`;
+    $$('[data-m]',el).forEach(b=>b.onclick=()=>{m+=+b.dataset.m;if(m<0){m=11;y--}if(m>11){m=0;y++}el.classList.remove('flipm');void el.offsetWidth;el.classList.add('flipm');draw()});
+    $$('[data-d]',el).forEach(b=>b.onclick=()=>{sel=b.dataset.d;draw()});
+  };draw();
 }
 function rContact(){
   const c=C.contact, tel=telOf(c.phone), dir='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(c.mapQuery||c.address);
@@ -430,8 +449,8 @@ function renderFooter(){
 let io;
 function initReveal(){
   if(io) io.disconnect();
-  if(reduceMotion||!('IntersectionObserver' in window)){$$('.rv').forEach(e=>e.classList.add('in'));const w=$('#week');if(w){w.classList.add('in');$$('.bar i',w).forEach(i=>i.style.width=i.dataset.w+'%')}return}
-  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(e.target.id==='week')$$('.bar i',e.target).forEach(i=>i.style.width=i.dataset.w+'%');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+  if(reduceMotion||!('IntersectionObserver' in window)){$$('.rv').forEach(e=>e.classList.add('in'));const w=$('#week');if(w){w.classList.add('in');$$('[data-w]',w).forEach(i=>i.style.width=i.dataset.w+'%')}return}
+  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(e.target.id==='week')$$('[data-w]',e.target).forEach(i=>i.style.width=i.dataset.w+'%');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
   $$('.rv,#week').forEach(e=>io.observe(e));
 }
 function initTilt(){
@@ -617,7 +636,7 @@ function renderMain(){
   document.title=pageTitle();
 }
 function initPage(){
-  initReveal();initTilt();initGames();initCans();initScratch();initLucky();initRing();initCounters();initForm();initCatTools();initHero3D();tickClock();setActiveNav();
+  initReveal();initTilt();initGames();initCans();initScratch();initLucky();initRing();initCounters();initForm();initCatTools();initMonthCal();initHero3D();tickClock();setActiveNav();
   $$('[data-back]').forEach(b=>b.onclick=()=>goBack(b.dataset.back));
   $$('.pcard,.tcard,.svc2,.ess,.tile,.dtile').forEach(card=>{const svgs=$$('svg.art-svg',card);if(!svgs.length)return;svgs.forEach(s=>{try{s.pauseAnimations();s.setCurrentTime(0)}catch(e){}});card.addEventListener('mouseenter',()=>svgs.forEach(s=>{try{s.unpauseAnimations()}catch(e){}}));card.addEventListener('mouseleave',()=>svgs.forEach(s=>{try{s.pauseAnimations()}catch(e){}}))});
   $$('[data-focus]').forEach(a=>a.addEventListener('click',()=>{Router.pending=a.dataset.focus}));
