@@ -112,6 +112,118 @@ const KEYTAB={essentials:'Everyday essentials',visit:'Home page blocks',brand:'B
 function diffTabs(a,b){const out=new Set();Object.keys({...a,...b}).forEach(k=>{if(k==='_ts')return;if(JSON.stringify(a[k])!==JSON.stringify(b[k]))out.add(KEYTAB[k]||k)});return[...out]}
 const meta=()=>ls.json(LS_META,{});const setMeta=o=>ls.set(LS_META,JSON.stringify({...meta(),...o}));
 
+/* =====================================================================
+   3D STAFF LOGIN (Three.js) + timed loader
+   ===================================================================== */
+const LS_LOADSECS='fsn_login_secs';
+const Login3D={
+  el:null,three:null,
+  secs(){const v=parseInt(ls.get(LS_LOADSECS,'30'),10);return isNaN(v)?30:Math.max(0,Math.min(120,v))},
+  open(){
+    if(this.el)return;
+    const fbMode=FB.on,el=document.createElement('div');el.className='l3d';el.setAttribute('role','dialog');el.setAttribute('aria-label','Staff login');
+    el.innerHTML=`<div class="l3d-canvas" aria-hidden="true"></div><div class="l3d-vignette"></div>
+      <button type="button" class="l3d-x" aria-label="Close staff login">${icon('x')}</button>
+      <div class="l3d-card">
+        <div class="l3d-brand"><span class="brand-mark">${logoHTML(C.brand).inner}</span><div><b>${esc(C.brand.logoLine1)}</b><small>${esc(C.brand.logoLine2)} · STAFF</small></div></div>
+        <div class="l3d-pane l3d-login">
+          <h2>Welcome back 👋</h2><p>${fbMode?'Sign in with your staff account to manage the website.':'Enter your staff PIN to manage the website.'}</p>
+          ${fbMode?`<form class="l3d-form" autocomplete="on"><label>Email<input type="email" name="email" required autocomplete="username"></label><label>Password<input type="password" name="pw" required autocomplete="current-password"></label><div class="l3d-err" role="alert"></div><button class="l3d-go" type="submit">${icon('lock')} Sign in</button></form>`
+          :`<div class="l3d-dots">${'<i></i>'.repeat(Math.max(4,Admin.pin().length))}</div><div class="l3d-err" role="alert"></div><div class="l3d-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" data-k="del" aria-label="Delete">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="ok" aria-label="Sign in">${icon('arrow')}</button></div><small class="l3d-hint">Tip: you can type the PIN on your keyboard</small>`}
+        </div>
+        <div class="l3d-pane l3d-load" hidden>
+          <div class="l3d-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle cx="60" cy="60" r="52" class="fg" pathLength="100"/></svg><div><b data-pct>0%</b><small data-left></small></div></div>
+          <h2 data-step>Verifying credentials…</h2>
+          <ul class="l3d-steps">${['Verifying credentials','Loading website content','Syncing activity & notifications','Preparing editor tools','Opening your dashboard'].map(s=>`<li>${icon('check')}<span>${s}</span></li>`).join('')}</ul>
+          <div class="l3d-bar"><i></i></div>
+        </div>
+      </div>`;
+    document.body.appendChild(el);this.el=el;document.body.classList.add('lock');
+    requestAnimationFrame(()=>el.classList.add('show'));
+    this.startThree();
+    $('.l3d-x',el).onclick=()=>this.close();
+    this.kd=e=>{if(e.key==='Escape'&&!this.loading)this.close()};addEventListener('keydown',this.kd);
+    const err=$('.l3d-err',el),card=$('.l3d-card',el);
+    const fail=msg=>{err.textContent=msg;card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');this.three&&this.three.pulse('#ef4444')};
+    if(fbMode){const f=$('.l3d-form',el);setTimeout(()=>f.email.focus(),400);f.onsubmit=async e=>{e.preventDefault();err.textContent='';try{await FB.auth.signInWithEmailAndPassword(f.email.value.trim(),f.pw.value);this.success()}catch(x){fail(x.message.replace('Firebase: ',''))}};return}
+    let val='';const dots=$$('.l3d-dots i',el),pinLen=Admin.pin().length;
+    const paint=()=>dots.forEach((d,k)=>d.classList.toggle('on',k<val.length));
+    const tryPin=()=>{if(val===Admin.pin()){sessionStorage.setItem(SS_AUTH,'1');this.success()}else{fail('Wrong PIN — try again.');val='';setTimeout(paint,200)}};
+    const key=k=>{if(this.loading)return;err.textContent='';if(k==='del')val=val.slice(0,-1);else if(k==='ok'){tryPin();return}else if(val.length<12){val+=k;this.three&&this.three.pulse()}paint();if(val.length===pinLen&&val===Admin.pin())tryPin()};
+    $$('.l3d-pad button',el).forEach(b=>b.onclick=()=>key(b.dataset.k));
+    this.kp=e=>{if(!this.el)return;if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter'){e.preventDefault();key('ok')}};addEventListener('keydown',this.kp);
+  },
+  success(){
+    this.loading=true;const el=this.el,secs=this.secs();Admin.authed=true;
+    Activity.add('login',`${Admin.who()} signed in`);
+    $('.l3d-login',el).hidden=true;const L=$('.l3d-load',el);L.hidden=false;el.classList.add('loading');
+    this.three&&this.three.unlock();
+    const fg=$('.fg',L),pct=$('[data-pct]',L),left=$('[data-left]',L),step=$('[data-step]',L),items=$$('.l3d-steps li',L),bar=$('.l3d-bar i',L);
+    const names=['Verifying credentials…','Loading website content…','Syncing activity & notifications…','Preparing editor tools…','Opening your dashboard…'];
+    const t0=performance.now(),dur=Math.max(.6,secs)*1000;
+    const loop=t=>{if(!this.el)return;const p=Math.min(1,(t-t0)/dur),e=p,v=Math.round(e*100);
+      fg.style.strokeDashoffset=100-v;pct.textContent=v+'%';bar.style.width=v+'%';left.textContent=p<1?Math.ceil((dur-(t-t0))/1000)+'s left':'Ready';
+      const si=Math.min(4,Math.floor(e*5));step.textContent=names[si];items.forEach((li,i)=>{li.classList.toggle('done',i<si||p>=1);li.classList.toggle('now',i===si&&p<1)});
+      this.three&&this.three.progress(e);
+      if(p<1)requestAnimationFrame(loop);else setTimeout(()=>this.finish(),500)};
+    requestAnimationFrame(loop);
+  },
+  finish(){this.loading=false;const el=this.el;el.classList.add('done');setTimeout(()=>{this.close(true);Admin.mount();renderPage()},700)},
+  close(keep){
+    const el=this.el;if(!el)return;this.el=null;removeEventListener('keydown',this.kd);removeEventListener('keydown',this.kp);
+    el.classList.remove('show');setTimeout(()=>{this.three&&this.three.dispose();this.three=null;el.remove();if(!$('.adm-drawer'))document.body.classList.remove('lock')},450);
+    if(!keep&&location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search+'#/');
+  },
+  startThree(){
+    const host=$('.l3d-canvas',this.el);if(!window.THREE||reduceMotion){host.classList.add('flat');return}
+    try{
+    const T=THREE,cv=document.createElement('canvas');host.appendChild(cv);
+    const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,1.75));
+    const V=themeVars(themeId()),P=new T.Color(V['--red']),A=new T.Color(V['--accent']);
+    const sc=new T.Scene();sc.fog=new T.FogExp2(0x07060a,.035);const cam=new T.PerspectiveCamera(45,1,.1,200);cam.position.set(0,0,14);
+    sc.add(new T.AmbientLight(0xffffff,.45));const kl=new T.PointLight(P,2.2,60);kl.position.set(-8,6,10);sc.add(kl);const fl=new T.PointLight(A,1.6,60);fl.position.set(8,-4,8);sc.add(fl);const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(0,10,12);sc.add(dl);
+    // lock
+    const lock=new T.Group();sc.add(lock);
+    const metal=new T.MeshStandardMaterial({color:P,metalness:.75,roughness:.25,emissive:P,emissiveIntensity:.08});
+    const steel=new T.MeshStandardMaterial({color:0xd7dbe0,metalness:.95,roughness:.18});
+    const body=new T.Mesh(new T.BoxGeometry(3.2,2.6,1.1,4,4,4),metal);lock.add(body);
+    const plate=new T.Mesh(new T.CylinderGeometry(.55,.55,.2,40),new T.MeshStandardMaterial({color:A,metalness:.8,roughness:.25}));plate.rotation.x=Math.PI/2;plate.position.z=.6;lock.add(plate);
+    const hole=new T.Mesh(new T.CylinderGeometry(.16,.16,.3,24),new T.MeshBasicMaterial({color:0x111111}));hole.rotation.x=Math.PI/2;hole.position.set(0,.06,.66);lock.add(hole);
+    const slot=new T.Mesh(new T.BoxGeometry(.12,.42,.3),new T.MeshBasicMaterial({color:0x111111}));slot.position.set(0,-.2,.66);lock.add(slot);
+    const shackle=new T.Group();lock.add(shackle);shackle.position.set(0,1.3,0);
+    const arc=new T.Mesh(new T.TorusGeometry(1.05,.22,20,48,Math.PI),steel);arc.position.y=.9;shackle.add(arc);
+    const legL=new T.Mesh(new T.CylinderGeometry(.22,.22,.9,20),steel);legL.position.set(-1.05,.45,0);shackle.add(legL);
+    const legR=legL.clone();legR.position.x=1.05;shackle.add(legR);
+    // rings
+    const rings=[];[[4.2,A,.04],[5.2,P,.03],[6.4,0xffffff,.02]].forEach(([rad,c,th],i)=>{const m=new T.Mesh(new T.TorusGeometry(rad,th,8,160),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.35}));m.rotation.x=1.1+i*.25;m.rotation.y=i*.6;sc.add(m);rings.push(m)});
+    // orbiting balls
+    const balls=[];const cols=[0xfacc15,0xef4444,0x3b82f6,0x22c55e,0xa855f7,0xf97316];
+    cols.forEach((c,i)=>{const b=new T.Mesh(new T.SphereGeometry(.32,28,20),new T.MeshStandardMaterial({color:c,metalness:.2,roughness:.25}));b.userData={a:i/cols.length*Math.PI*2,rad:4.2+(i%2)*1,sp:.35+i*.04,tilt:1.1+(i%3)*.2};sc.add(b);balls.push(b)});
+    // particles
+    const N=1600,g=new T.BufferGeometry(),pos=new Float32Array(N*3),spd=new Float32Array(N);
+    for(let i=0;i<N;i++){const rr=6+Math.random()*40,th=Math.random()*Math.PI*2,ph=(Math.random()-.5)*Math.PI;pos[i*3]=Math.cos(th)*Math.cos(ph)*rr;pos[i*3+1]=Math.sin(ph)*rr*.6;pos[i*3+2]=Math.sin(th)*Math.cos(ph)*rr-10;spd[i]=.2+Math.random()}
+    g.setAttribute('position',new T.BufferAttribute(pos,3));
+    const pm=new T.PointsMaterial({size:.09,color:0xffffff,transparent:true,opacity:.75,depthWrite:false});const pts=new T.Points(g,pm);sc.add(pts);
+    let mx=0,my=0,tx=0,ty=0,alive=true,unlocked=0,prog=0,pulse=0,pulseCol=A.clone();
+    const mv=e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5};addEventListener('pointermove',mv);
+    const rs=()=>{const w=host.clientWidth,h=host.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();lock.position.x=w>900?3.6:0;lock.position.y=w>900?0:2.6;lock.scale.setScalar(w>900?1:.62)};rs();addEventListener('resize',rs);
+    const t0=performance.now();
+    const loop=t=>{if(!alive)return;requestAnimationFrame(loop);const s=(t-t0)/1000;mx+=(tx-mx)*.05;my+=(ty-my)*.05;
+      lock.rotation.y=Math.sin(s*.6)*.45+mx*.8+prog*Math.PI*4;lock.rotation.x=my*.4+Math.sin(s*.8)*.05;lock.position.z=prog*3;
+      shackle.position.y=1.3+unlocked*1.1;shackle.rotation.y=unlocked*-1.2;
+      rings.forEach((m,i)=>{m.rotation.z+=(.002+i*.001)*(1+prog*12)});
+      balls.forEach(b=>{const u=b.userData;u.a+=.006*u.sp*(1+prog*10);b.position.set(lock.position.x+Math.cos(u.a)*u.rad,lock.position.y+Math.sin(u.a)*u.rad*Math.cos(u.tilt),Math.sin(u.a)*u.rad*Math.sin(u.tilt));b.rotation.y+=.02});
+      const p=g.attributes.position.array;for(let i=0;i<N;i++){p[i*3+2]+=spd[i]*(.02+prog*.9);if(p[i*3+2]>14)p[i*3+2]=-40}g.attributes.position.needsUpdate=true;pts.rotation.z=s*.02;
+      pm.size=.09+prog*.08;
+      if(pulse>0){pulse=Math.max(0,pulse-.03);metal.emissive.copy(pulseCol);metal.emissiveIntensity=.08+pulse*.9}else{metal.emissive.copy(P);metal.emissiveIntensity=.08+prog*.4}
+      cam.position.x=mx*1.2;cam.position.y=-my*1.2;cam.lookAt(0,0,0);r.render(sc,cam)};
+    requestAnimationFrame(loop);
+    this.three={pulse:c=>{pulse=1;pulseCol=new T.Color(c||V['--accent'])},unlock:()=>{const s0=performance.now();const a=t=>{const p=Math.min(1,(t-s0)/900);unlocked=1-Math.pow(1-p,3);if(p<1)requestAnimationFrame(a)};requestAnimationFrame(a);pulse=1;pulseCol=new T.Color('#22c55e')},progress:e=>{prog=e},
+      dispose:()=>{alive=false;removeEventListener('pointermove',mv);removeEventListener('resize',rs);try{r.dispose();r.forceContextLoss()}catch(e){}}};
+    }catch(e){console.warn('3D login unavailable',e);host.classList.add('flat')}
+  }
+};
+
 const Admin={
   root:null,tab:'overview',dirty:false,pending:{},snapshot:null,actFilter:'all',actQuery:'',
   who(){return FB.on&&FB.user?FB.user.email:'Staff (PIN)'},
@@ -123,6 +235,7 @@ const Admin={
   async mount(){
     this.root=$('#admin-root');this.root.innerHTML='';
     try{await fbInit()}catch(e){console.warn(e)}
+    if(!this.isAuthed()){this.root.innerHTML='';Login3D.open();return}
     const ov=document.createElement('div');ov.className='adm-overlay';ov.onclick=()=>this.close();
     const d=document.createElement('aside');d.className='adm-drawer';d.setAttribute('role','dialog');d.setAttribute('aria-label','Website admin');
     this.root.append(ov,d);this.authed=this.isAuthed();
@@ -338,7 +451,7 @@ const Admin={
       <p class="hint" style="margin-top:0">Content size: ${(size/1024).toFixed(0)} KB</p><div class="adm-meter"><i style="width:${pct}%;background:${pct>80?'#dc2626':'#16a34a'}"></i></div><small style="color:#8a837a">Keep under 1 MB for live mode — image links keep it small.</small>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button type="button" class="adm-btn" data-exp>${icon('download')} Export content (.json)</button><label class="adm-btn">${icon('upload')} Import content<input type="file" accept="application/json,.json" hidden data-imp></label><button type="button" class="adm-btn danger" data-reset>Reset to original content</button></div>
     </fieldset>
-    ${FB.on?'':`<fieldset class="adm-group"><legend>Staff PIN</legend><div class="adm-grid2"><div class="adm-f"><label>New PIN (numbers, 4–8 digits)</label><input type="password" inputmode="numeric" data-pin></div><div class="adm-f"><label>Repeat new PIN</label><input type="password" inputmode="numeric" data-pin2></div></div><button type="button" class="adm-btn" data-setpin>${icon('lock')} Change PIN</button><small style="color:#8a837a;display:block;margin:8px 0 12px">The PIN locks the editor in this browser. For individual staff accounts, use live mode below.</small></fieldset>`}
+    ${FB.on?'':`<fieldset class="adm-group"><legend>Staff PIN</legend><div class="adm-grid2"><div class="adm-f"><label>New PIN (numbers, 4–8 digits)</label><input type="password" inputmode="numeric" data-pin></div><div class="adm-f"><label>Repeat new PIN</label><input type="password" inputmode="numeric" data-pin2></div></div><button type="button" class="adm-btn" data-setpin>${icon('lock')} Change PIN</button><div class="adm-f" style="margin-top:14px"><label>Login loading screen (seconds)</label><input type="number" min="0" max="120" data-loadsecs value="${Login3D.secs()}"><small>How long the 3D loader shows after a correct PIN. Default 30.</small></div><small style="color:#8a837a;display:block;margin:8px 0 12px">The PIN locks the editor in this browser. For individual staff accounts, use live mode below.</small></fieldset>`}
     <fieldset class="adm-group"><legend>Live mode (Firebase)</legend>
       <p class="hint" style="margin-top:0">Optional. With a free Firebase project, edits go live instantly, staff sign in with email + password, and the activity log and notifications are shared between all staff.</p>
       <ol style="font-size:.86rem;padding-left:18px;margin:0 0 10px"><li>Create a project at console.firebase.google.com and add a Web app.</li><li>Turn on <b>Authentication → Email/Password</b> and add each staff member.</li><li>Create a <b>Firestore database</b> and paste these rules:</li></ol>
@@ -362,6 +475,7 @@ service cloud.firestore {
     $('[data-exp]',w).onclick=()=>{dl(new Blob([JSON.stringify(C,null,2)],{type:'application/json'}),'firestation-content-'+todayIso()+'.json');Activity.add('settings','Exported a content backup')};
     $('[data-imp]',w).onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(!d.brand||!d.hero)throw 0;C=withDefaults(merge(clone(BAKED),d));this.structural('import',`Imported content from ${file.name} — press Save to keep it`);this.renderTab()}catch(x){toast('That file is not a valid content export.')}};
     $('[data-reset]',w).onclick=()=>{if(!confirm('Reset ALL content to the original version? You can still Discard before saving.'))return;C=withDefaults(clone(BAKED));this.structural('reset','Reset all content to the original version — press Save to keep it');this.renderTab()};
+    const ldi=$('[data-loadsecs]',w);if(ldi)ldi.onchange=()=>{const v=Math.max(0,Math.min(120,parseInt(ldi.value,10)||0));ldi.value=v;ls.set(LS_LOADSECS,String(v));Activity.add('settings',`Set the login loading screen to ${v} seconds`)};
     const sp=$('[data-setpin]',w);if(sp)sp.onclick=()=>{const v=$('[data-pin]',w).value,v2=$('[data-pin2]',w).value;if(!/^\d{4,8}$/.test(v))return toast('PIN must be 4–8 digits.');if(v!==v2)return toast('The two PINs do not match.');ls.set(LS_PIN,v);$('[data-pin]',w).value=$('[data-pin2]',w).value='';Activity.add('settings','Changed the staff PIN');toast('PIN changed for this browser ✓')};
     $('[data-fbsave]',w).onclick=async()=>{let cfg;try{const raw=$('[data-fbcfg]',w).value.trim().replace(/^[^{]*/,'').replace(/[^}]*$/,'');cfg=Function('"use strict";return ('+raw+')')();if(!cfg.apiKey||!cfg.projectId)throw 0}catch(x){return toast('Paste the config object that contains apiKey and projectId.',4000)}
       ls.set(LS_FB,JSON.stringify(cfg));toast('Connecting…');try{await fbInit();Activity.add('settings','Connected Firebase live mode');sessionStorage.removeItem(SS_AUTH);this.authed=false;this.renderLogin($('.adm-drawer',this.root))}catch(e){toast('Could not connect: '+e.message,5000)}};
