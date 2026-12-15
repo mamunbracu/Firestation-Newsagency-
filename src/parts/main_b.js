@@ -105,9 +105,10 @@ function renderSidebar(){
   $('#sidebar').innerHTML=`<div class="sb-top"><a class="brand" href="#/" aria-label="${esc(C.brand.name)} home">${brandHTML()}</a><button class="sb-collapse" type="button" aria-label="Collapse sidebar" title="Collapse sidebar">${icon('left')}</button></div>
   <a class="sb-today" href="#/hours"><span class="ring-prog" style="--p:${todayProgress()}">${icon('clock')}</span><div><b data-status-text>${esc(st.text)}</b><small>${esc(todayText())}</small></div></a>
   <div class="sb-label">Menu</div>
-  <ul class="sb-nav">${navItems().map((n,i)=>`<li style="animation-delay:${.04*i}s"><a ${linkAttrs(n.href)} data-nav>${icon(n.icon||'star')}<span>${esc(n.label)}</span><i class="tip" style="font-style:normal">${esc(n.label)}</i></a></li>`).join('')}</ul>
+  <ul class="sb-nav">${navItems().map((n,i)=>{const isShop=normHref(n.href)==='#/shop';return `<li style="animation-delay:${.04*i}s" class="${isShop?'has-sub':''}"><a ${linkAttrs(n.href)} data-nav>${icon(n.icon||'star')}<span>${esc(n.label)}</span><i class="tip" style="font-style:normal">${esc(n.label)}</i></a>${isShop?`<button type="button" class="sb-sub-t" aria-label="Show shop categories" aria-expanded="${ls.get('fsn_sub')==='1'}">${icon('down')}</button><ul class="sb-sub" ${ls.get('fsn_sub')==='1'?'':'hidden'}><li><a href="#/shop/all" data-nav-sub>${icon('grid')}<span>All products</span></a></li>${C.shop.items.map(c=>`<li><a href="${esc(catHref(c))}" data-nav-sub>${icon(c.icon)}<span>${esc(c.title)}</span></a></li>`).join('')}</ul>`:''}</li>`}).join('')}</ul>
   ${s.cardTitle?`<div class="sb-card"><b>${esc(s.cardTitle)}</b><p>${esc(s.cardText)}</p>${s.cardBtn?`<a class="btn btn-yellow btn-sm" ${linkAttrs(s.cardHref)}>${icon('call')} ${esc(s.cardBtn)}</a>`:''}</div>`:''}
   ${net.length?`<div class="sb-social">${net.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${esc(x.network)}">${icon(x.network)}</a>`).join('')}</div>`:''}`;
+  $$('.sb-sub-t').forEach(t=>t.onclick=()=>{const u=t.nextElementSibling,open=u.hidden;u.hidden=!open;t.setAttribute('aria-expanded',open);ls.set('fsn_sub',open?'1':'0')});
   $('.sb-collapse').onclick=()=>{document.body.classList.toggle('sb-mini');ls.set(LS_SB,document.body.classList.contains('sb-mini')?'1':'0');setTimeout(()=>hero3d&&hero3d.resize(),400)};
 }
 function renderHeader(){
@@ -117,6 +118,7 @@ function renderHeader(){
   $('.search-mini').innerHTML=icon('search');
   $('.theme-btn').innerHTML=icon('palette');
   $('.gear-btn').innerHTML=icon('settings');
+  $('.cart-btn').innerHTML=`${icon('shopbag')}<span class="cart-badge" data-cart-count hidden></span>`;
   const st=openStatus(); $('.status-chip').innerHTML=`<i class="dot ${st.open?'':'closed'}"></i>${esc(st.text)}`;
   const call=$('.hdr-call'); call.href='tel:'+telOf(C.contact.phone); call.innerHTML=`${icon('call')} ${esc(C.contact.phone)}`;
   $('#loader .lmark').innerHTML=logoHTML(C.brand).inner;
@@ -336,13 +338,13 @@ const headArt=k=>`<div class="head-art" aria-hidden="true">${art(k,'big')}</div>
 function rShop(o={}){
   const s=C.shop,items=o.home?s.items.slice(0,8):s.items;
   return `<section id="shop" class="sec"><div class="blob" style="width:420px;height:420px;background:var(--red);left:-160px;top:20%"></div><div class="wrap">${head(s,o.home?`<a class="btn btn-outline btn-sm" href="#/shop">See all ${s.items.length} aisles ${icon('arrow')}</a>`:headArt('chips'))}
+  ${o.home?'':`<div class="shop-banner rv"><span>${art('cart2')}</span><div><b>Shop online, collect in store</b><small>Add to cart, pay online or in store, and we'll have it ready${SS().delivery?' — or delivered locally':''}.</small></div><a class="btn btn-red btn-sm" href="#/shop/all">${icon('shopbag')} Browse all products</a></div>`}
   <div class="shop-grid">${items.map((it,i)=>`<a class="tcard rv d${i%3}" id="shop-${i}" href="${esc(catHref(it))}" style="--c:${esc(it.color||'#d7261e')}">
     <div class="media">${it.img?`<img src="${esc(src(it.img))}" alt="" loading="lazy" onerror="window.__artfb(this,'${esc(it.art||'store')}')">`:`<div class="media-art">${art(it.art||'store')}</div>`}</div>
     <span class="chip">${icon(it.icon)}</span>
     <div class="body"><h3>${esc(it.title)}</h3><p>${esc(it.desc)}</p><span class="more">${it.link?'Open':`${(it.products||[]).length} products`} ${icon('arrow')}</span></div>
     <span class="glare"></span></a>`).join('')}</div></div></section>`;
 }
-function pcard(c,p,i){return `<a class="pcard rv d${i%3}" href="${esc(prodHref(c,p))}" data-name="${esc((p.name+' '+(p.desc||'')+' '+(p.tag||'')).toLowerCase())}" style="--c:${esc(c.color||'#d7261e')}"><div class="pm">${media(p.img,p.art||c.art||'store',p.name)}</div><div class="pb"><b>${esc(p.name)}</b><small>${esc(p.desc||'')}</small><span class="price">${esc(p.price||'Ask in store')}</span></div>${p.tag?`<span class="ptag">${esc(p.tag)}</span>`:''}</a>`}
 function rCategory(c){
   const P=c.products||[],others=C.shop.items.filter(x=>x!==c);
   return `<section id="category" class="sec"><div class="wrap">
@@ -359,13 +361,151 @@ function rProduct(c,p){
   return `<section id="product" class="sec"><div class="wrap"><div class="pp-grid">
     <div class="pp-media rv" style="--c:${esc(c.color||'#d7261e')}">${media(p.img,p.art||c.art||'store',p.name)}<i class="pp-ring"></i></div>
     <div class="pp-info rv d2"><a class="eyebrow" href="${esc(catHref(c))}">${icon(c.icon)}${esc(c.title)}</a>${Admin.isAuthed()?`<div class="staff-bar"><button class="btn btn-outline btn-sm" type="button" data-quick-edit="${esc(c.id)}" data-prod="${(c.products||[]).indexOf(p)}">${icon('edit')} Edit this product</button></div>`:''}<h2 class="h2">${esc(p.name)}</h2>${p.tag?`<span class="ptag static">${esc(p.tag)}</span>`:''}<p class="lead">${esc(p.desc||'')}</p>
-     <div class="pp-price">${p.price?esc(p.price):'Price in store'}</div>
+     <div class="pp-price">${canBuy(c,p)?money(priceOf(p)):esc(c.noCart?'In store only (18+)':(p.price||'Price in store'))}<small>${canBuy(c,p)?'incl. GST':''}</small></div>
+     ${canBuy(c,p)?`<div class="buy-box"><div class="qty big"><button type="button" data-pq="-1" aria-label="Decrease">−</button><span data-pqv>1</span><button type="button" data-pq="1" aria-label="Increase">+</button></div><button type="button" class="btn btn-red" data-buy="${esc(cartKey(c,p))}">${icon('shopbag')} Add to cart</button><button type="button" class="btn btn-dark" data-buynow="${esc(cartKey(c,p))}">Buy now</button><small class="in-cart" data-qty-for="${esc(cartKey(c,p))}"></small></div>`:''}
      <ul class="pp-facts"><li>${icon('check')}Available at ${esc(C.brand.name)}</li><li>${icon('clock')}<span data-status-text>${esc(st.text)}</span></li><li>${icon('pin')}${esc(C.contact.address)}</li></ul>
-     <div class="pp-btns"><a class="btn btn-red" href="tel:${esc(tel)}">${icon('call')} Call to check stock</a><a class="btn btn-outline" href="${esc(mail)}">${icon('mail')} Ask by email</a></div>
+     <div class="pp-btns"><a class="btn btn-outline" href="tel:${esc(tel)}">${icon('call')} Call to check stock</a><a class="btn btn-outline" href="${esc(mail)}">${icon('mail')} Ask by email</a></div>
      <p class="fine">Stock changes daily — give us a quick call before you make a special trip.</p></div></div>
     ${rel.length?`<div class="related"><h3>More in ${esc(c.title)}</h3><div class="prod-grid">${rel.map((x,i)=>pcard(c,x,i)).join('')}</div></div>`:''}
   </div></section>`;
 }
+/* =====================================================================
+   ONLINE SHOP: cart, all-products, checkout, orders
+   ===================================================================== */
+const LS_CART='fsn_cart',LS_ORDERS='fsn_my_orders';
+const SS=()=>C.shop.settings||{};
+const num=v=>{const n=parseFloat(String(v||'').replace(/[^0-9.]/g,''));return isNaN(n)?0:n};
+const money=n=>'$'+(Math.round(n*100)/100).toFixed(2);
+const priceOf=p=>num(p.price);
+const canBuy=(c,p)=>SS().enabled!==false&&!c.noCart&&priceOf(p)>0;
+const cartKey=(c,p)=>c.id+'/'+pid(p);
+function pcard(c,p,i){
+  const buy=canBuy(c,p),k=cartKey(c,p);
+  return `<article class="pcard rv d${i%3}" data-name="${esc((p.name+' '+(p.desc||'')+' '+(p.tag||'')+' '+c.title).toLowerCase())}" data-price="${priceOf(p)}" data-cat="${esc(c.id)}" style="--c:${esc(c.color||'#d7261e')}"><a class="pc-link" href="${esc(prodHref(c,p))}"><div class="pm">${media(p.img,p.art||c.art||'store',p.name)}</div><div class="pb"><b>${esc(p.name)}</b><small>${esc(p.desc||'')}</small></div></a>${p.tag?`<span class="ptag">${esc(p.tag)}</span>`:''}<div class="pc-foot"><span class="price">${buy?money(priceOf(p)):esc(c.noCart?'In store only':'Price in store')}</span>${buy?`<button type="button" class="add-btn" data-add="${esc(k)}" aria-label="Add ${esc(p.name)} to cart">${icon('plus')}<span>Add</span></button>`:`<a class="ask-btn" href="${esc(prodHref(c,p))}">Details</a>`}</div></article>`;
+}
+const Cart={
+  get(){return ls.json(LS_CART,[])},
+  save(l){ls.set(LS_CART,JSON.stringify(l));this.paint()},
+  find(key){const i=key.indexOf('/'),c=C.shop.items.find(x=>x.id===key.slice(0,i));const p=c&&(c.products||[]).find(x=>pid(x)===key.slice(i+1));return c&&p?{c,p,price:priceOf(p)}:null},
+  lines(){return this.get().map(l=>({...l,...(this.find(l.key)||{})})).filter(l=>l.p&&canBuy(l.c,l.p))},
+  count(){return this.lines().reduce((n,l)=>n+l.qty,0)},
+  subtotal(){return this.lines().reduce((n,l)=>n+l.qty*l.price,0)},
+  qtyOf(key){const l=this.get().find(x=>x.key===key);return l?l.qty:0},
+  add(key,q=1,from){const f=this.find(key);if(!f||!canBuy(f.c,f.p))return;const l=this.get(),e=l.find(x=>x.key===key);if(e)e.qty=Math.min(99,e.qty+q);else l.push({key,qty:q});this.save(l);this.fly(from,f);toast(`🛒 Added ${f.p.name}`,1600)},
+  set(key,q){let l=this.get();if(q<=0)l=l.filter(x=>x.key!==key);else{const e=l.find(x=>x.key===key);if(e)e.qty=Math.min(99,q)}this.save(l)},
+  clear(){this.save([])},
+  fly(from,f){const btn=$('.cart-btn');if(!from||!btn||reduceMotion){btn&&btn.classList.add('bump');setTimeout(()=>btn&&btn.classList.remove('bump'),500);return}
+    const a=from.getBoundingClientRect(),b=btn.getBoundingClientRect(),d=document.createElement('div');d.className='fly-dot';d.innerHTML=art(f.p.art||f.c.art||'store');d.style.left=a.left+a.width/2-22+'px';d.style.top=a.top+a.height/2-22+'px';document.body.appendChild(d);
+    requestAnimationFrame(()=>{d.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height/2-(a.top+a.height/2)}px) scale(.3)`;d.style.opacity='.2'});
+    setTimeout(()=>{d.remove();btn.classList.add('bump');setTimeout(()=>btn.classList.remove('bump'),500)},650)},
+  paint(){const n=this.count();$$('[data-cart-count]').forEach(b=>{b.textContent=n||'';b.hidden=!n});$$('.cart-btn').forEach(b=>b.hidden=SS().enabled===false);if($('#cart').classList.contains('open'))this.drawer();
+    $$('[data-qty-for]').forEach(el=>{const q=this.qtyOf(el.dataset.qtyFor);el.textContent=q?`${q} in cart`:''})},
+  open(){this.drawer();$('#cart').classList.add('open');$('#cart-ov').classList.add('open');document.body.classList.add('lock')},
+  close(){$('#cart').classList.remove('open');$('#cart-ov').classList.remove('open');if(!document.body.classList.contains('sb-open'))document.body.classList.remove('lock')},
+  drawer(){
+    const L=this.lines(),sub=this.subtotal(),s=SS(),free=num(s.freeOver),el=$('#cart');
+    el.innerHTML=`<div class="cart-head"><b>${icon('shopbag')} Your cart <small>${this.count()} item${this.count()===1?'':'s'}</small></b><button type="button" class="hbtn" data-cart-close aria-label="Close cart">${icon('x')}</button></div>
+    ${L.length?`${s.delivery&&free?`<div class="cart-free"><span>${sub>=free?`${icon('truck')} You've unlocked <b>free local delivery</b>!`:`${icon('truck')} Add <b>${money(free-sub)}</b> more for free local delivery`}</span><i><i style="width:${Math.min(100,sub/free*100)}%"></i></i></div>`:''}
+    <div class="cart-lines">${L.map(l=>`<div class="cl" style="--c:${esc(l.c.color)}"><a class="cl-art" href="${esc(prodHref(l.c,l.p))}" data-cart-close>${media(l.p.img,l.p.art||l.c.art,l.p.name)}</a><div class="cl-info"><a href="${esc(prodHref(l.c,l.p))}" data-cart-close><b>${esc(l.p.name)}</b></a><small>${esc(l.c.title)} · ${money(l.price)}</small><div class="qty"><button type="button" data-q="${esc(l.key)}" data-d="-1" aria-label="Decrease">−</button><span>${l.qty}</span><button type="button" data-q="${esc(l.key)}" data-d="1" aria-label="Increase">+</button></div></div><div class="cl-r"><b>${money(l.qty*l.price)}</b><button type="button" class="cl-rm" data-rm="${esc(l.key)}" aria-label="Remove">${icon('trash')}</button></div></div>`).join('')}</div>
+    <div class="cart-foot"><div class="cf-row"><span>Subtotal</span><b>${money(sub)}</b></div><small>Prices include GST. Delivery calculated at checkout.</small><a class="btn btn-red" href="#/checkout" data-cart-close>${icon('lock')} Checkout · ${money(sub)}</a><a class="btn btn-outline btn-sm" href="#/shop/all" data-cart-close>Continue shopping</a></div>`
+    :`<div class="cart-empty">${art('cart2','big')}<b>Your cart is empty</b><p>Browse the aisles and tap <b>Add</b> on anything you'd like.</p><a class="btn btn-red" href="#/shop/all" data-cart-close>${icon('cart')} Start shopping</a></div>`}`;
+    $$('[data-cart-close]',el).forEach(b=>b.addEventListener('click',()=>this.close()));
+    $$('[data-q]',el).forEach(b=>b.onclick=()=>this.set(b.dataset.q,this.qtyOf(b.dataset.q)+ +b.dataset.d));
+    $$('[data-rm]',el).forEach(b=>b.onclick=()=>this.set(b.dataset.rm,0));
+  }
+};
+function rAllProducts(){
+  const all=[];C.shop.items.forEach(c=>(c.products||[]).forEach(p=>all.push([c,p])));
+  const buyN=all.filter(([c,p])=>canBuy(c,p)).length;
+  return `<section id="all-products" class="sec"><div class="wrap">
+   <div class="shop-top rv"><div><span class="eyebrow">${icon('shopbag')}Shop online</span><h2 class="h2">All products</h2><p class="lead">${all.length} products across ${C.shop.items.length} aisles · ${buyN} ready to order online for click &amp; collect${SS().delivery?' or local delivery':''}.</p></div></div>
+   <div class="shop-layout">
+    <aside class="shop-side rv"><h3>Categories</h3><button type="button" class="cat-btn on" data-cat-f="">${icon('grid')}<span>All products</span><em>${all.length}</em></button>${C.shop.items.filter(c=>!c.link).map(c=>`<button type="button" class="cat-btn" data-cat-f="${esc(c.id)}" style="--c:${esc(c.color)}">${icon(c.icon)}<span>${esc(c.title)}</span><em>${(c.products||[]).length}</em></button>`).join('')}</aside>
+    <div>
+     <div class="shop-bar rv"><label class="cat-search">${icon('search')}<input type="search" placeholder="Search all products…" aria-label="Search products"></label>
+      <select class="shop-cat-sel" aria-label="Category"><option value="">All categories</option>${C.shop.items.filter(c=>!c.link).map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('')}</select>
+      <select class="shop-sort" aria-label="Sort"><option value="">Featured</option><option value="pl">Price: low to high</option><option value="ph">Price: high to low</option><option value="az">Name A–Z</option></select>
+      <label class="adm-tog shop-only"><input type="checkbox"> Buy online only</label></div>
+     <p class="shop-count" aria-live="polite"></p>
+     <div class="prod-grid" id="all-grid">${all.map(([c,p],i)=>pcard(c,p,i)).join('')}</div>
+     <p class="sp-empty" id="all-none" hidden>No products match — try another word, or ask us in store.</p>
+    </div></div></div></section>`;
+}
+function initAllProducts(){
+  const g=$('#all-grid');if(!g)return;const cards=$$('.pcard',g),inp=$('.shop-bar input[type=search]'),sel=$('.shop-cat-sel'),sort=$('.shop-sort'),only=$('.shop-only input'),cnt=$('.shop-count'),none=$('#all-none');let cat='';
+  const qm=(location.hash.split('?')[1]||'').match(/(?:^|&)q=([^&]*)/);if(qm)inp.value=decodeURIComponent(qm[1]);
+  const apply=()=>{const q=inp.value.trim().toLowerCase();let n=0;cards.forEach(c=>{const ok=(!cat||c.dataset.cat===cat)&&(!q||q.split(/\s+/).every(w=>c.dataset.name.includes(w)))&&(!only.checked||+c.dataset.price>0&&$('.add-btn',c));c.hidden=!ok;if(ok){n++;c.classList.add('in')}});
+    cnt.textContent=`Showing ${n} product${n===1?'':'s'}`;none.hidden=!!n;
+    const s=[...cards];if(sort.value==='pl'||sort.value==='ph'){s.sort((a,b)=>{const pa=+a.dataset.price||1e9,pb=+b.dataset.price||1e9;return sort.value==='pl'?pa-pb:(+b.dataset.price||-1)-(+a.dataset.price||-1)})}else if(sort.value==='az')s.sort((a,b)=>$('b',a).textContent.localeCompare($('b',b).textContent));s.forEach(c=>g.appendChild(c))};
+  const setCat=v=>{cat=v;sel.value=v;$$('[data-cat-f]').forEach(b=>b.classList.toggle('on',b.dataset.catF===v));apply()};
+  $$('[data-cat-f]').forEach(b=>b.onclick=()=>setCat(b.dataset.catF));sel.onchange=()=>setCat(sel.value);inp.oninput=apply;sort.onchange=apply;only.onchange=apply;apply();
+}
+function rCheckout(){
+  const L=Cart.lines(),s=SS();
+  if(!L.length)return `<section class="sec"><div class="wrap empty">${art('cart2','big')}<h3>Your cart is empty</h3><p>Add a few things from the shop, then come back to check out.</p><a class="btn btn-red" href="#/shop/all">${icon('cart')} Browse all products</a></div></section>`;
+  const pays=[s.paypal&&s.paypalClientId?['paypal','PayPal / credit or debit card','Pay securely online now.','card']:null,s.payInStore!==false?['store','Pay in store','Pay when you collect (cash or card).','atm']:null,s.bank&&s.bankDetails?['bank','Bank transfer','Transfer before pickup — details shown after ordering.','database']:null].filter(Boolean);
+  return `<section id="checkout" class="sec"><div class="wrap"><div class="co-head rv"><span class="eyebrow">${icon('lock')}Secure checkout</span><h2 class="h2">Checkout</h2></div>
+  <div class="co-grid"><form class="co-form rv" id="co-form" novalidate>
+   <fieldset><legend><i>1</i> Your details</legend><div class="co-row"><label>Full name<input name="name" required autocomplete="name"></label><label>Mobile<input name="phone" type="tel" required autocomplete="tel" placeholder="04xx xxx xxx"></label></div><label>Email<input name="email" type="email" required autocomplete="email"></label></fieldset>
+   <fieldset><legend><i>2</i> Pickup or delivery</legend><div class="co-opts">${s.pickup!==false?`<label class="co-opt"><input type="radio" name="ful" value="pickup" checked><span>${icon('home')}<b>Click &amp; collect</b><small>Free · ${esc(s.pickupNote||'')}</small></span></label>`:''}${s.delivery?`<label class="co-opt"><input type="radio" name="ful" value="delivery" ${s.pickup===false?'checked':''}><span>${icon('truck')}<b>Local delivery</b><small>${money(num(s.deliveryFee))}${num(s.freeOver)?` · free over ${money(num(s.freeOver))}`:''} · ${esc(s.postcodes||'')}</small></span></label>`:''}</div>
+    <div class="co-addr" hidden><label>Delivery address<input name="addr" autocomplete="street-address" placeholder="Street address"></label><div class="co-row"><label>Suburb<input name="suburb" autocomplete="address-level2"></label><label>Postcode<input name="postcode" inputmode="numeric" maxlength="4" autocomplete="postal-code"></label></div><small class="co-note">${esc(s.deliveryNote||'')}</small></div>
+    <label>Order notes (optional)<textarea name="notes" rows="2" placeholder="e.g. pickup time, substitutions"></textarea></label></fieldset>
+   <fieldset><legend><i>3</i> Payment</legend>${pays.length?`<div class="co-opts">${pays.map((p,i)=>`<label class="co-opt"><input type="radio" name="pay" value="${p[0]}" ${i===0?'checked':''}><span>${icon(p[3])}<b>${p[1]}</b><small>${p[2]}</small></span></label>`).join('')}</div>`:'<p class="co-note">Online payment isn\'t set up yet — your order will be confirmed by phone.</p>'}
+    <div id="pp-box" hidden></div><div class="co-err" role="alert"></div>
+    <button class="btn btn-red co-place" type="submit">${icon('check')} Place order · <span data-co-total></span></button><p class="fine">${esc(s.terms||'')}</p></fieldset>
+  </form>
+  <aside class="co-sum rv d2"><h3>Order summary</h3>${L.map(l=>`<div class="cs-line"><span class="cs-art">${media(l.p.img,l.p.art||l.c.art,l.p.name)}<em>${l.qty}</em></span><span class="cs-n"><b>${esc(l.p.name)}</b><small>${money(l.price)} each</small></span><b>${money(l.qty*l.price)}</b></div>`).join('')}
+   <div class="cs-tot"><div><span>Subtotal</span><b>${money(Cart.subtotal())}</b></div><div><span>Delivery</span><b data-co-del>Free</b></div><div class="grand"><span>Total</span><b data-co-total></b></div><small>Includes GST of <span data-co-gst></span></small></div><a href="#" class="cs-edit" data-open-cart>${icon('edit')} Edit cart</a></aside></div></div></section>`;
+}
+function coTotals(){const s=SS(),f=$('#co-form'),sub=Cart.subtotal(),del=f&&f.ful&&f.ful.value==='delivery'&&!(num(s.freeOver)&&sub>=num(s.freeOver))?num(s.deliveryFee):0;return {sub,del,total:sub+del,gst:(sub+del)/11}}
+function initCheckout(){
+  const f=$('#co-form');if(!f)return;const s=SS(),err=$('.co-err',f);
+  const upd=()=>{const t=coTotals();$$('[data-co-total]').forEach(e=>e.textContent=money(t.total));$('[data-co-del]').textContent=t.del?money(t.del):(f.ful&&f.ful.value==='delivery'?'Free':'Free (pickup)');$('[data-co-gst]').textContent=money(t.gst);$('.co-addr',f).hidden=!(f.ful&&f.ful.value==='delivery');const pp=f.pay&&f.pay.value==='paypal';$('#pp-box').hidden=!pp;$('.co-place',f).hidden=pp;if(pp)loadPayPal()};
+  f.addEventListener('change',upd);upd();
+  $$('[data-open-cart]').forEach(a=>a.onclick=e=>{e.preventDefault();Cart.open()});
+  f.onsubmit=e=>{e.preventDefault();const v=validateCo();if(v)return;placeOrder(f.pay?f.pay.value:'phone','unpaid','')};
+}
+function validateCo(){
+  const f=$('#co-form'),s=SS(),err=$('.co-err',f),d=Object.fromEntries(new FormData(f));let m='';
+  if(!d.name||d.name.trim().length<2)m='Please enter your name.';else if(!/^[0-9+()\s-]{8,}$/.test(d.phone||''))m='Please enter a valid phone number.';else if(!/^\S+@\S+\.\S+$/.test(d.email||''))m='Please enter a valid email.';
+  else if(d.ful==='delivery'){const pcs=String(s.postcodes||'').split(/[,\s]+/).filter(Boolean);if(!d.addr||!d.suburb||!/^\d{4}$/.test(d.postcode||''))m='Please complete your delivery address.';else if(pcs.length&&!pcs.includes(d.postcode))m=`Sorry — we only deliver to postcodes ${pcs.join(', ')}. Choose click & collect instead.`}
+  if(!m&&num(s.minOrder)&&Cart.subtotal()<num(s.minOrder))m=`Minimum online order is ${money(num(s.minOrder))}.`;
+  err.textContent=m;if(m){err.scrollIntoView({block:'center',behavior:'smooth'})}return m;
+}
+let ppLoaded=false;
+function loadPayPal(){
+  const box=$('#pp-box'),s=SS();if(!box||box.dataset.ready)return;box.dataset.ready='1';box.innerHTML='<p class="fine">Loading secure PayPal checkout…</p>';
+  const go=()=>{box.innerHTML='';window.paypal.Buttons({style:{layout:'vertical',shape:'pill',label:'pay'},
+    onClick:(d,a)=>validateCo()?a.reject():a.resolve(),
+    createOrder:(d,a)=>{const t=coTotals();return a.order.create({purchase_units:[{description:`${C.brand.name} online order`,amount:{currency_code:'AUD',value:t.total.toFixed(2)}}]})},
+    onApprove:(d,a)=>a.order.capture().then(det=>placeOrder('paypal','paid',det.id)),
+    onError:e=>{$('.co-err').textContent='PayPal could not complete the payment. Please try again or choose another payment option.'}}).render(box)};
+  if(window.paypal){go();return}
+  loadScript(`https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(s.paypalClientId)}&currency=AUD&intent=capture`).then(go).catch(()=>{box.innerHTML='<p class="co-err">PayPal could not load. Please choose another payment option.</p>'});
+}
+async function placeOrder(method,status,ref){
+  const f=$('#co-form'),d=Object.fromEntries(new FormData(f)),t=coTotals(),L=Cart.lines();
+  const o={id:'FS-'+Date.now().toString(36).toUpperCase().slice(-6),date:Date.now(),items:L.map(l=>({name:l.p.name,cat:l.c.title,qty:l.qty,price:l.price,key:l.key})),subtotal:+t.sub.toFixed(2),delivery:+t.del.toFixed(2),total:+t.total.toFixed(2),gst:+t.gst.toFixed(2),
+    customer:{name:d.name.trim(),phone:d.phone.trim(),email:d.email.trim()},fulfilment:d.ful==='delivery'?{type:'delivery',address:`${d.addr}, ${d.suburb} ${d.postcode}`}:{type:'pickup'},notes:(d.notes||'').trim(),payment:{method,status,ref:ref||''},status:'new',sent:false};
+  if(FB.on){try{await FB.db.collection('orders').doc(o.id).set(o);o.sent=true}catch(e){console.warn('order save failed',e)}}
+  const mine=ls.json(LS_ORDERS,[]);mine.unshift(o);ls.set(LS_ORDERS,JSON.stringify(mine.slice(0,50)));
+  Cart.clear();location.hash='#/order/'+o.id;
+}
+function orderText(o){return `Order ${o.id} — ${new Date(o.date).toLocaleString('en-AU')}\n\n${o.items.map(i=>`${i.qty} × ${i.name} @ ${money(i.price)} = ${money(i.qty*i.price)}`).join('\n')}\n\nSubtotal: ${money(o.subtotal)}\nDelivery: ${money(o.delivery)}\nTOTAL: ${money(o.total)} (incl. GST ${money(o.gst)})\n\n${o.fulfilment.type==='delivery'?'Delivery to: '+o.fulfilment.address:'Click & collect'}\nPayment: ${o.payment.method}${o.payment.status==='paid'?' (PAID, ref '+o.payment.ref+')':' (to pay)'}\n\nName: ${o.customer.name}\nPhone: ${o.customer.phone}\nEmail: ${o.customer.email}${o.notes?'\nNotes: '+o.notes:''}`}
+function rOrder(id){
+  const o=ls.json(LS_ORDERS,[]).find(x=>x.id===id),s=SS();if(!o)return rNotFound();
+  const mail=`mailto:${s.orderEmail||C.contact.email}?subject=${encodeURIComponent('New online order '+o.id)}&body=${encodeURIComponent(orderText(o))}`;
+  return `<section id="order" class="sec"><div class="wrap"><div class="ord rv">
+   <div class="ord-ok">${art('giftbox','big')}</div><span class="eyebrow">${icon('check')}Order ${esc(o.id)}</span><h2 class="h2">Thanks, ${esc(o.customer.name.split(' ')[0])}!</h2>
+   ${o.sent?`<p class="lead">Your order has been sent to the store. We'll call ${esc(o.customer.phone)} when it's ${o.fulfilment.type==='delivery'?'on its way':'ready to collect'}.</p>`:`<div class="ord-send"><b>${icon('mail')} One last step — send your order to the store</b><p>Tap the button to email your order to us. We'll confirm by phone.</p><a class="btn btn-red" href="${esc(mail)}" data-sent="${esc(o.id)}">${icon('mail')} Send order to ${esc(C.brand.name)}</a></div>`}
+   ${o.payment.method==='bank'?`<div class="ord-bank"><b>Bank transfer details</b><pre>${esc(s.bankDetails)}</pre><small>Use <b>${esc(o.id)}</b> as the reference.</small></div>`:''}
+   <div class="ord-box"><div class="ord-meta"><span>${icon(o.fulfilment.type==='delivery'?'truck':'home')}${o.fulfilment.type==='delivery'?'Delivery to '+esc(o.fulfilment.address):'Click & collect at '+esc(C.contact.address)}</span><span>${icon('card')}${o.payment.status==='paid'?'Paid online':o.payment.method==='store'?'Pay in store':o.payment.method==='bank'?'Bank transfer':'Payment on confirmation'}</span></div>
+    ${o.items.map(i=>`<div class="ord-line"><span>${i.qty} × ${esc(i.name)}</span><b>${money(i.qty*i.price)}</b></div>`).join('')}
+    <div class="ord-line"><span>Delivery</span><b>${money(o.delivery)}</b></div><div class="ord-line grand"><span>Total (incl. GST ${money(o.gst)})</span><b>${money(o.total)}</b></div></div>
+   <div class="ord-btns"><button type="button" class="btn btn-outline btn-sm" onclick="window.print()">${icon('printer')} Print</button><a class="btn btn-dark btn-sm" href="#/shop/all">${icon('cart')} Keep shopping</a></div>
+  </div></div></section>`;
+}
+
 /* ---------------- home blocks ---------------- */
 function rEssentials(){
   const e=C.essentials||{items:[]};
@@ -413,8 +553,11 @@ function resolve(){
   const p=routeParts();
   if(!p.length)return {home:true,crumbs:[],title:''};
   const [a,b,c]=p;
+  if(a==='checkout')return {html:rCheckout(),crumbs:[{l:navLabel('shop'),h:'#/shop'},{l:'Checkout'}],title:'Checkout',parent:'#/shop/all'};
+  if(a==='order'&&b)return {html:rOrder(b),crumbs:[{l:navLabel('shop'),h:'#/shop'},{l:'Order '+b}],title:'Order '+b,parent:'#/shop/all'};
   if(a==='shop'){
     if(!b)return {html:rShop(),crumbs:[{l:navLabel('shop')}],title:navLabel('shop')};
+    if(b==='all')return {html:rAllProducts(),crumbs:[{l:navLabel('shop'),h:'#/shop'},{l:'All products'}],title:'All products',parent:'#/shop'};
     const cat=C.shop.items.find(x=>x.id===b);if(!cat)return {html:rNotFound(),crumbs:[{l:navLabel('shop'),h:'#/shop'},{l:'Not found'}],title:'Not found'};
     if(!c)return {html:rCategory(cat),crumbs:[{l:navLabel('shop'),h:'#/shop'},{l:cat.title}],title:cat.title,parent:'#/shop'};
     const prod=(cat.products||[]).find(x=>pid(x)===c);if(!prod)return {html:rNotFound(),crumbs:[{l:navLabel('shop'),h:'#/shop'},{l:cat.title,h:catHref(cat)},{l:'Not found'}],title:'Not found',parent:catHref(cat)};
@@ -520,7 +663,8 @@ const Search={
   build(){
     const I=[],add=(g,title,sub,ico,href,el,kw='')=>I.push({g,title,sub:sub||'',ico,href,el,kw:(title+' '+(sub||'')+' '+kw).toLowerCase()});
     navItems().forEach(n=>add('Pages',n.label,n.desc||'Open page',n.icon||'star',normHref(n.href)));
-    C.shop.items.forEach(c=>{add('Aisles',c.title,c.desc,c.icon,catHref(c),null,'shop aisle category');(c.products||[]).forEach(p=>add('Products',p.name,`${c.title}${p.price?' · '+p.price:''}`,c.icon,prodHref(c,p),null,(p.desc||'')+' '+c.title+' '+(p.tag||'')))});
+    add('Pages','All products','Shop online — search, filter & add to cart','bag','#/shop/all',null,'shop online buy order cart');add('Pages','Checkout','Your cart & checkout','lock','#/checkout',null,'cart basket pay order');
+    C.shop.items.forEach(c=>{add('Aisles',c.title,c.desc,c.icon,catHref(c),null,'shop aisle category');(c.products||[]).forEach(p=>add('Products',p.name,`${c.title} · ${canBuy(c,p)?money(priceOf(p))+' · buy online':(p.price||'price in store')}`,c.icon,prodHref(c,p),null,(p.desc||'')+' '+c.title+' '+(p.tag||'')))});
     C.lotto.games.forEach((g,i)=>add('Lotto games',g.name,`${g.days}${g.tag?' · '+g.tag:''}`,'ticket','#/lotto','#game-'+i,g.how+' lotto lottery'));
     C.services.items.forEach((s,i)=>add('Services',s.title,s.text,s.icon,'#/services','#svc-'+i,(s.points||[]).join(' ')));
     (C.drinks.chips||[]).forEach(c=>add('Drinks',c,'In our fridges','drink',chipHref(c,C.drinks.aisle||'cold-drinks-and-ice-cream')));
@@ -639,6 +783,9 @@ function initPage(){
   initReveal();initTilt();initGames();initCans();initScratch();initLucky();initRing();initCounters();initForm();initCatTools();initMonthCal();initHero3D();tickClock();setActiveNav();
   $$('[data-back]').forEach(b=>b.onclick=()=>goBack(b.dataset.back));
   $$('.pcard,.tcard,.svc2,.ess,.tile,.dtile').forEach(card=>{const svgs=$$('svg.art-svg',card);if(!svgs.length)return;svgs.forEach(s=>{try{s.pauseAnimations();s.setCurrentTime(0)}catch(e){}});card.addEventListener('mouseenter',()=>svgs.forEach(s=>{try{s.unpauseAnimations()}catch(e){}}));card.addEventListener('mouseleave',()=>svgs.forEach(s=>{try{s.pauseAnimations()}catch(e){}}))});
+  initAllProducts();initCheckout();Cart.paint();
+  {let pq=1;const v=$('[data-pqv]');$$('[data-pq]').forEach(b=>b.onclick=()=>{pq=Math.max(1,Math.min(99,pq+ +b.dataset.pq));v.textContent=pq});$$('[data-buy]').forEach(b=>b.onclick=()=>Cart.add(b.dataset.buy,pq,b));$$('[data-buynow]').forEach(b=>b.onclick=()=>{Cart.add(b.dataset.buynow,pq,null);location.hash='#/checkout'})}
+  $$('[data-sent]').forEach(a=>a.addEventListener('click',()=>{const l=ls.json(LS_ORDERS,[]),o=l.find(x=>x.id===a.dataset.sent);if(o){o.sent=true;ls.set(LS_ORDERS,JSON.stringify(l))}}));
   $$('[data-focus]').forEach(a=>a.addEventListener('click',()=>{Router.pending=a.dataset.focus}));
   $$('[data-quick-add]').forEach(b=>b.onclick=()=>Admin.quickAdd(b.dataset.quickAdd));
   $$('[data-quick-edit]').forEach(b=>b.onclick=()=>Admin.quickEdit(b.dataset.quickEdit,b.dataset.prod));
@@ -650,6 +797,7 @@ function renderAll(){
   $$('[data-theme-toggle]').forEach(b=>b.onclick=toggleTheme);
 }
 function setActiveNav(){
+  const full=normHref(location.hash||'#/').split('?')[0];$$('[data-nav-sub]').forEach(a=>a.classList.toggle('active',full===a.getAttribute('href')||full.startsWith(a.getAttribute('href')+'/')));
   const seg='#/'+(routeParts()[0]||'');
   $$('[data-nav]').forEach(a=>{const h=normHref(a.getAttribute('href'));a.classList.toggle('active',h==='#/'?seg==='#/':h===seg);if(a.classList.contains('active'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
@@ -686,11 +834,14 @@ function bindGlobal(){
   $$('.search-trigger,.search-mini').forEach(b=>b.addEventListener('click',()=>Search.open()));
   $('.theme-btn').addEventListener('click',e=>openThemePicker(e.currentTarget));
   $('.gear-btn').addEventListener('click',()=>Admin.open());
+  $('.cart-btn').addEventListener('click',()=>Cart.open());$('#cart-ov').addEventListener('click',()=>Cart.close());
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b){e.preventDefault();Cart.add(b.dataset.add,1,b)}});
+  addEventListener('storage',e=>{if(e.key===LS_CART)Cart.paint()});
   addEventListener('keydown',e=>{
     const typing=/input|textarea|select/i.test(e.target.tagName||'')||e.target.isContentEditable;
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#search').classList.contains('open')?Search.close():Search.open()}
     else if(e.key==='/'&&!typing&&!$('#search').classList.contains('open')){e.preventDefault();Search.open()}
-    else if(e.key==='Escape'){if($('#search').classList.contains('open'))Search.close();const tp=$('#theme-pop');if(tp)tp.remove();setSidebar(false);closeLightbox()}
+    else if(e.key==='Escape'){if($('#search').classList.contains('open'))Search.close();Cart.close();const tp=$('#theme-pop');if(tp)tp.remove();setSidebar(false);closeLightbox()}
   });
   addEventListener('resize',()=>{if(innerWidth>1100&&document.body.classList.contains('sb-open'))setSidebar(false);const tp=$('#theme-pop');if(tp)tp.remove()});
   $('#lightbox').addEventListener('click',e=>{if(e.target.id==='lightbox'||e.target.closest('button'))closeLightbox()});
@@ -724,6 +875,7 @@ const Live={
   started:0,
   start(){if(this.started||!FB.on)return;this.started=Date.now();
     FB.subs.push(FB.db.collection('site').doc('content').onSnapshot(s=>{if(!s.exists)return;const d=s.data();if(d.updatedAt>this.started&&d.by!==(FB.user&&FB.user.email)){Notify.push({id:'r'+d.updatedAt,t:d.updatedAt,type:'remote',who:d.by||'Another staff member',msg:`${d.by||'Another staff member'} published new changes to the website`});if(!Admin.dirty){C=withDefaults(merge(clone(BAKED),JSON.parse(d.json)));renderAll();Admin.snapshot=clone(C);Admin.rerender()}}},()=>{}));
+    FB.subs.push(FB.db.collection('orders').where('date','>',Date.now()).onSnapshot(qs=>{qs.docChanges().forEach(ch=>{if(ch.type==='added'){const o=ch.doc.data();Notify.push({id:'o'+o.id,t:o.date,type:'order',who:o.customer.name,msg:`🛒 New order ${o.id} from ${o.customer.name} — ${money(o.total)}`});Admin.rerender(['orders'])}})},()=>{}));
     FB.subs.push(FB.db.collection('activity').orderBy('t','desc').limit(150).onSnapshot(qs=>{const local=Activity.list(),ids=new Set(local.map(x=>x.id));let added=false;
       qs.docChanges().forEach(ch=>{if(ch.type!=='added')return;const e=ch.doc.data();if(ids.has(e.id))return;local.push(e);added=true;if(e.t>this.started&&e.who!==Admin.who()&&e.type!=='edit')Notify.push({...e,type:e.type,msg:`${e.who}: ${e.msg}`})});
       if(added){local.sort((a,b)=>b.t-a.t);ls.set(LS_ACT,JSON.stringify(local.slice(0,500)));Admin.rerender(['overview','activity'])}},()=>{}));

@@ -4,7 +4,7 @@
 const TYPES={
   edit:{ico:'edit',c:'#2563eb',l:'Edit'},add:{ico:'plus',c:'#16a34a',l:'Added'},delete:{ico:'trash',c:'#dc2626',l:'Deleted'},move:{ico:'layers',c:'#7c3aed',l:'Reordered'},
   save:{ico:'save',c:'#0d9488',l:'Saved'},publish:{ico:'globe',c:'#d7261e',l:'Published'},login:{ico:'lock',c:'#f59e0b',l:'Signed in'},logout:{ico:'logout',c:'#6b7280',l:'Signed out'},
-  import:{ico:'upload',c:'#0891b2',l:'Imported'},reset:{ico:'rotate',c:'#b91c1c',l:'Reset'},settings:{ico:'shield',c:'#475569',l:'Settings'},remote:{ico:'bell',c:'#db2777',l:'Live update'},discard:{ico:'x',c:'#6b7280',l:'Discarded'}
+  import:{ico:'upload',c:'#0891b2',l:'Imported'},reset:{ico:'rotate',c:'#b91c1c',l:'Reset'},settings:{ico:'shield',c:'#475569',l:'Settings'},remote:{ico:'bell',c:'#db2777',l:'Live update'},order:{ico:'shopbag',c:'#16a34a',l:'New order'},discard:{ico:'x',c:'#6b7280',l:'Discarded'}
 };
 const FILTERS={all:['All',null],edit:['Edits',['edit']],structure:['Added / removed',['add','delete','move']],save:['Saves & publishing',['save','publish','import','reset','discard']],access:['Sign-ins',['login','logout','settings']],remote:['Live updates',['remote']]};
 const Activity={
@@ -25,8 +25,8 @@ const Notify={
   push(e){
     const l=this.list();if(l.some(n=>n.id===e.id))return;
     l.unshift({id:e.id,t:e.t||Date.now(),type:e.type,msg:e.msg,who:e.who,read:false});this.save(l);Admin.updateBadge();
-    if(['save','publish','remote','import','reset'].includes(e.type))toast((e.type==='remote'?'🔔 ':'✓ ')+e.msg,3400);
-    if(ls.get(LS_DESK)==='1'&&'Notification' in window&&Notification.permission==='granted'&&(document.hidden||e.type==='remote')){try{new Notification(C.brand.name+' — website',{body:e.msg,icon:$('#favicon').href})}catch(x){}}
+    if(['save','publish','remote','import','reset','order'].includes(e.type))toast((e.type==='remote'?'🔔 ':'✓ ')+e.msg,3400);
+    if(ls.get(LS_DESK)==='1'&&'Notification' in window&&Notification.permission==='granted'&&(document.hidden||e.type==='remote'||e.type==='order')){try{new Notification(C.brand.name+' — website',{body:e.msg,icon:$('#favicon').href})}catch(x){}}
   },
   markAll(){this.save(this.list().map(n=>({...n,read:true})));Admin.updateBadge()},
   clear(){this.save([]);Admin.updateBadge()}
@@ -42,6 +42,7 @@ const LINK_HELP='Use a page like #/contact or #/shop/stationery-and-school, a fu
 const TABS=[
  {id:'overview',label:'Overview',icon:'grid',special:true},
  {id:'activity',label:'Activity log',icon:'activity',special:true},
+ {id:'orders',label:'Orders',icon:'shopbag',special:true},
  {sep:true},
  {id:'brand',label:'Branding & logo',icon:'palette',hint:'Business name, logo, colours, theme and search-engine text.',fields:[
    F('_logos','Logo library','logolib'),
@@ -63,8 +64,9 @@ const TABS=[
  ]},
  {id:'essentials',label:'Everyday essentials',icon:'sparkles',hint:'The 3D "New in store" shelf on the home page. Each card can link to a shop aisle.',fields:[F('essentials.eyebrow','Small label'),F('essentials.title','Title'),F('essentials.text','Intro','textarea'),F('essentials.items','Cards','list',{title:'title',item:[F('title','Title'),F('text','Short text'),F('icon','Icon','icon'),F('art','Illustration (when no photo)','art'),F('img','Photo','image'),F('color','Colour','color'),F('link','Link','text',{h:LINK_HELP})],make:()=>({title:'New card',text:'',icon:'star',art:'store',img:'',color:'#d7261e',link:'#/shop'})})]},
  {id:'shop',label:'Shop categories',icon:'cart',hint:'Stationery, lottery, magazines, newspapers, confectionery, supermarket, wholesale… add as many as you like.',fields:[
+   {t:'group',l:'Online shop & checkout',fields:[F('shop.settings.enabled','Online shopping cart on','toggle'),F('shop.settings.orderEmail','Orders email (receives order emails)'),F('shop.settings.pickup','Click & collect','toggle'),F('shop.settings.pickupNote','Pickup note'),F('shop.settings.delivery','Local delivery','toggle'),F('shop.settings.deliveryFee','Delivery fee ($)'),F('shop.settings.freeOver','Free delivery over ($, 0 = never)'),F('shop.settings.postcodes','Delivery postcodes (comma separated)'),F('shop.settings.deliveryNote','Delivery note'),F('shop.settings.minOrder','Minimum order ($)'),F('shop.settings.payInStore','Payment: pay in store','toggle'),F('shop.settings.paypal','Payment: PayPal & cards','toggle'),F('shop.settings.paypalClientId','PayPal Client ID (Live)','text',{h:'From developer.paypal.com → Apps & Credentials → your Live app. Cards are accepted through PayPal.'}),F('shop.settings.bank','Payment: bank transfer','toggle'),F('shop.settings.bankDetails','Bank details shown after ordering','textarea'),F('shop.settings.terms','Checkout small print','textarea')]},
    F('shop.eyebrow','Small label'),F('shop.title','Title'),F('shop.subtitle','Intro','textarea'),
-   F('shop.items','Categories (aisles)','list',{title:'title',item:[F('title','Name'),F('id','Page address','text',{h:'Used in the link: #/shop/this-address. Lowercase words with dashes.'}),F('desc','Description','textarea'),F('icon','Icon','icon'),F('art','Illustration (shown when there is no photo)','art'),F('color','Colour','color'),F('img','Photo (optional)','image'),F('link','Send to another page instead (optional)','text',{h:'Leave empty to open this category\'s product page. Example: #/lotto'}),F('products','Products in this aisle','list',{title:'name',item:[F('name','Product name'),F('desc','Short description','textarea'),F('price','Price (optional, e.g. $4.50)'),F('tag','Badge (optional, e.g. New, Popular)'),F('art','Illustration','art'),F('img','Photo (optional — replaces the illustration)','image')],make:()=>({name:'New product',desc:'',price:'',tag:'',art:'store',img:''})})],make:()=>({id:'new-aisle-'+Date.now().toString(36).slice(-4),icon:'star',title:'New aisle',desc:'',art:'store',img:'',color:'#d7261e',link:'',products:[]})})
+   F('shop.items','Categories (aisles)','list',{title:'title',item:[F('title','Name'),F('id','Page address','text',{h:'Used in the link: #/shop/this-address. Lowercase words with dashes.'}),F('desc','Description','textarea'),F('icon','Icon','icon'),F('art','Illustration (shown when there is no photo)','art'),F('color','Colour','color'),F('noCart','In store only (no online orders)','toggle'),F('img','Photo (optional)','image'),F('link','Send to another page instead (optional)','text',{h:'Leave empty to open this category\'s product page. Example: #/lotto'}),F('products','Products in this aisle','list',{title:'name',item:[F('name','Product name'),F('desc','Short description','textarea'),F('price','Price (e.g. $4.50) — items with a price can be bought online'),F('tag','Badge (optional, e.g. New, Popular)'),F('art','Illustration','art'),F('img','Photo (optional — replaces the illustration)','image')],make:()=>({name:'New product',desc:'',price:'',tag:'',art:'store',img:''})})],make:()=>({id:'new-aisle-'+Date.now().toString(36).slice(-4),icon:'star',title:'New aisle',desc:'',art:'store',img:'',color:'#d7261e',link:'',products:[]})})
  ]},
  {id:'lotto',label:'Lotto & scratchies',icon:'ticket',hint:'Each game is a flip card: artwork and draw days on the front, how to play on the back. Draw days like "Monday, Wednesday & Friday" or "Every day" power the "Draw today" badges.',fields:[
    {t:'group',l:'Home page "Play the draw" tiles',fields:[F('lotto.drawEyebrow','Small label'),F('lotto.drawTitle','Title'),F('lotto.drawNote','Line under each game')]},
@@ -319,6 +321,7 @@ const Admin={
     const main=$('.adm-main',this.root),t=TABS.find(x=>x.id===this.tab);if(!main||!t)return;const tt=$('[data-title]',this.root);if(tt)tt.textContent=innerWidth<=720?t.label:'Website editor';
     if(t.id==='overview')return this.overview(main);
     if(t.id==='activity')return this.activityTab(main);
+    if(t.id==='orders')return this.ordersTab(main);
     main.innerHTML=`<h3>${esc(t.label)}</h3>${t.hint?`<p class="hint">${esc(t.hint)}</p>`:''}`;
     if(t.id==='data'){main.appendChild(this.dataTab());return}
     const box=document.createElement('div');t.fields.forEach(f=>box.appendChild(this.field(f,C)));main.appendChild(box);
@@ -350,6 +353,15 @@ const Admin={
     const inp=$('input[type=search]',main);inp.oninput=()=>{this.actQuery=inp.value;clearTimeout(this._aq);this._aq=setTimeout(()=>{this.activityTab(main);const i=$('input[type=search]',main);i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
     $('[data-csv]',main).onclick=()=>dl(new Blob([Activity.csv()],{type:'text/csv'}),'website-activity-'+todayIso()+'.csv');
     $('[data-clear]',main).onclick=()=>{if(!confirm('Clear the activity log in this browser?'))return;Activity.clear();Activity.add('settings','Cleared the activity log')};
+  },
+  async ordersTab(main){
+    const ST=['new','preparing','ready','completed','cancelled'];
+    main.innerHTML=`<h3>Orders</h3><p class="hint">${FB.on?'Live orders from customers (newest first). Change the status as you prepare them.':'Live order inbox needs <b>live mode (Firebase)</b> — set it up in Data &amp; publish. Until then customers send each order to your orders email from the confirmation page, and this list only shows orders placed in <b>this browser</b>.'}</p><div class="ord-list"><p class="hint">Loading…</p></div>`;
+    let list=[];if(FB.on&&FB.user){try{const qs=await FB.db.collection('orders').orderBy('date','desc').limit(100).get();list=qs.docs.map(d=>d.data())}catch(e){main.querySelector('.ord-list').innerHTML=`<p class="adm-err">Could not load orders: ${esc(e.message)}</p>`;return}}else list=ls.json(LS_ORDERS,[]);
+    const box=main.querySelector('.ord-list');if(!list.length){box.innerHTML='<p class="hint">No orders yet.</p>';return}
+    const tot=list.filter(o=>o.status!=='cancelled').reduce((n,o)=>n+(o.total||0),0);
+    box.innerHTML=`<div class="kpis">${[['shopbag',list.length,'Orders'],['star',list.filter(o=>o.status==='new').length,'New'],['card',money(tot),'Order value']].map(([i,v,l])=>`<div class="kpi">${icon(i)}<b>${esc(v)}</b><small>${l}</small></div>`).join('')}</div>`+list.map(o=>`<details class="adm-item"><summary><span class="t">${esc(o.id)} · ${esc(o.customer.name)} · ${money(o.total)}</span><span class="off" style="background:${{new:'#d7261e',preparing:'#f59e0b',ready:'#2563eb',completed:'#16a34a',cancelled:'#6b7280'}[o.status]||'#999'}">${esc(o.status)}</span></summary><div class="in"><p style="margin:0 0 8px;font-size:.88rem">${new Date(o.date).toLocaleString('en-AU')} · ${o.fulfilment.type==='delivery'?'Delivery: '+esc(o.fulfilment.address):'Click & collect'} · ${o.payment.status==='paid'?'PAID ('+esc(o.payment.method)+')':'To pay: '+esc(o.payment.method)}</p><p style="margin:0 0 8px;font-size:.88rem">${icon('call')} <a href="tel:${esc(o.customer.phone)}">${esc(o.customer.phone)}</a> · ${icon('mail')} <a href="mailto:${esc(o.customer.email)}">${esc(o.customer.email)}</a></p><ul style="margin:0 0 8px;padding-left:18px;font-size:.88rem">${o.items.map(i=>`<li>${i.qty} × ${esc(i.name)} — ${money(i.qty*i.price)}</li>`).join('')}</ul>${o.notes?`<p style="font-size:.88rem"><b>Notes:</b> ${esc(o.notes)}</p>`:''}<div class="adm-f"><label>Status</label><select data-ost="${esc(o.id)}">${ST.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div></div></details>`).join('');
+    $$('[data-ost]',box).forEach(s=>s.onchange=async()=>{const id=s.dataset.ost;if(FB.on&&FB.user){try{await FB.db.collection('orders').doc(id).update({status:s.value})}catch(e){return toast('Could not update: '+e.message)}}else{const l=ls.json(LS_ORDERS,[]),o=l.find(x=>x.id===id);if(o){o.status=s.value;ls.set(LS_ORDERS,JSON.stringify(l))}}Activity.add('edit',`Order ${id} marked ${s.value}`)});
   },
   field(f,obj){
     if(f.t==='group'){const fs=document.createElement('fieldset');fs.className='adm-group';fs.innerHTML=`<legend>${esc(f.l)}</legend>`;const g=document.createElement('div');g.className='adm-grid2';f.fields.forEach(x=>{const el=this.field(x,obj);if(['textarea','strings','image','list'].includes(x.t))el.style.gridColumn='1/-1';g.appendChild(el)});fs.appendChild(g);return fs}
@@ -464,6 +476,10 @@ service cloud.firestore {
     }
     match /activity/{id} {
       allow read, write: if request.auth != null;
+    }
+    match /orders/{id} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null;
     }
   }
 }</div>

@@ -1,5 +1,5 @@
 {
- "_ts": 6,
+ "_ts": 7,
  "meta": {
   "title": "Fire Station Newsagency | Darlinghurst — Lotto, News, Stationery & Essentials",
   "description": "Family-run Darlinghurst newsagency since 1987. NSW Lotteries outlet, scratchies, newspapers, magazines, stationery, confectionery, cold drinks, supermarket items, parcels and wholesale supply. Open 7 days, 7am–8pm."
@@ -2047,9 +2047,28 @@
       "tag": "",
       "img": ""
      }
-    ]
+    ],
+    "noCart": true
    }
-  ]
+  ],
+  "settings": {
+   "enabled": true,
+   "pickup": true,
+   "pickupNote": "Usually ready within 30 minutes during opening hours. We'll call you if anything is out of stock.",
+   "delivery": true,
+   "deliveryFee": "8.00",
+   "freeOver": "60",
+   "postcodes": "2010, 2011",
+   "deliveryNote": "Local delivery to Darlinghurst & nearby — same or next day.",
+   "minOrder": "0",
+   "payInStore": true,
+   "paypal": false,
+   "paypalClientId": "",
+   "bank": false,
+   "bankDetails": "",
+   "orderEmail": "info@firestationnewsagency.com.au",
+   "terms": "Prices include GST. Online prices may differ from in-store specials. Age-restricted items are in-store only."
+  }
  },
  "lotto": {
   "eyebrow": "Official NSW Lotteries outlet",
