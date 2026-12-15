@@ -1,0 +1,2742 @@
+{
+ "_ts": 4,
+ "meta": {
+  "title": "Fire Station Newsagency | Darlinghurst — Lotto, News, Stationery & Essentials",
+  "description": "Family-run Darlinghurst newsagency since 1987. NSW Lotteries outlet, scratchies, newspapers, magazines, stationery, confectionery, cold drinks, supermarket items, parcels and wholesale supply. Open 7 days, 7am–8pm."
+ },
+ "brand": {
+  "name": "Fire Station Newsagency",
+  "logoLine1": "FIRE STATION",
+  "logoLine2": "NEWSAGENCY",
+  "initials": "FS",
+  "since": "1987",
+  "tagline": "The corner that keeps the neighbourhood stocked.",
+  "logo": "badge",
+  "logoUrl": "",
+  "showNameInNav": true,
+  "primary": "#d7261e",
+  "dark": "#141210",
+  "accent": "#ffc21a",
+  "cream": "#fbf6ee",
+  "defaultTheme": "classic",
+  "themePicker": true
+ },
+ "topbar": {
+  "show": true,
+  "text": "Open 7 days · 7am – 8pm · 114 Darlinghurst Road, Darlinghurst",
+  "linkText": "Call (02) 9360 1250",
+  "link": "tel:+61293601250"
+ },
+ "nav": [
+  {
+   "label": "Home",
+   "href": "#/",
+   "icon": "home",
+   "art": "store",
+   "desc": "",
+   "show": true
+  },
+  {
+   "label": "Shop",
+   "href": "#/shop",
+   "icon": "cart",
+   "art": "chips",
+   "desc": "Every aisle in one place",
+   "show": true
+  },
+  {
+   "label": "Lotto",
+   "href": "#/lotto",
+   "icon": "ticket",
+   "art": "ticket",
+   "desc": "Games, draw days & how to play",
+   "show": true
+  },
+  {
+   "label": "Drinks",
+   "href": "#/drinks",
+   "icon": "drink",
+   "art": "can",
+   "desc": "Ice-cold fridges & ice cream",
+   "show": true
+  },
+  {
+   "label": "Parcels",
+   "href": "#/parcels",
+   "icon": "box",
+   "art": "parcel",
+   "desc": "Send, collect & drop off",
+   "show": true
+  },
+  {
+   "label": "Services",
+   "href": "#/services",
+   "icon": "card",
+   "art": "atm",
+   "desc": "18 services under one roof",
+   "show": true
+  },
+  {
+   "label": "Wholesale",
+   "href": "#/wholesale",
+   "icon": "truck",
+   "art": "truck",
+   "desc": "Bulk supply for businesses",
+   "show": true
+  },
+  {
+   "label": "Gallery",
+   "href": "#/gallery",
+   "icon": "image",
+   "art": "camera",
+   "desc": "Take a look inside",
+   "show": true
+  },
+  {
+   "label": "About",
+   "href": "#/about",
+   "icon": "info",
+   "art": "store",
+   "desc": "Family-run since 1987",
+   "show": true
+  },
+  {
+   "label": "News",
+   "href": "#/news",
+   "icon": "news",
+   "art": "megaphone",
+   "desc": "What's new in store",
+   "show": true
+  },
+  {
+   "label": "Opening hours",
+   "href": "#/hours",
+   "icon": "clock",
+   "art": "clock",
+   "desc": "Open 7 days, 7 till 8",
+   "show": true
+  },
+  {
+   "label": "Contact",
+   "href": "#/contact",
+   "icon": "pin",
+   "art": "pin",
+   "desc": "Find us & get in touch",
+   "show": true
+  }
+ ],
+ "navCta": {
+  "label": "Get directions",
+  "href": "https://www.google.com/maps/dir/?api=1&destination=114+Darlinghurst+Road+Darlinghurst+NSW+2010"
+ },
+ "sections": [
+  {
+   "id": "pages",
+   "show": true
+  },
+  {
+   "id": "shop",
+   "show": true
+  },
+  {
+   "id": "lotto",
+   "show": true
+  },
+  {
+   "id": "hours",
+   "show": true
+  },
+  {
+   "id": "news",
+   "show": true
+  },
+  {
+   "id": "visit",
+   "show": true
+  }
+ ],
+ "hero": {
+  "eyebrow": "Family-run in Darlinghurst since 1987",
+  "title": "The corner that keeps|the neighbourhood stocked.",
+  "subtitle": "News, lotto and scratchies, stationery, snacks, ice-cold drinks, supermarket essentials and parcel services — all under one roof, seven days a week.",
+  "btn1Label": "Explore the shop",
+  "btn1Href": "#/shop",
+  "btn2Label": "Call the store",
+  "btn2Href": "tel:+61293601250",
+  "badges": [
+   "Official NSW Lotteries outlet",
+   "Open 7 days, 7am – 8pm",
+   "20 aisles · 18 services"
+  ],
+  "show3d": true
+ },
+ "ticker": {
+  "show": true,
+  "items": [
+   "Newspapers",
+   "Magazines",
+   "Lotto & Scratchies",
+   "Stationery",
+   "Confectionery",
+   "Ice-cold Drinks",
+   "Greeting Cards",
+   "Supermarket Essentials",
+   "Ink & Toner",
+   "Wholesale",
+   "Parcels",
+   "Opal Top-ups",
+   "Pokémon Cards",
+   "Gift Cards"
+  ]
+ },
+ "shop": {
+  "eyebrow": "What we stock",
+  "title": "A whole shopping list, one stop.",
+  "subtitle": "Pick an aisle to see what's on the shelves. If we don't carry it, we'll order it in.",
+  "items": [
+   {
+    "id": "newspapers-and-magazines",
+    "icon": "news",
+    "title": "Newspapers & Magazines",
+    "desc": "Daily and weekend papers plus a huge wall of weekly and monthly magazines, puzzles and collector titles.",
+    "color": "#d7261e",
+    "art": "newspaper",
+    "img": "asset:cards",
+    "link": "",
+    "products": [
+     {
+      "name": "Daily newspapers",
+      "art": "newspaper",
+      "desc": "Today's papers, in early every morning.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Weekend newspapers",
+      "art": "newspaper",
+      "desc": "The big weekend editions with all the lift-outs.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Current Affairs Magazine",
+      "art": "magazine",
+      "desc": "Weekly news and analysis.",
+      "price": "$11.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Weekly magazines",
+      "art": "magazine",
+      "desc": "Celebrity, TV, food and lifestyle weeklies.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Monthly magazines",
+      "art": "magazine",
+      "desc": "Fashion, home, cars, tech, travel and more.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Puzzle & crossword books",
+      "art": "puzzle",
+      "desc": "Crosswords, sudoku, word-finds and brain teasers.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Comics & graphic novels",
+      "art": "comic",
+      "desc": "Comic books and collector issues.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Kids' magazines",
+      "art": "magazine",
+      "desc": "Activity and comic magazines for younger readers.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Hobby & collector titles",
+      "art": "book",
+      "desc": "Fishing, cars, gaming, crafts and more.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Street directories & maps",
+      "art": "map",
+      "desc": "Sydney maps and road atlases.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "lotto-and-scratchies",
+    "icon": "ticket",
+    "title": "Lotto & Scratchies",
+    "desc": "Official NSW Lotteries outlet — every major draw, instant Scratch-Its and syndicate shares.",
+    "color": "#ffc21a",
+    "art": "lottoballs",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-lotteries.jpg",
+    "link": "#/lotto",
+    "products": []
+   },
+   {
+    "id": "stationery",
+    "icon": "pen",
+    "title": "Stationery",
+    "desc": "Pens, notebooks, diaries and calendars, envelopes, folders and dividers, sticky notes, tape and glue.",
+    "color": "#2a6df4",
+    "art": "pen",
+    "img": "asset:stationery",
+    "link": "",
+    "products": [
+     {
+      "name": "A5 Hardcover Notebook",
+      "art": "notebook",
+      "desc": "Sturdy hardcover notebook for notes and journaling.",
+      "price": "$8.95",
+      "tag": "Popular",
+      "img": ""
+     },
+     {
+      "name": "Desk Stationery Essentials Set",
+      "art": "clipboard",
+      "desc": "Everything for your desk in one set.",
+      "price": "$14.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Pastel Sticky Notes and Clips Set",
+      "art": "sticky",
+      "desc": "Pastel sticky notes with matching clips.",
+      "price": "$7.50",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Smooth Writing Pen Pack – 10",
+      "art": "pen",
+      "desc": "Ten smooth-writing pens for home, school or office.",
+      "price": "$6.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Pencils",
+      "art": "pencil",
+      "desc": "HB, 2B and colour pencils.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Exercise books",
+      "art": "notebook",
+      "desc": "School exercise books in all sizes.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "A4 copy paper",
+      "art": "paper",
+      "desc": "Reams of A4 paper.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Folders & dividers",
+      "art": "folder",
+      "desc": "Display books, folders and dividers.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Diaries & planners",
+      "art": "diary",
+      "desc": "Diaries and planners for the year ahead.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Calendars",
+      "art": "calendar",
+      "desc": "Wall and desk calendars.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Envelopes",
+      "art": "envelope",
+      "desc": "DL to C4 envelopes.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Scissors",
+      "art": "scissors",
+      "desc": "Kids', office and craft scissors.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Glue & glue sticks",
+      "art": "glue",
+      "desc": "Glue sticks, PVA and craft glue.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Sticky tape",
+      "art": "tape",
+      "desc": "Clear, masking and packing tape.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Markers & highlighters",
+      "art": "marker",
+      "desc": "Permanent, whiteboard and highlighters.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Calculators",
+      "art": "calculator",
+      "desc": "Basic and scientific calculators.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Rulers & geometry sets",
+      "art": "compass",
+      "desc": "Rulers, protractors and maths sets.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Erasers & sharpeners",
+      "art": "sharpener",
+      "desc": "Pencil-case essentials.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Staplers & staples",
+      "art": "stapler",
+      "desc": "Staplers, staples and hole punches.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Paper clips & pins",
+      "art": "paperclip",
+      "desc": "Paper clips, bulldog clips and push pins.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Clipboards",
+      "art": "clipboard",
+      "desc": "Clipboards for work and school.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Whiteboard supplies",
+      "art": "whiteboard",
+      "desc": "Markers, erasers and cleaners.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Educational charts",
+      "art": "chart",
+      "desc": "Times tables, alphabet and maps.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Art & craft supplies",
+      "art": "palette",
+      "desc": "Paints, brushes and sketch pads.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Crayons & colouring",
+      "art": "crayon",
+      "desc": "Crayons, textas and colouring books.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "School bags & pencil cases",
+      "art": "backpack",
+      "desc": "Back-to-school bags and cases.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "USB sticks",
+      "art": "usb",
+      "desc": "USB flash drives for files and printing.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "ink-toner-and-printer-cartridges",
+    "icon": "printer",
+    "title": "Ink, Toner & Printer Cartridges",
+    "desc": "HP, Canon, Epson and Brother supplies, plus compatible and generic cartridges. We also supply businesses across Sydney.",
+    "color": "#0f766e",
+    "art": "ink",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-cartridges.jpg",
+    "link": "",
+    "products": [
+     {
+      "name": "Colour Laser Toner Multipack",
+      "art": "toner",
+      "desc": "Full colour set for laser printers.",
+      "price": "$149.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "High-Yield Black Toner Cartridge",
+      "art": "toner",
+      "desc": "Prints more pages per cartridge.",
+      "price": "$69.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Universal Black Ink Cartridge",
+      "art": "ink",
+      "desc": "Compatible black ink.",
+      "price": "$24.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Universal Colour Ink Cartridge",
+      "art": "ink",
+      "desc": "Compatible colour ink.",
+      "price": "$29.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "HP cartridges",
+      "art": "ink",
+      "desc": "Genuine and compatible HP ink.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Canon cartridges",
+      "art": "ink",
+      "desc": "Genuine and compatible Canon ink.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Epson cartridges",
+      "art": "ink",
+      "desc": "Genuine and compatible Epson ink.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Brother toner & ink",
+      "art": "toner",
+      "desc": "Brother toner and ink.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Photo paper",
+      "art": "photo",
+      "desc": "Glossy photo paper.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Printer paper",
+      "art": "paper",
+      "desc": "A4 copy paper by the ream.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "household",
+    "icon": "home",
+    "title": "Household",
+    "desc": "Cleaning, dishwashing, laundry, bin bags and foil, batteries, light globes and everyday basics.",
+    "color": "#1f9d55",
+    "art": "toiletroll",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/ess-household.jpg",
+    "link": "",
+    "products": [
+     {
+      "name": "Dishwashing Liquid 1L",
+      "art": "dishsoap",
+      "desc": "Cuts through grease.",
+      "price": "$5.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Heavy Duty Garbage Bags – 20 Pack",
+      "art": "binbags",
+      "desc": "Strong bags for kitchen and outdoor bins.",
+      "price": "$9.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Microfibre Cleaning Cloths – 4 Pack",
+      "art": "cloth",
+      "desc": "Reusable cloths for every surface.",
+      "price": "$8.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Multi-Purpose Surface Cleaner 750ml",
+      "art": "spray",
+      "desc": "For benches, tables and more.",
+      "price": "$6.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Toilet paper & tissues",
+      "art": "toiletroll",
+      "desc": "Toilet rolls, tissues and paper towel.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Laundry powder & liquid",
+      "art": "laundry",
+      "desc": "Laundry detergent and softener.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Batteries",
+      "art": "battery",
+      "desc": "AA, AAA, 9V and button batteries.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Light globes",
+      "art": "bulb",
+      "desc": "LED globes in common fittings.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Air freshener",
+      "art": "airfresh",
+      "desc": "Room sprays and fresheners.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Milk & bread",
+      "art": "bread",
+      "desc": "Everyday basics.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Eggs",
+      "art": "eggs",
+      "desc": "Fresh eggs.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Cereal",
+      "art": "cereal",
+      "desc": "Breakfast cereals.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Instant noodles",
+      "art": "noodles",
+      "desc": "Quick meals.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Canned food",
+      "art": "tincan",
+      "desc": "Pantry staples.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Tea & coffee",
+      "art": "tea",
+      "desc": "Tea bags, instant coffee and sugar.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Spreads & honey",
+      "art": "honey",
+      "desc": "Jams, spreads and honey.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Sauces",
+      "art": "sauce",
+      "desc": "Tomato, BBQ and more.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "kitchen-and-cleaning",
+    "icon": "clean",
+    "title": "Kitchen & Cleaning",
+    "desc": "Sprays and wipes, dishwashing, sponges, mops, gloves, foil and cling wrap.",
+    "color": "#16a34a",
+    "art": "dishsoap",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-household.jpg",
+    "link": "",
+    "products": [
+     {
+      "name": "Dishwashing Liquid 1L",
+      "art": "dishsoap",
+      "desc": "Cuts through grease.",
+      "price": "$5.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Heavy Duty Garbage Bags – 20 Pack",
+      "art": "binbags",
+      "desc": "Strong bags for kitchen and outdoor bins.",
+      "price": "$9.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Microfibre Cleaning Cloths – 4 Pack",
+      "art": "cloth",
+      "desc": "Reusable cloths for every surface.",
+      "price": "$8.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Multi-Purpose Surface Cleaner 750ml",
+      "art": "spray",
+      "desc": "For benches, tables and more.",
+      "price": "$6.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Sponges & scourers",
+      "art": "sponge",
+      "desc": "Kitchen sponges and scourers.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Mops & buckets",
+      "art": "mop",
+      "desc": "Mops, buckets and refills.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Cleaning gloves",
+      "art": "gloves",
+      "desc": "Rubber gloves in all sizes.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Baking paper & foil",
+      "art": "roll",
+      "desc": "Baking paper, foil and cling wrap.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Foil trays",
+      "art": "foiltray",
+      "desc": "Foil trays for cooking and storage.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "restaurant-packaging-supplies",
+    "icon": "box",
+    "title": "Restaurant Packaging Supplies",
+    "desc": "Takeaway containers, coffee cups and lids, paper and plastic bags, cutlery and napkins, cling wrap and foil rolls.",
+    "color": "#b45309",
+    "art": "container",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-packaging.jpg",
+    "link": "",
+    "products": [
+     {
+      "name": "Disposable Wooden Cutlery Sets – 50 Pack",
+      "art": "cutlery",
+      "desc": "Eco-friendly wooden cutlery.",
+      "price": "$16.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Kraft Paper Carry Bags – 50 Pack",
+      "art": "paperbag",
+      "desc": "Strong kraft bags with handles.",
+      "price": "$21.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Kraft Takeaway Food Boxes – 50 Pack",
+      "art": "container",
+      "desc": "Grease-resistant takeaway boxes.",
+      "price": "$24.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Paper Coffee Cups with Lids – 50 Pack",
+      "art": "cups",
+      "desc": "Hot cups with matching lids.",
+      "price": "$18.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Napkins",
+      "art": "cutlery",
+      "desc": "Dinner and cocktail napkins.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Straws",
+      "art": "straws",
+      "desc": "Paper and reusable straws.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Cling wrap & foil rolls",
+      "art": "foiltray",
+      "desc": "Catering-size rolls.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Plastic bags",
+      "art": "paperbag",
+      "desc": "Takeaway and produce bags.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "whipped-cream-chargers-and-dispensers",
+    "icon": "sparkles",
+    "title": "Whipped Cream Chargers & Dispensers",
+    "desc": "8g culinary cream chargers, bulk boxes, dispensers, nozzles and parts for cafés and home kitchens.",
+    "color": "#64748b",
+    "art": "charger8g",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-cream.jpg",
+    "link": "",
+    "products": [
+     {
+      "name": "Culinary Cream Chargers – 10 Pack",
+      "art": "charger8g",
+      "desc": "8g culinary chargers.",
+      "price": "$14.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Culinary Cream Chargers – 24 Pack",
+      "art": "charger8g",
+      "desc": "Value pack of 8g chargers.",
+      "price": "$29.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Professional Cream Dispenser 1L",
+      "art": "dispenser",
+      "desc": "Commercial-grade 1 litre dispenser.",
+      "price": "$79.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Stainless Steel Cream Dispenser 500ml",
+      "art": "dispenser",
+      "desc": "Compact stainless steel dispenser.",
+      "price": "$54.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Bulk charger boxes",
+      "art": "charger8g",
+      "desc": "Bulk boxes for cafés and restaurants.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Nozzles & parts",
+      "art": "dispenser",
+      "desc": "Replacement nozzles, seals and parts.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "luggage-storage-and-travel",
+    "icon": "bag",
+    "title": "Luggage Storage & Travel",
+    "desc": "Hourly and daily luggage storage, Airbnb key drop-off and collection, plus travel accessories.",
+    "color": "#0ea5e9",
+    "art": "luggage",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-luggage.jpg",
+    "link": "",
+    "products": [
+     {
+      "name": "Luggage storage – hourly",
+      "art": "luggage",
+      "desc": "Drop your bags and explore hands-free. Ask at the counter.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Luggage storage – daily",
+      "art": "luggage",
+      "desc": "Store bags for the whole day.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Airbnb key drop-off & collection",
+      "art": "key",
+      "desc": "Safe key handover for hosts and guests.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Adjustable Luggage Strap",
+      "art": "strap",
+      "desc": "Keeps your suitcase secure.",
+      "price": "$14.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Foldable Luggage Storage Cover",
+      "art": "luggage",
+      "desc": "Protective cover that folds away.",
+      "price": "$19.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Travel Luggage Tag Set – 2 Pack",
+      "art": "tag",
+      "desc": "Bright tags so your bags stand out.",
+      "price": "$9.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "TSA Combination Luggage Lock",
+      "art": "padlock",
+      "desc": "TSA-approved combination lock.",
+      "price": "$12.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Umbrellas",
+      "art": "umbrella",
+      "desc": "Compact umbrellas for Sydney showers.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Sunglasses",
+      "art": "sunglasses",
+      "desc": "Sunnies for the beach.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Sunscreen",
+      "art": "sunscreen",
+      "desc": "SPF50+ sunscreen.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "gift-items",
+    "icon": "gift",
+    "title": "Gift Items",
+    "desc": "Candles and reed diffusers, novelty and desk gifts, soft toys, gift wrap and ribbon.",
+    "color": "#a855f7",
+    "art": "giftbox",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-gifts.jpg",
+    "link": "",
+    "products": [
+     {
+      "name": "Celebration Gift Box Set – 3 Pack",
+      "art": "giftbox",
+      "desc": "Three nesting gift boxes.",
+      "price": "$19.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Classic Gift Box with Ribbon",
+      "art": "giftbox",
+      "desc": "Elegant box with ribbon.",
+      "price": "$12.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Decorative Gift Bag – Medium",
+      "art": "giftbag",
+      "desc": "Medium gift bag.",
+      "price": "$5.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Premium Gift Wrapping Set",
+      "art": "wrap",
+      "desc": "Paper, ribbon and tags.",
+      "price": "$14.95",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Candles & reed diffusers",
+      "art": "candle",
+      "desc": "Scented candles and diffusers.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Soft toys",
+      "art": "teddy",
+      "desc": "Cuddly toys for all ages.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Novelty & desk gifts",
+      "art": "toycar",
+      "desc": "Fun gifts for the office.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Glassware gifts",
+      "art": "glass",
+      "desc": "Engraved glasses and gift sets.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Balloons & party supplies",
+      "art": "balloon",
+      "desc": "Balloons, candles and banners.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Birthday cake candles",
+      "art": "cake",
+      "desc": "Number and novelty candles.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Playing cards & games",
+      "art": "cards",
+      "desc": "Cards, dice and travel games.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "greeting-cards",
+    "icon": "card",
+    "title": "Greeting Cards",
+    "desc": "Birthday, thank-you, occasion and blank cards — a whole wall to choose from.",
+    "color": "#e9407a",
+    "art": "card",
+    "img": "asset:cards",
+    "link": "",
+    "products": [
+     {
+      "name": "Birthday Greeting Card",
+      "art": "card",
+      "desc": "Birthday cards for every age.",
+      "price": "$5.95",
+      "tag": "Popular",
+      "img": ""
+     },
+     {
+      "name": "Thank You Greeting Card",
+      "art": "heartart",
+      "desc": "Say thanks in style.",
+      "price": "$5.50",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Christmas cards",
+      "art": "xmascard",
+      "desc": "Single and boxed Christmas cards.",
+      "price": "",
+      "tag": "Seasonal",
+      "img": ""
+     },
+     {
+      "name": "Mother's & Father's Day cards",
+      "art": "card",
+      "desc": "Cards for Mum, Dad, Nanna and more.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Wedding & engagement cards",
+      "art": "card",
+      "desc": "Congratulations cards.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "New baby cards",
+      "art": "card",
+      "desc": "Welcome the little one.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Sympathy cards",
+      "art": "card",
+      "desc": "Thoughtful cards for hard times.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Blank cards",
+      "art": "card",
+      "desc": "Write your own message.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "confectionery-and-snacks",
+    "icon": "candy",
+    "title": "Confectionery & Snacks",
+    "desc": "Chocolate, lollies, chips, candy jars, gum and protein bars.",
+    "color": "#e9407a",
+    "art": "chocolate",
+    "img": "asset:snacks",
+    "link": "",
+    "products": [
+     {
+      "name": "Chocolate bars",
+      "art": "chocolate",
+      "desc": "All the favourites.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Lollies & gummies",
+      "art": "lolly",
+      "desc": "Bags of lollies and sour treats.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Chips & crisps",
+      "art": "chips",
+      "desc": "Classic and share-size.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Candy jars",
+      "art": "jar",
+      "desc": "Gift-ready candy jars.",
+      "price": "$5.99",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Chewing gum & mints",
+      "art": "gum",
+      "desc": "At the counter.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Protein & muesli bars",
+      "art": "bar",
+      "desc": "On-the-go snacks.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Biscuits",
+      "art": "biscuit",
+      "desc": "Packet biscuits and cookies.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Lollipops",
+      "art": "lollipop",
+      "desc": "Lollipops and novelty candy.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Popcorn",
+      "art": "popcorn",
+      "desc": "Ready-to-eat popcorn.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Donuts & sweet treats",
+      "art": "donut",
+      "desc": "Sweet snacks.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Sandwiches & pies",
+      "art": "sandwich",
+      "desc": "Grab-and-go food.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "cold-drinks-and-ice-cream",
+    "icon": "drink",
+    "title": "Cold Drinks & Ice Cream",
+    "desc": "Fridges full of soft drinks, energy drinks, water, juice and iced coffee — plus ice cream.",
+    "color": "#12a4d9",
+    "art": "can",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/ess-drinks.jpg",
+    "link": "",
+    "products": [
+     {
+      "name": "Soft drinks",
+      "art": "can",
+      "desc": "Cans and bottles, always cold.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Energy drinks",
+      "art": "energy",
+      "desc": "All the popular brands.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Spring & sparkling water",
+      "art": "bottle",
+      "desc": "Still and sparkling.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Juices",
+      "art": "juice",
+      "desc": "Fruit juices and boxes.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Iced coffee & flavoured milk",
+      "art": "milk",
+      "desc": "From the fridge.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Hot drinks",
+      "art": "coffee",
+      "desc": "Coffee, tea and hot chocolate.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Gourmet ice cream",
+      "art": "tub",
+      "desc": "Gourmet tubs and sticks.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Ice cream cones",
+      "art": "cone",
+      "desc": "From the freezer.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Icy poles",
+      "art": "icypole",
+      "desc": "For hot days.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Bags of ice",
+      "art": "icecubes",
+      "desc": "For parties and eskies.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "personal-care-and-first-aid",
+    "icon": "heart",
+    "title": "Personal Care & First Aid",
+    "desc": "Toiletries, pain relief, plasters and the little things you forgot to pack.",
+    "color": "#db2777",
+    "art": "plaster",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/ess-personal-care.jpg",
+    "link": "",
+    "products": [
+     {
+      "name": "Plasters & first aid",
+      "art": "plaster",
+      "desc": "Plasters, bandages and antiseptic.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Pain relief",
+      "art": "pills",
+      "desc": "Always read the label.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Toothbrushes & toothpaste",
+      "art": "toothbrush",
+      "desc": "Oral care.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Deodorant",
+      "art": "deodorant",
+      "desc": "Deodorants and body sprays.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Hand sanitiser",
+      "art": "sanitiser",
+      "desc": "Pocket and pump bottles.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Shampoo & soap",
+      "art": "shampoo",
+      "desc": "Travel and full sizes.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Razors",
+      "art": "razor",
+      "desc": "Disposable razors.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Sunscreen",
+      "art": "sunscreen",
+      "desc": "SPF50+.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Tissues",
+      "art": "tissues",
+      "desc": "Boxes and pocket packs.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Vitamins",
+      "art": "vitamins",
+      "desc": "Everyday vitamins.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Lip balm",
+      "art": "lipbalm",
+      "desc": "Lip care.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Face masks",
+      "art": "mask",
+      "desc": "Disposable masks.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Health essentials",
+      "art": "thermometer",
+      "desc": "Thermometers and more.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "pokemon-cards-and-collectibles",
+    "icon": "sparkles",
+    "title": "Pokémon Cards & Collectibles",
+    "desc": "Booster packs, Elite Trainer Boxes, collector tins, booster boxes and bundles, singles and promos, sleeves, binders and deck boxes.",
+    "color": "#eab308",
+    "art": "boosterpack",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-pokemon.jpg",
+    "link": "",
+    "products": [
+     {
+      "name": "Booster packs",
+      "art": "boosterpack",
+      "desc": "The latest expansion packs.",
+      "price": "",
+      "tag": "New",
+      "img": ""
+     },
+     {
+      "name": "Elite Trainer Boxes",
+      "art": "giftbox",
+      "desc": "Packs, sleeves, dice and more.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Collector tins",
+      "art": "binder",
+      "desc": "Tins with packs and promos.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Booster boxes & bundles",
+      "art": "boosterpack",
+      "desc": "Bulk boxes for collectors.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Single & promo cards",
+      "art": "cards",
+      "desc": "Ask to see our singles.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Sleeves, binders & deck boxes",
+      "art": "binder",
+      "desc": "Protect your collection.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "phone-and-tech-accessories",
+    "icon": "phone",
+    "title": "Phone & Tech Accessories",
+    "desc": "Chargers, cables, earphones, power banks and computer accessories.",
+    "color": "#4f46e5",
+    "art": "charger",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/ess-phone.jpg",
+    "link": "",
+    "products": [
+     {
+      "name": "Chargers",
+      "art": "charger",
+      "desc": "Wall and car chargers.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Cables",
+      "art": "cable",
+      "desc": "USB-C, Lightning and micro-USB.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Earphones",
+      "art": "earphones",
+      "desc": "Wired earphones and headphones.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Power banks",
+      "art": "powerbank",
+      "desc": "Stay charged on the go.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "USB sticks",
+      "art": "usb",
+      "desc": "Flash drives.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Computer mice",
+      "art": "mouse",
+      "desc": "Wired and wireless.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Batteries",
+      "art": "battery",
+      "desc": "All the common sizes.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "hardware-and-electrical",
+    "icon": "tool",
+    "title": "Hardware & Electrical",
+    "desc": "Power boards, extension leads, tape, screwdrivers, torches and quick fixes.",
+    "color": "#f97316",
+    "art": "screwdriver",
+    "img": "asset:hardware",
+    "link": "",
+    "products": [
+     {
+      "name": "Power boards",
+      "art": "powerboard",
+      "desc": "4 and 6 outlet boards.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Extension leads & adaptors",
+      "art": "cable",
+      "desc": "Leads and double adaptors.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Screwdrivers",
+      "art": "screwdriver",
+      "desc": "Sets and singles.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Hammers & tools",
+      "art": "hammer",
+      "desc": "Basic tool kit items.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Pliers",
+      "art": "pliers",
+      "desc": "Combination and long-nose.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Torches",
+      "art": "torch",
+      "desc": "LED torches.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Tape measures",
+      "art": "tapemeasure",
+      "desc": "3m, 5m and 8m.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Light globes",
+      "art": "bulb",
+      "desc": "LED globes.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Duct & insulation tape",
+      "art": "tape",
+      "desc": "Duct and electrical tape.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Cable ties",
+      "art": "cableties",
+      "desc": "Assorted sizes.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Hooks & fixings",
+      "art": "hook",
+      "desc": "Adhesive hooks and fixings.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Paint brushes",
+      "art": "paintbrush",
+      "desc": "Brushes and rollers.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "postage-and-express-post",
+    "icon": "mail",
+    "title": "Postage & Express Post",
+    "desc": "Stamps, Express Post envelopes and satchels, parcel boxes and padded mailers.",
+    "color": "#dc2626",
+    "art": "expresspost",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-postage.jpg",
+    "link": "",
+    "products": [
+     {
+      "name": "Stamps",
+      "art": "stamp",
+      "desc": "Postage stamps for letters and cards.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Express Post envelopes",
+      "art": "expresspost",
+      "desc": "Next-day delivery envelopes.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Express Post satchels",
+      "art": "expresspost",
+      "desc": "Prepaid satchels.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Parcel boxes",
+      "art": "parcel",
+      "desc": "Boxes in all sizes.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Padded mailers",
+      "art": "mailer",
+      "desc": "Bubble mailers.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Postcards",
+      "art": "postcard",
+      "desc": "Sydney postcards.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "opal-vouchers-and-phone-cards",
+    "icon": "card",
+    "title": "Opal, Vouchers & Phone Cards",
+    "desc": "Opal top-ups, Telstra, Optus and Vodafone recharge, Visa and Mastercard gift cards, gaming, app store and streaming vouchers.",
+    "color": "#0891b2",
+    "art": "transitcard",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-vouchers.jpg",
+    "link": "",
+    "products": [
+     {
+      "name": "Opal cards & top-ups",
+      "art": "transitcard",
+      "desc": "Get an Opal card or top up at the counter.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Phone recharge",
+      "art": "sim",
+      "desc": "Telstra, Optus, Vodafone and more.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Visa & Mastercard gift cards",
+      "art": "giftcard",
+      "desc": "Prepaid gift cards.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Retail gift cards",
+      "art": "giftcard",
+      "desc": "Gift cards for popular stores.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Gaming vouchers",
+      "art": "gamepad",
+      "desc": "Steam and other gaming vouchers.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "App store vouchers",
+      "art": "voucher",
+      "desc": "Apple and Google Play.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Streaming vouchers",
+      "art": "voucher",
+      "desc": "Streaming service vouchers.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "travel-and-souvenirs",
+    "icon": "star",
+    "title": "Travel & Souvenirs",
+    "desc": "Socks, thongs, caps, keyrings and Sydney souvenirs — seen on our racks.",
+    "color": "#0d9488",
+    "art": "flag",
+    "img": "",
+    "link": "",
+    "products": [
+     {
+      "name": "Socks",
+      "art": "socks",
+      "desc": "Fun and everyday socks.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Thongs",
+      "art": "thongs",
+      "desc": "Classic Aussie thongs.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Caps & beanies",
+      "art": "cap",
+      "desc": "Caps, beanies and hats.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Keyrings",
+      "art": "keyring",
+      "desc": "Souvenir keyrings.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Australian souvenirs",
+      "art": "flag",
+      "desc": "Flags, magnets and gifts.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Postcards",
+      "art": "postcard",
+      "desc": "Sydney postcards.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   },
+   {
+    "id": "tobacco-accessories-18",
+    "icon": "shield",
+    "title": "Tobacco Accessories (18+)",
+    "desc": "Lighters and matches, rolling papers, filters and tips, ashtrays. 18+ only — photo ID required.",
+    "color": "#57534e",
+    "art": "lighter",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-tobacco.jpg",
+    "link": "",
+    "products": [
+     {
+      "name": "Lighters & matches",
+      "art": "lighter",
+      "desc": "18+ only. Photo ID required.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Rolling papers",
+      "art": "lighter",
+      "desc": "18+ only. Photo ID required.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Filters & tips",
+      "art": "lighter",
+      "desc": "18+ only. Photo ID required.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     },
+     {
+      "name": "Ashtrays",
+      "art": "lighter",
+      "desc": "18+ only.",
+      "price": "",
+      "tag": "",
+      "img": ""
+     }
+    ]
+   }
+  ]
+ },
+ "lotto": {
+  "eyebrow": "Official NSW Lotteries outlet",
+  "title": "Lotto, Scratchies & Syndicates",
+  "text": "Your local official NSW Lotteries outlet. Grab a ticket for every major draw, try an instant Scratch-It, or buy into one of our syndicates. Tap any game to see how it works.",
+  "games": [
+   {
+    "name": "Saturday Lotto",
+    "days": "Saturday",
+    "color": "#e8462a",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/saturday-lotto.png",
+    "tag": "Weekly classic",
+    "pick": "6 numbers from 1–45 · 2 supplementary numbers drawn",
+    "how": "Choose 6 numbers from 1 to 45 or grab a QuickPick. Match all 6 winning numbers to win Division 1 — there are six prize divisions in every draw.",
+    "divisions": "6",
+    "odds": "1 in 8,145,060"
+   },
+   {
+    "name": "Weekday Windfall",
+    "days": "Monday, Wednesday & Friday",
+    "color": "#0ea5e9",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/weekday-windfall.png",
+    "tag": "3 draws a week",
+    "pick": "6 numbers from 1–45",
+    "how": "The midweek Lotto game with draws on Monday, Wednesday and Friday. Play one draw or enter all three on the same ticket.",
+    "divisions": "6",
+    "odds": "1 in 8,145,060"
+   },
+   {
+    "name": "Oz Lotto",
+    "days": "Tuesday",
+    "color": "#f59e0b",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/oz-lotto.png",
+    "tag": "Huge jackpots",
+    "pick": "7 numbers from 1–47",
+    "how": "Pick 7 numbers. Match all 7 winning numbers to take home Division 1 — Oz Lotto is famous for its big jackpot runs.",
+    "divisions": "7",
+    "odds": "1 in 62,891,499"
+   },
+   {
+    "name": "Powerball",
+    "days": "Thursday",
+    "color": "#7c3aed",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/powerball.png",
+    "tag": "Australia's biggest",
+    "pick": "7 numbers from 1–35 + 1 Powerball from 1–20",
+    "how": "Pick 7 main numbers plus your Powerball. Match all 7 and the Powerball to win Division 1. Nine prize divisions every Thursday.",
+    "divisions": "9",
+    "odds": "1 in 134,490,400"
+   },
+   {
+    "name": "Set for Life",
+    "days": "Every day",
+    "color": "#14b8a6",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/set-for-life.png",
+    "tag": "A monthly prize",
+    "pick": "7 numbers from 1–44",
+    "how": "Division 1 pays a prize every month for 20 years. Each ticket covers 7 consecutive daily draws, with a minimum of 2 games.",
+    "divisions": "8",
+    "odds": "1 in 38,383,800"
+   },
+   {
+    "name": "Lotto Strike",
+    "days": "Monday, Wednesday, Friday & Saturday",
+    "color": "#ef4444",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/lotto-strike.png",
+    "tag": "Pick the order",
+    "pick": "4 numbers from 1–45, in order",
+    "how": "An add-on to Saturday Lotto or Weekday Windfall. Match the first four winning Lotto numbers in the exact order they are drawn. Division 1 starts at a guaranteed $100,000.",
+    "divisions": "4",
+    "odds": "1 in 3,575,880"
+   },
+   {
+    "name": "Lucky Lotteries Super Jackpot",
+    "days": "Drawn when sold out",
+    "color": "#16a34a",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/lucky-lotteries-super-jackpot-1.png",
+    "tag": "Raffle style",
+    "pick": "1 numbered ticket",
+    "how": "A raffle-style game — buy a numbered ticket. Each draw happens once all numbers are sold, and the jackpot keeps growing until it is won.",
+    "divisions": "Jackpot, 1st prize & 10,000+ others",
+    "odds": "Jackpot: 1 in 18,385,877"
+   },
+   {
+    "name": "Lucky Lotteries Mega Jackpot",
+    "days": "Drawn when sold out",
+    "color": "#059669",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/lucky-lotteries-super-jackpot-1.png",
+    "tag": "Raffle style",
+    "pick": "1 numbered ticket",
+    "how": "The bigger sister of the Super Jackpot. Two draws decide the winners — the jackpot is won when the second-draw number matches a first-draw cash-prize number.",
+    "divisions": "Jackpot, 1st prize & more",
+    "odds": "Jackpot: 1 in 9,483,168"
+   },
+   {
+    "name": "Instant Scratch-Its",
+    "days": "Anytime",
+    "color": "#f97316",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/instant-scratch-its.png",
+    "tag": "Win on the spot",
+    "pick": "Scratch & reveal",
+    "how": "Pick a ticket from our display — scratch the panel and find out on the spot if you have won. New games arrive regularly.",
+    "divisions": "Varies by game",
+    "odds": "Printed on each ticket"
+   },
+   {
+    "name": "Lottery Syndicates",
+    "days": "Big jackpot weeks",
+    "color": "#2563eb",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/syndicates.png",
+    "tag": "Play together",
+    "pick": "Buy a share",
+    "how": "Join a bigger entry with other players and share in any prize. Ask at the counter for the syndicate shares available this week.",
+    "divisions": "Same as the game",
+    "odds": "Better than a single entry"
+   }
+  ],
+  "international": "US Powerball · US Mega Millions · EuroMillions · SuperEnalotto",
+  "scratchTitle": "Scratch-Its from $2",
+  "scratchPrices": [
+   "$2",
+   "$5",
+   "$10",
+   "$20",
+   "$30",
+   "$50"
+  ],
+  "scratchReveal": "Pick yours up at the counter!",
+  "syndicateText": "Counter syndicate shares available for the big jackpot weeks — ask in store.",
+  "warning": "Gamble responsibly. Lotteries are for adults 18+ only. Need help? Call GambleAware on 1800 858 858 or visit gambleaware.nsw.gov.au"
+ },
+ "drinks": {
+  "eyebrow": "Always ice cold",
+  "title": "Fridges full of cold drinks.",
+  "text": "Thirsty? Our fridges are packed with soft drinks, energy drinks, sparkling and still water, juices and iced coffee — plus a freezer of gourmet ice cream and icy poles for hot Sydney days.",
+  "chips": [
+   "Soft drinks",
+   "Energy drinks",
+   "Sparkling water",
+   "Spring water",
+   "Juices",
+   "Iced coffee",
+   "Sports drinks",
+   "Gourmet ice cream",
+   "Icy poles"
+  ],
+  "cans": [
+   {
+    "label": "ICE COLD",
+    "color": "#d7261e"
+   },
+   {
+    "label": "ENERGY",
+    "color": "#1f9d55"
+   },
+   {
+    "label": "SPARKLING",
+    "color": "#2a6df4"
+   }
+  ],
+  "btnLabel": "Find us",
+  "btnHref": "#/contact"
+ },
+ "parcels": {
+  "eyebrow": "Send · collect · drop off",
+  "title": "Parcel services, right on your corner.",
+  "text": "Skip the post-office queue. Drop off and pick up parcels with us, use the parcel lockers in store, and grab satchels, boxes, bubble wrap and tape while you're here.",
+  "steps": [
+   {
+    "title": "Pack it",
+    "text": "Pick up boxes, satchels, tape and bubble wrap in store."
+   },
+   {
+    "title": "Drop it off",
+    "text": "Hand it over at the counter — we'll take it from there."
+   },
+   {
+    "title": "Collect anytime",
+    "text": "Pick up deliveries and returns during opening hours."
+   }
+  ],
+  "points": [
+   "Australia Post & parcel drop-off",
+   "Parcel lockers on site",
+   "Packaging & postage supplies",
+   "Open 7 days for pick-up"
+  ],
+  "boxLabel": "FRAGILE",
+  "btnLabel": "Ask about parcels",
+  "btnHref": "tel:+61293601250"
+ },
+ "services": {
+  "eyebrow": "Products & services",
+  "title": "A full-service newsagency.",
+  "text": "Everything from lotto and Opal top-ups to ink, gifts, luggage storage, money exchange and computer repairs — all on one Darlinghurst corner.",
+  "items": [
+   {
+    "icon": "ticket",
+    "art": "lottoballs",
+    "title": "NSW Lotteries, Scratchies & Syndicates",
+    "text": "Official NSW Lotteries outlet.",
+    "points": [
+     "Powerball, Saturday Lotto, Oz Lotto",
+     "Set for Life & Lucky Lotteries",
+     "Instant Scratch-Its",
+     "Counter syndicate shares"
+    ],
+    "link": "#/lotto",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-lotteries.jpg"
+   },
+   {
+    "icon": "globe",
+    "art": "globelotto",
+    "title": "International Lottery",
+    "text": "Overseas draw entries handled at the counter.",
+    "points": [
+     "USA Powerball",
+     "USA Mega Millions",
+     "EuroMillions",
+     "SuperEnalotto"
+    ],
+    "link": "#/lotto",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-international.jpg"
+   },
+   {
+    "icon": "card",
+    "art": "transitcard",
+    "title": "Opal, Gift & Phone Cards",
+    "text": "Top-ups, recharge and gift cards.",
+    "points": [
+     "Opal top-ups",
+     "Telstra, Optus & Vodafone recharge",
+     "Visa & Mastercard gift cards",
+     "Retail gift cards"
+    ],
+    "link": "#/shop/opal-vouchers-and-phone-cards",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-cards.jpg"
+   },
+   {
+    "icon": "sparkles",
+    "art": "boosterpack",
+    "title": "Pokémon Cards",
+    "text": "Everything for collectors and players.",
+    "points": [
+     "Booster packs & Elite Trainer Boxes",
+     "Collector tins & booster boxes",
+     "Singles & promo cards",
+     "Sleeves, binders & deck boxes"
+    ],
+    "link": "#/shop/pokemon-cards-and-collectibles",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-pokemon.jpg"
+   },
+   {
+    "icon": "printer",
+    "art": "ink",
+    "title": "Printer Cartridges, Ink & Toner",
+    "text": "HP, Canon, Epson and Brother.",
+    "points": [
+     "Genuine cartridges",
+     "Compatible & generic options",
+     "Laser toner",
+     "Business supply across Sydney"
+    ],
+    "link": "#/shop/ink-toner-and-printer-cartridges",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-cartridges.jpg"
+   },
+   {
+    "icon": "pen",
+    "art": "pen",
+    "title": "Stationery",
+    "text": "For home, school and office.",
+    "points": [
+     "Pens & notebooks",
+     "Diaries & calendars",
+     "Envelopes, folders & dividers",
+     "Sticky notes, tape & glue"
+    ],
+    "link": "#/shop/stationery",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-stationery.jpg"
+   },
+   {
+    "icon": "bag",
+    "art": "luggage",
+    "title": "Luggage Storage & Airbnb Keys",
+    "text": "Explore the city hands-free.",
+    "points": [
+     "Hourly & daily luggage storage",
+     "Airbnb key drop-off",
+     "Key collection"
+    ],
+    "link": "#/shop/luggage-storage-and-travel",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-luggage.jpg"
+   },
+   {
+    "icon": "home",
+    "art": "spray",
+    "title": "Household, Kitchen & Cleaning",
+    "text": "Everyday essentials, close to home.",
+    "points": [
+     "Cleaning sprays & wipes",
+     "Dishwashing & laundry",
+     "Bin bags & foil",
+     "Batteries & light globes"
+    ],
+    "link": "#/shop/household",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-household.jpg"
+   },
+   {
+    "icon": "box",
+    "art": "container",
+    "title": "Restaurant Packaging Supplies",
+    "text": "For cafés, restaurants and takeaways.",
+    "points": [
+     "Takeaway containers",
+     "Coffee cups & lids",
+     "Paper & plastic bags",
+     "Cutlery, napkins, cling wrap & foil"
+    ],
+    "link": "#/shop/restaurant-packaging-supplies",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-packaging.jpg"
+   },
+   {
+    "icon": "gift",
+    "art": "giftbox",
+    "title": "Gift Items",
+    "text": "Something for everyone.",
+    "points": [
+     "Candles & reed diffusers",
+     "Novelty & desk gifts",
+     "Soft toys",
+     "Gift wrap & ribbon"
+    ],
+    "link": "#/shop/gift-items",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-gifts.jpg"
+   },
+   {
+    "icon": "shield",
+    "art": "lighter",
+    "title": "Tobacco & Cigarette Accessories",
+    "text": "18+ only — photo ID required.",
+    "points": [
+     "Lighters & matches",
+     "Rolling papers",
+     "Filters & tips",
+     "Ashtrays"
+    ],
+    "link": "#/shop/tobacco-accessories-18",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-tobacco.jpg"
+   },
+   {
+    "icon": "sparkles",
+    "art": "dispenser",
+    "title": "Whipped Cream Chargers & Dispensers",
+    "text": "For cafés and home kitchens.",
+    "points": [
+     "8g chargers",
+     "Bulk charger boxes",
+     "Dispensers",
+     "Nozzles & parts"
+    ],
+    "link": "#/shop/whipped-cream-chargers-and-dispensers",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-cream.jpg"
+   },
+   {
+    "icon": "news",
+    "art": "magazine",
+    "title": "Magazines & Greeting Cards",
+    "text": "Read something new, send something nice.",
+    "points": [
+     "Weekly & monthly magazines",
+     "Newspapers",
+     "Birthday & thank-you cards",
+     "Occasion & blank cards"
+    ],
+    "link": "#/shop/newspapers-and-magazines",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-magazines.jpg"
+   },
+   {
+    "icon": "mail",
+    "art": "expresspost",
+    "title": "Postage & Express Post",
+    "text": "Send it today.",
+    "points": [
+     "Stamps",
+     "Express Post envelopes & satchels",
+     "Parcel boxes",
+     "Padded mailers"
+    ],
+    "link": "#/shop/postage-and-express-post",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-postage.jpg"
+   },
+   {
+    "icon": "card",
+    "art": "voucher",
+    "title": "Digital Vouchers & Opal",
+    "text": "Instant codes at the counter.",
+    "points": [
+     "Opal cards & top-ups",
+     "Gaming vouchers (Steam)",
+     "Apple & Google vouchers",
+     "Streaming & phone recharge"
+    ],
+    "link": "#/shop/opal-vouchers-and-phone-cards",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-vouchers.jpg"
+   },
+   {
+    "icon": "layers",
+    "art": "bills",
+    "title": "Blue Shyft Services",
+    "text": "Handy counter services.",
+    "points": [
+     "SodaKing transactions",
+     "The Lottery Office services",
+     "Agent bill payments",
+     "Counter services"
+    ],
+    "link": "",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-blueshyft.jpg"
+   },
+   {
+    "icon": "globe",
+    "art": "money",
+    "title": "Money Exchange",
+    "text": "Travel money made easy.",
+    "points": [
+     "Buy & sell foreign currency",
+     "Major world currencies",
+     "Counter rates",
+     "Buy-back on return"
+    ],
+    "link": "",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-money-exchange.jpg"
+   },
+   {
+    "icon": "tool",
+    "art": "laptop",
+    "title": "Computer & Laptop Repair",
+    "text": "Fixes without the fuss.",
+    "points": [
+     "Diagnostics & tune-ups",
+     "Virus & malware removal",
+     "Screen & battery replacement",
+     "Upgrades, backup & data recovery"
+    ],
+    "link": "",
+    "img": "https://firestationnewsagency.com.au/wp-content/uploads/2026/08/svc-computer-repair.jpg"
+   },
+   {
+    "icon": "atm",
+    "art": "atm",
+    "title": "ATM on site",
+    "text": "Grab cash without leaving the store.",
+    "points": [
+     "Cash withdrawals",
+     "Open during store hours"
+    ],
+    "link": "",
+    "img": ""
+   },
+   {
+    "icon": "box",
+    "art": "parcel",
+    "title": "Parcel lockers",
+    "text": "Collect deliveries from the lockers in store.",
+    "points": [
+     "Collect anytime we're open",
+     "Drop off returns"
+    ],
+    "link": "#/parcels",
+    "img": ""
+   }
+  ]
+ },
+ "wholesale": {
+  "eyebrow": "For cafés, restaurants & offices",
+  "title": "Wholesale & bulk supply",
+  "text": "We supply local businesses with the everyday stock they run on. Order by the carton and save — we'll have it ready for pick-up.",
+  "points": [
+   "Restaurant & takeaway packaging",
+   "Whipped cream chargers & dispensers",
+   "Kitchen & cleaning supplies",
+   "Confectionery & drinks by the carton",
+   "Office stationery in bulk",
+   "Ink & toner"
+  ],
+  "btnLabel": "Request a wholesale quote",
+  "btnHref": "mailto:info@firestationnewsagency.com.au?subject=Wholesale%20enquiry"
+ },
+ "gallery": {
+  "eyebrow": "Step inside",
+  "title": "Take a look around the store.",
+  "text": "Swipe, drag or use the arrows to look around the store. Tap any photo to enlarge it.",
+  "items": [
+   {
+    "img": "asset:counter",
+    "caption": "The counter — lotto, scratchies & more"
+   },
+   {
+    "img": "asset:snacks",
+    "caption": "Chips, chocolate & ice cream"
+   },
+   {
+    "img": "asset:cards",
+    "caption": "Greeting cards & magazines"
+   },
+   {
+    "img": "asset:stationery",
+    "caption": "Stationery, charts & art supplies"
+   },
+   {
+    "img": "asset:hardware",
+    "caption": "Hardware, household & party"
+   }
+  ]
+ },
+ "about": {
+  "eyebrow": "Our story",
+  "title": "Family-run, neighbourhood-loved.",
+  "text": "Fire Station Newsagency has served Darlinghurst since 1987 — nearly four decades. What began as a traditional newsagency has grown into a local destination for residents, businesses and visitors alike.\n\nWe're independent and family-run, right in the heart of Darlinghurst with entrances on both Darlinghurst Road and Victoria Street. Our focus has always been simple: friendly service, fair prices and real value for our community.",
+  "stats": [
+   {
+    "value": "1987",
+    "label": "Serving since"
+   },
+   {
+    "value": "7",
+    "label": "Days a week"
+   },
+   {
+    "value": "20",
+    "label": "Shop aisles"
+   },
+   {
+    "value": "18",
+    "label": "Services"
+   }
+  ],
+  "img": "asset:cards",
+  "sisterShow": true,
+  "sisterTitle": "Sister store: Ink & Rolls",
+  "sisterText": "Printing consumables, hardware, office supplies and tech — over 10,000 products with same-day delivery and Australia-wide service.",
+  "sisterLink": "https://inkandrolls.com.au",
+  "sisterBtn": "Visit Ink & Rolls",
+  "values": [
+   {
+    "icon": "heart",
+    "title": "Friendly service",
+    "text": "Locals know us by name — and we know them."
+   },
+   {
+    "icon": "star",
+    "title": "Fair prices",
+    "text": "Honest prices on everyday essentials."
+   },
+   {
+    "icon": "home",
+    "title": "Independent & local",
+    "text": "Family-run in Darlinghurst for nearly 40 years."
+   },
+   {
+    "icon": "truck",
+    "title": "For business too",
+    "text": "Office consumables and toner supplied across Sydney."
+   }
+  ],
+  "offerTitle": "What we offer today",
+  "offer": [
+   "Newspapers & magazines",
+   "Stationery & office essentials",
+   "Greeting cards & gifts",
+   "Lottery products",
+   "Postal supplies",
+   "Household & cleaning",
+   "Personal care",
+   "Snacks & drinks"
+  ],
+  "ctaTitle": "Come in and say hello",
+  "ctaText": "Whether you need everyday essentials, a lotto ticket or office supplies — we'd love to see you. Thanks for supporting local business."
+ },
+ "news": {
+  "eyebrow": "Announcements",
+  "title": "What's new in store.",
+  "items": [
+   {
+    "date": "2026-12-15",
+    "tag": "Seasonal",
+    "title": "Christmas cards & gift lines are in",
+    "text": "Our card wall is stocked with Christmas cards, plus gift boxes, candles, diffusers and wrap. Come in early for the best range."
+   },
+   {
+    "date": "2026-08-14",
+    "tag": "New",
+    "title": "Our new website is live",
+    "text": "Browse every aisle, check opening hours and find out about our services online."
+   },
+   {
+    "date": "2026-06-02",
+    "tag": "Notice",
+    "title": "New trading hours: 7am – 8pm, 7 days",
+    "text": "We're now open from 7:00am to 8:00pm every day of the week."
+   },
+   {
+    "date": "2026-05-24",
+    "tag": "Service",
+    "title": "We're now a Blue Shyft agent",
+    "text": "SodaKing transactions and The Lottery Office services are now available at our counter."
+   },
+   {
+    "date": "2026-05-11",
+    "tag": "Lotto",
+    "title": "Division 1 win for a regular!",
+    "text": "Congratulations to one of our regular customers on a $50,000 Division 1 share — bought right here at the counter."
+   },
+   {
+    "date": "2026-04-28",
+    "tag": "New",
+    "title": "New Pokémon stock has landed",
+    "text": "Fresh booster boxes, tins and the latest expansion are in store now."
+   }
+  ]
+ },
+ "contact": {
+  "eyebrow": "Visit us",
+  "title": "Come say hello.",
+  "address": "114 Darlinghurst Road, Darlinghurst NSW 2010",
+  "rear": "Rear entrance: 231A Victoria Street, beside Tropicana Restaurant",
+  "phone": "(02) 9360 1250",
+  "email": "info@firestationnewsagency.com.au",
+  "mapQuery": "Fire Station Newsagency, 114 Darlinghurst Road, Darlinghurst NSW 2010",
+  "schedule": [
+   {
+    "day": "Monday",
+    "open": "07:00",
+    "close": "20:00",
+    "closed": false
+   },
+   {
+    "day": "Tuesday",
+    "open": "07:00",
+    "close": "20:00",
+    "closed": false
+   },
+   {
+    "day": "Wednesday",
+    "open": "07:00",
+    "close": "20:00",
+    "closed": false
+   },
+   {
+    "day": "Thursday",
+    "open": "07:00",
+    "close": "20:00",
+    "closed": false
+   },
+   {
+    "day": "Friday",
+    "open": "07:00",
+    "close": "20:00",
+    "closed": false
+   },
+   {
+    "day": "Saturday",
+    "open": "07:00",
+    "close": "20:00",
+    "closed": false
+   },
+   {
+    "day": "Sunday",
+    "open": "07:00",
+    "close": "20:00",
+    "closed": false
+   }
+  ],
+  "hoursNote": "Public holiday hours may vary.",
+  "formShow": true,
+  "formTitle": "Send us a message",
+  "frontNote": "Front entrance — opposite Darlinghurst Medical Centre"
+ },
+ "footer": {
+  "text": "Darlinghurst's family-run newsagency since 1987. News, lotto, stationery, snacks, drinks, parcels and everyday essentials — open 7 days.",
+  "copyright": "© {year} Fire Station Newsagency. All rights reserved.",
+  "social": [
+   {
+    "network": "facebook",
+    "url": "https://www.facebook.com"
+   },
+   {
+    "network": "instagram",
+    "url": ""
+   }
+  ]
+ },
+ "hours": {
+  "eyebrow": "Opening hours",
+  "title": "Open seven days, 7 till 8.",
+  "text": "Pop in any day of the week. Today is highlighted, and its bar shows how far through today's trading hours we are.",
+  "special": [],
+  "note": "Public holiday hours may vary — special hours are shown on the calendar when set."
+ },
+ "sidebar": {
+  "cardTitle": "Need something?",
+  "cardText": "Call ahead and we'll have it ready at the counter.",
+  "cardBtn": "Call the store",
+  "cardHref": "tel:+61293601250"
+ },
+ "visit": {
+  "title": "If we don't carry it, we'll order it in.",
+  "text": "114 Darlinghurst Road, Darlinghurst — open 7 days, 7am to 8pm."
+ }
+}
