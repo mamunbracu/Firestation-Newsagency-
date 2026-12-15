@@ -340,7 +340,7 @@ function rShop(o={}){
   return `<section id="shop" class="sec"><div class="blob" style="width:420px;height:420px;background:var(--red);left:-160px;top:20%"></div><div class="wrap">${head(s,o.home?`<a class="btn btn-outline btn-sm" href="#/shop">See all ${s.items.length} aisles ${icon('arrow')}</a>`:headArt('chips'))}
   ${o.home?'':`<div class="shop-banner rv"><span>${art('cart2')}</span><div><b>Shop online, collect in store</b><small>Add to cart, pay online or in store, and we'll have it ready${SS().delivery?' — or delivered locally':''}.</small></div><a class="btn btn-red btn-sm" href="#/shop">${icon('shopbag')} Browse all products</a></div>`}
   <div class="shop-grid">${items.map((it,i)=>`<a class="tcard rv d${i%3}" id="shop-${i}" href="${esc(catHref(it))}" style="--c:${esc(it.color||'#d7261e')}">
-    <div class="media">${it.img?`<img src="${esc(src(it.img))}" alt="" loading="lazy" onerror="window.__artfb(this,'${esc(it.art||'store')}')">`:`<div class="media-art">${art(it.art||'store')}</div>`}</div>
+    <div class="media"><div class="media-art">${art(it.art||'store')}</div></div>
     <span class="chip">${icon(it.icon)}</span>
     <div class="body"><h3>${esc(it.title)}</h3><p>${esc(it.desc)}</p><span class="more">${it.link?'Open':`${(it.products||[]).length} products`} ${icon('arrow')}</span></div>
     <span class="glare"></span></a>`).join('')}</div></div></section>`;

@@ -1330,6 +1330,11 @@ body.sb-mini .sb-sub,body.sb-mini .sb-sub-t{display:none}
  #store.sec{padding-top:16px}.st-sub{font-size:.85rem}
 }
 @media (max-width:360px){.sc-f{flex-direction:column;align-items:stretch}.sc-act{display:flex}.sc-add,.sc-step{width:100%;justify-content:center}.sc-step{justify-content:space-between}}
+/* category cards: icon instead of photo */
+.tcard .media{background:color-mix(in srgb,var(--c) 12%,var(--surface))}
+.tcard .media::after{display:none}
+.tcard .media .media-art{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 24%,var(--surface)),color-mix(in srgb,var(--c) 8%,var(--surface)))}
+.tcard .media .media-art .art-svg{max-height:84px;width:84px}
 /* ================= ADMIN ================= */
 .adm{--a-bg:#fff;--a-line:#e6e1da;--a-soft:#f6f3ee;--a-text:#1b1917;font-family:var(--body);color:var(--a-text)}
 html[data-theme=dark] .adm{--a-bg:#171413;--a-line:#2e2926;--a-soft:#1f1b19;--a-text:#f1ece5}
