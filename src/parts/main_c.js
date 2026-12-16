@@ -237,7 +237,7 @@ const Admin={
   pin(){return ls.get(LS_PIN)||DEFAULT_PIN},
   open(){if(this.root&&$('.adm-drawer',this.root))return;this.mount()},
   close(force){const d=$('.adm-drawer',this.root),o=$('.adm-overlay',this.root);if(!force&&this.dirty&&!confirm('You have unsaved changes. Go back to the website without saving? (They stay until you reload.)'))return;document.body.classList.remove('adm-full','lock');this.flushEdits();d&&d.classList.remove('show');o&&o.classList.remove('show');setTimeout(()=>{this.root.innerHTML='';this.fab()},350);if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search)},
-  fab(){if(!this.isAuthed()||!this.root)return;const f=document.createElement('div');f.className='adm-fab';f.innerHTML=`<button type="button">${icon('edit')} Edit website<span class="adm-badge" data-badge></span></button>`;f.onclick=()=>{f.remove();this.mount()};this.root.appendChild(f);this.updateBadge()},
+  fab(){$$('.adm-fab').forEach(f=>f.remove())},
   async mount(){
     this.root=$('#admin-root');this.root.innerHTML='';
     try{await fbInit()}catch(e){console.warn(e)}
