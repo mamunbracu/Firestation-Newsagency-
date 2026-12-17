@@ -294,7 +294,7 @@ const Admin={
   isAuthed(){return FB.on?!!FB.user:(sessionStorage.getItem(SS_AUTH)==='1'||ls.get(LS_REMEMBER)==='1')},
   loginEmail(){return ls.get(LS_LOGIN_EMAIL)||C.contact.email||'info@firestationnewsagency.com.au'},
   pin(){return ls.get(LS_PIN)||DEFAULT_PIN},
-  open(tab,direct){if(tab&&TABS.some(t=>t.id===tab))this.tab=tab;if(this.root&&$('.adm-drawer',this.root))return;if(this.isAuthed()&&!FB.on&&!direct)Transit.run('Opening admin centre',()=>this.mount());else this.mount()},
+  open(tab,direct){if(tab&&TABS.some(t=>t.id===tab))this.tab=tab;if(this.root&&$('.adm-drawer',this.root))return;if(!direct&&!FB.on&&ls.get(LS_REMEMBER)!=='1')sessionStorage.removeItem(SS_AUTH);if(this.isAuthed()&&!FB.on&&!direct)Transit.run('Opening admin centre',()=>this.mount());else this.mount()},
   close(force){if(!this.root||!$('.adm-drawer',this.root))return;this.flushSave();this.flushEdits();clearInterval(this._clk);clearInterval(this._dashTimer);
     const done=()=>{document.body.classList.remove('adm-full','lock');this.root.innerHTML='';$$('.ax-pop,.dtip').forEach(x=>x.remove());if(location.hash.startsWith('#admin'))history.replaceState(null,'',location.pathname+location.search+(Router.cur||'#/'));renderPage();scrollTo(0,0)};
     if(force===true&&!this.authed)return done();Transit.run('Back to the website',done)},
