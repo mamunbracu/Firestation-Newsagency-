@@ -457,7 +457,7 @@ const Admin={
   rerender(ids){if(!this.root||!$('.adm-main',this.root))return;if(!ids||ids.includes(this.tab)){const m=$('.adm-main',this.root),y=m.scrollTop;this.renderTab();m.scrollTop=y}},
   async save(silent,msg){
     this.flushEdits();const changes=diffTabs(this.snapshot||{},C);C._ts=Date.now();
-    if(!ls.set(LS_KEY,JSON.stringify(C))){const m='Browser storage is full — remove some uploaded photos or use image links.';silent?this.savedPop(m,false):toast(m,5000);if(!FB.on)return}
+    clearTimeout(this._rt);renderAll();const okLS=ls.set(LS_KEY,JSON.stringify(C));LiveSite.ping();if(!okLS){const m='Browser storage is full — remove some uploaded photos or use image links.';silent?this.savedPop(m,false):toast(m,5000);if(!FB.on)return}
     if(FB.on){try{await fbSave(C)}catch(e){silent?this.savedPop('Save failed: '+e.message,false):toast('Save failed: '+e.message,6000);return}}
     this.snapshot=clone(C);this.dirty=false;this.status();setMeta({savedAt:Date.now(),...(FB.on?{publishedAt:Date.now()}:{})});
     if(silent){this.savedPop(msg||'All changes saved');return}
@@ -654,7 +654,7 @@ const Admin={
   siteTab(main){
     const S=TABS.filter(t=>t.site);
     main.innerHTML=`<div class="sa"><div><h3>Site settings</h3><p class="hint">Everything visitors see on the website. Tap a section to edit it — every change saves automatically.</p></div>
-     <div class="ss-grid">${S.map((t,i)=>`<button type="button" class="ss-card" data-st="${t.id}" style="--c:${t.c||'#d7261e'};animation-delay:${i*25}ms"><span class="ss-ic">${icon(t.icon)}</span><b>${esc(t.label)}</b><small>${esc(t.short||'')}</small></button>`).join('')}</div></div>`;
+     <div class="sh-grid">${S.map((t,i)=>`<button type="button" class="sh-card" data-st="${t.id}" style="--c:${t.c||'#d7261e'};animation-delay:${i*20}ms"><span class="sh-ic">${icon(t.icon)}</span><span class="sh-tx"><b>${esc(t.label)}</b><small>${esc(t.short||'')}</small></span><span class="sh-go">${icon('right')}</span></button>`).join('')}</div></div>`;
     $$('[data-st]',main).forEach(b=>b.onclick=()=>this.go(b.dataset.st));
   },
   /* ================= data helpers ================= */

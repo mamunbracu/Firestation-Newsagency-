@@ -2325,6 +2325,20 @@ html[data-theme*=dark] .pg-face,html[data-mode=dark] .pg-face{background:linear-
 .rl{display:grid;gap:6px}.rl-r{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--a-line);border-radius:14px;background:var(--a-bg)}.rl-r>i{width:6px;align-self:stretch;border-radius:4px;background:var(--c)}.rl-r>div{flex:1;min-width:0}.rl-r>div b,.rl-r>span b{display:block;font-size:.86rem}.rl-r small{display:block;font-size:.74rem;color:var(--a-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rl-r>span{text-align:right;flex:none}
 .dc.span3{grid-column:1/-1}
 @media (max-width:700px){.rl-r{flex-wrap:wrap}.rl-r>span{text-align:left;width:100%;padding-left:16px}}
+.sh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px;margin-top:6px}
+.sh-card{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding:9px 10px;border:1px solid var(--a-line);border-radius:14px;background:var(--a-bg);font:inherit;color:var(--a-text);text-align:left;cursor:pointer;overflow:hidden;transition:transform .2s,box-shadow .25s,border-color .2s;animation:dkin .35s cubic-bezier(.2,.8,.2,1) both}
+.sh-card::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 12%,transparent),transparent 70%);opacity:0;transition:opacity .25s}
+.sh-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 55%,var(--a-line));box-shadow:0 10px 22px -16px var(--c)}
+.sh-card:hover::before{opacity:1}
+.sh-ic{position:relative;width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));box-shadow:0 6px 14px -6px var(--c);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.sh-ic svg{width:17px;height:17px}
+.sh-card:hover .sh-ic{transform:rotateY(180deg)}
+.sh-tx{position:relative;flex:1;min-width:0}
+.sh-tx b{display:block;font-size:.84rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-tx small{display:block;font-size:.7rem;color:var(--a-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.sh-go{position:relative;flex:none;color:var(--a-muted);opacity:.5;transition:transform .2s,opacity .2s,color .2s}.sh-go svg{width:14px;height:14px}
+.sh-card:hover .sh-go{opacity:1;color:var(--c);transform:translateX(2px)}
+@media (max-width:700px){.sh-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.sh-card{flex-direction:column;align-items:flex-start;gap:6px;padding:10px}.sh-go{position:absolute;top:10px;right:8px}.sh-tx b{white-space:normal}}
 </style>
 </head>
 <body>

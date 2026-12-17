@@ -959,7 +959,8 @@ function bindGlobal(){
   $('.gear-btn').addEventListener('click',()=>Admin.open());
   $('.cart-btn').addEventListener('click',()=>Cart.open());$('#cart-ov').addEventListener('click',()=>Cart.close());
   document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b&&!b.closest('#admin-root')){e.preventDefault();e.stopPropagation();Cart.add(b.dataset.add,1,b);return}const q=e.target.closest('[data-sq]');if(q){e.preventDefault();e.stopPropagation();Cart.set(q.dataset.sq,Cart.qtyOf(q.dataset.sq)+ +q.dataset.d)}});
-  addEventListener('storage',e=>{if(e.key===LS_CART)Cart.paint()});
+  addEventListener('storage',e=>{if(e.key===LS_CART)Cart.paint();if(e.key===LS_KEY&&e.newValue)LiveSite.apply(()=>loadLocal(),'local')});
+  try{LiveSite.bc=new BroadcastChannel('fsn_site');LiveSite.bc.onmessage=m=>{if(m.data==='content')LiveSite.apply(()=>loadLocal(),'local')}}catch(e){}
   addEventListener('keydown',e=>{
     const typing=/input|textarea|select/i.test(e.target.tagName||'')||e.target.isContentEditable;
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#search').classList.contains('open')?Search.close():Search.open()}
@@ -979,6 +980,19 @@ function bindGlobal(){
   if(!Router.stack.length||Router.stack[Router.stack.length-1]!==Router.cur)Router.stack.push(Router.cur);
 }
 
+/* ---------------- live website updates ----------------
+   Any change saved in the admin shows straight away — in this tab, in other open tabs
+   of this browser and (with live mode / Firebase on) on every visitor's screen. */
+const LiveSite={bc:null,pend:null,
+  apply(getC,src){let n;try{n=getC()}catch(e){return}if(!n||JSON.stringify(n)===JSON.stringify(C))return;
+    const editing=Admin.root&&$('.adm-drawer',Admin.root);
+    if(editing&&src==='local'){C=n;Admin.snapshot=clone(C);Admin.rerender();renderAll();return}
+    const a=document.activeElement;if(a&&a.closest&&a.closest('#main')&&/input|textarea|select/i.test(a.tagName)){this.pend=n;if(!this._fo){this._fo=1;document.addEventListener('focusout',()=>setTimeout(()=>{if(this.pend&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#main input,#main textarea,#main select'))){const p=this.pend;this.pend=null;this.apply(()=>p,src)}},300))}return}
+    const y=scrollY,qv=!!$('#qv');C=n;if(qv)QV.close();renderAll();scrollTo({top:y,behavior:'instant'});
+    if(!editing)toast('✓ Website updated',1800)},
+  ping(){try{this.bc&&this.bc.postMessage('content')}catch(e){}}
+};
+
 /* ---------------- Firebase (optional) ---------------- */
 const FB={on:false,auth:null,db:null,user:null,subs:[]};
 function fbConfig(){if(FIREBASE_CONFIG)return FIREBASE_CONFIG;return ls.json(LS_FB,null)}
@@ -992,7 +1006,8 @@ async function fbInit(){
   FB.auth.onAuthStateChanged(u=>{FB.user=u;Admin.authChanged();if(u)Live.start();else Live.stop()});
   return true;
 }
-async function fbLoad(){try{if(!await fbInit())return;const s=await FB.db.collection('site').doc('content').get();if(s.exists&&s.data().json){C=withDefaults(merge(clone(BAKED),JSON.parse(s.data().json)));renderAll()}}catch(e){console.warn('Firebase load failed:',e.message)}}
+async function fbLoad(){try{if(!await fbInit())return;const s=await FB.db.collection('site').doc('content').get();if(s.exists&&s.data().json){C=withDefaults(merge(clone(BAKED),JSON.parse(s.data().json)));renderAll()}
+  FB.db.collection('site').doc('content').onSnapshot(d=>{if(!d.exists||d.metadata.hasPendingWrites)return;const v=d.data();if(!v.json)return;const me=Admin.root&&$('.adm-drawer',Admin.root);if(me&&v.by===(FB.user&&FB.user.email))return;LiveSite.apply(()=>withDefaults(merge(clone(BAKED),JSON.parse(v.json))),'remote')},()=>{})}catch(e){console.warn('Firebase load failed:',e.message)}}
 async function fbSave(data){const json=JSON.stringify(data);if(json.length>1000000)throw new Error('Content is larger than 1 MB — use image links instead of uploads.');await FB.db.collection('site').doc('content').set({json,updatedAt:Date.now(),by:(FB.user&&FB.user.email)||''})}
 const Live={
   started:0,
