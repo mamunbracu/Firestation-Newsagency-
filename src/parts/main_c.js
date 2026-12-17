@@ -298,7 +298,7 @@ const Admin={
   isAuthed(){return FB.on?!!FB.user:(sessionStorage.getItem(SS_AUTH)==='1'||ls.get(LS_REMEMBER)==='1')},
   loginEmail(){return ls.get(LS_LOGIN_EMAIL)||'f@gmail.com'},
   pin(){return ls.get(LS_PIN)||DEFAULT_PIN},
-  open(tab,direct){if(tab&&TABS.some(t=>t.id===tab))this.tab=tab;if(this.root&&$('.adm-drawer',this.root))return;if(!direct&&!FB.on&&ls.get(LS_REMEMBER)!=='1')sessionStorage.removeItem(SS_AUTH);if(this.isAuthed()&&!FB.on&&!direct)Transit.run('Opening admin centre',()=>this.mount());else this.mount()},
+  open(tab,direct){if(tab&&TABS.some(t=>t.id===tab))this.tab=tab;if(this.root&&$('.adm-drawer',this.root))return;if(this.isAuthed()&&!FB.on&&!direct)Transit.run('Opening admin centre',()=>this.mount());else this.mount()},
   close(force){if(!this.root||!$('.adm-drawer',this.root))return;this.flushSave();this.flushEdits();clearInterval(this._clk);clearInterval(this._dashTimer);
     const done=()=>{document.body.classList.remove('adm-full','lock');this.root.innerHTML='';$$('.ax-pop,.dtip').forEach(x=>x.remove());if(location.hash.startsWith('#admin'))history.replaceState(null,'',location.pathname+location.search+(Router.cur||'#/'));renderPage();scrollTo(0,0)};
     if(force===true&&!this.authed)return done();Transit.run('Back to the website',done)},
@@ -654,8 +654,8 @@ const Admin={
   siteTab(main){
     const S=TABS.filter(t=>t.site);
     main.innerHTML=`<div class="sa"><div><h3>Site settings</h3><p class="hint">Everything visitors see on the website. Tap a section to edit it — every change saves automatically.</p></div>
-     <div class="sh-grid">${S.map((t,i)=>`<button type="button" class="sh-card" data-st="${t.id}" style="--c:${t.c||'#d7261e'};animation-delay:${i*20}ms"><span class="sh-ic">${icon(t.icon)}</span><span class="sh-tx"><b>${esc(t.label)}</b><small>${esc(t.short||'')}</small></span><span class="sh-go">${icon('right')}</span></button>`).join('')}</div></div>`;
-    $$('[data-st]',main).forEach(b=>b.onclick=()=>this.go(b.dataset.st));
+     <div class="sh-grid">${S.map((t,i)=>{const n=(t.fields||[]).reduce((a,f)=>a+(f.t==='group'?f.fields.length:1),0);return `<button type="button" class="sh-card" data-st="${t.id}" style="--c:${t.c||'#d7261e'};animation-delay:${i*35}ms"><span class="sh-glow"></span><span class="sh-orb"></span><span class="sh-top"><span class="sh-ic"><i></i>${icon(t.icon)}</span><span class="sh-no">${String(i+1).padStart(2,'0')}</span></span><span class="sh-tx"><b>${esc(t.label)}</b><small>${esc(t.short||t.hint||'')}</small></span><span class="sh-ft"><em>${n?n+' setting'+(n>1?'s':''):'Open'}</em><span class="sh-go">Edit ${icon('right')}</span></span></button>`}).join('')}</div></div>`;
+    $$('[data-st]',main).forEach(b=>{b.onclick=()=>this.go(b.dataset.st);if(matchMedia('(hover:hover)').matches){b.onmousemove=e=>{const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.setProperty('--rx',(-y*10).toFixed(2)+'deg');b.style.setProperty('--ry',(x*12).toFixed(2)+'deg');b.style.setProperty('--mx',(x+.5)*100+'%');b.style.setProperty('--my',(y+.5)*100+'%')};b.onmouseleave=()=>{b.style.setProperty('--rx','0deg');b.style.setProperty('--ry','0deg')}}});
   },
   /* ================= data helpers ================= */
   async updOrder(id,patch,msg){const ty=patch.status?'status':Object.keys(patch).some(k=>k.startsWith('payment'))?'payment':'order',he={s:patch.status||(patch['payment.status']==='paid'?'paid':patch['payment.status']?'unpaid':'edit'),t:Date.now(),who:Profile.get().name};
