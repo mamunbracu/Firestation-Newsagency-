@@ -180,8 +180,8 @@ const Login3D={
           <div class="l3d-lockic">${icon('lock')}</div>
           <h2>Sign in</h2><p class="l3d-sub">Staff access to ${esc(C.brand.name)}</p>
           <form class="l3d-form" autocomplete="on" novalidate>
-            <label class="l3d-f"><span>Email address</span><span class="l3d-in">${icon('mail')}<input type="email" name="email" required autocomplete="username" placeholder="you@example.com" value="${esc(fbMode?'':em)}"></span></label>
-            <label class="l3d-f"><span>Password</span><span class="l3d-in">${icon('lock')}<input type="password" name="pw" required autocomplete="current-password" placeholder="••••••••"><button type="button" class="l3d-eye" aria-label="Show password">${icon('eye')}</button></span><small class="l3d-caps" hidden>${icon('info')} Caps Lock is on</small></label>
+            <label class="l3d-f"><span>Email address</span><span class="l3d-in">${icon('mail')}${fbMode?`<input type="email" name="email" required autocomplete="username" placeholder="you@example.com">`:`<input type="text" name="email" value="${esc(em)}" readonly tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-label="Staff email (fixed)" class="l3d-fixed"><span class="l3d-lockchip" title="Fixed staff email">${icon('check')}</span>`}</span></label>
+            <label class="l3d-f"><span>Password</span><span class="l3d-in">${icon('lock')}<input type="password" name="pw" required autocomplete="${fbMode?'current-password':'off'}" data-lpignore="true" placeholder="••••••••"><button type="button" class="l3d-eye" aria-label="Show password">${icon('eye')}</button></span><small class="l3d-caps" hidden>${icon('info')} Caps Lock is on</small></label>
             <div class="l3d-row"><label class="l3d-rem"><input type="checkbox" name="rem"><i></i>Keep me signed in</label><button type="button" class="l3d-forgot">Forgot password?</button></div>
             <div class="l3d-err" role="alert"></div>
             <button class="l3d-go" type="submit"><span>Sign in</span>${icon('arrow')}</button>
@@ -209,14 +209,14 @@ const Login3D={
     const caps=$('.l3d-caps',el);f.pw.addEventListener('keyup',e=>{caps.hidden=!(e.getModifierState&&e.getModifierState('CapsLock'))});
     [f.email,f.pw].forEach(i=>{i.addEventListener('input',()=>{err.textContent='';this.three&&this.three.pulse()});i.addEventListener('focus',()=>i.closest('.l3d-f').classList.add('on'));i.addEventListener('blur',()=>i.closest('.l3d-f').classList.toggle('on',!!i.value))});
     $('.l3d-forgot',el).onclick=()=>{err.textContent='';err.classList.add('info');err.textContent=fbMode?'Ask the store owner to reset your staff account in Firebase.':'Ask the store owner — the password can be changed in Admin → Data & publish.';setTimeout(()=>err.classList.remove('info'),5000)};
-    setTimeout(()=>(f.email.value?f.pw:f.email).focus(),450);if(f.email.value)f.email.closest('.l3d-f').classList.add('on');
-    f.onsubmit=async e=>{e.preventDefault();err.textContent='';const mail=f.email.value.trim(),pw=f.pw.value;
+    if(!fbMode)[0,300,900,1800].forEach(t=>setTimeout(()=>{if(f.email.value!==Admin.loginEmail())f.email.value=Admin.loginEmail()},t));setTimeout(()=>(f.email.value?f.pw:f.email).focus(),450);if(f.email.value)f.email.closest('.l3d-f').classList.add('on');
+    f.onsubmit=async e=>{e.preventDefault();err.textContent='';if(!fbMode)f.email.value=Admin.loginEmail();const mail=f.email.value.trim(),pw=f.pw.value.trim();
       if(!/^\S+@\S+\.\S+$/.test(mail))return fail('Enter a valid email address.');if(!pw)return fail('Enter your password.');
       go.classList.add('busy');
       if(fbMode){try{await FB.auth.signInWithEmailAndPassword(mail,pw);this.success()}catch(x){fail(x.message.replace('Firebase: ',''))}return}
       await new Promise(r=>setTimeout(r,450));
-      if(mail.toLowerCase()===Admin.loginEmail().toLowerCase()&&pw===Admin.pin()){sessionStorage.setItem(SS_AUTH,'1');if(f.rem.checked)ls.set(LS_REMEMBER,'1');this.success()}
-      else fail('That email or password is not right. Please try again.')};
+      if(mail.toLowerCase()===Admin.loginEmail().toLowerCase()&&pw===String(Admin.pin()).trim()){sessionStorage.setItem(SS_AUTH,'1');if(f.rem.checked)ls.set(LS_REMEMBER,'1');this.success()}
+      else fail('That password is not right. Please try again.')};
   },
   success(){
     this.loading=true;const el=this.el,secs=this.secs();Admin.authed=true;
