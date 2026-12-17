@@ -275,7 +275,7 @@ const Admin={
   isAuthed(){return FB.on?!!FB.user:sessionStorage.getItem(SS_AUTH)==='1'},
   pin(){return ls.get(LS_PIN)||DEFAULT_PIN},
   open(){if(this.root&&$('.adm-drawer',this.root))return;if(this.isAuthed()&&!FB.on)Transit.run('Opening admin centre',()=>this.mount());else this.mount()},
-  close(force){if(!this.root||!$('.adm-drawer',this.root))return;if(!force&&this.dirty&&!confirm('You have unsaved changes. Go back to the website without saving? (They stay until you reload.)'))return;this.flushEdits();clearInterval(this._clk);clearInterval(this._dashTimer);
+  close(force){if(!this.root||!$('.adm-drawer',this.root))return;this.flushSave();this.flushEdits();clearInterval(this._clk);clearInterval(this._dashTimer);
     const done=()=>{document.body.classList.remove('adm-full','lock');this.root.innerHTML='';$$('.ax-pop,.dtip').forEach(x=>x.remove());if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search+'#'+(Router.cur||'/').replace(/^#/,''));renderPage();scrollTo(0,0)};
     if(force===true&&!this.authed)return done();Transit.run('Back to the website',done)},
   fab(){$$('.adm-fab').forEach(f=>f.remove())},
@@ -333,7 +333,6 @@ const Admin={
        <button class="adm-back" data-x type="button" title="Back to the website">${icon('left')}<span>Back to website</span></button>
       </header>
       <div class="adm-body"><div class="adm-main"></div></div>
-      <div class="adm-foot"><span class="status"><i></i><span>All changes saved</span></span><button class="adm-btn" data-discard>Discard</button><button class="adm-btn pri" data-save>${icon('save')} Save changes</button></div>
      </div></div>`;
     const ax=$('.ax',d);
     $$('[data-x]',d).forEach(b=>b.onclick=()=>this.close());
@@ -347,8 +346,6 @@ const Admin={
     $('[data-menu]',d).onclick=()=>{if(innerWidth<=900)menu(!ax.classList.contains('menu-open'));else{const m=!ax.classList.contains('sb-mini');ax.classList.toggle('sb-mini',m);ls.set(LS_AMINI,m?'1':'0')}};
     $('.ax-scrim',d).onclick=()=>menu(false);
     $('.adm-tabs',d).onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab==='shop')this.shopCat=null;menu(false);this.go(b.dataset.tab)};
-    $('[data-save]',d).onclick=()=>this.save();
-    $('[data-discard]',d).onclick=()=>{if(!this.dirty)return toast('Nothing to discard.');if(!confirm('Discard all unsaved changes?'))return;this.pending={};C=clone(this.snapshot);this.dirty=false;this.status();renderAll();this.renderTab();Activity.add('discard','Discarded unsaved changes')};
     this.bindSearch(d);this.tickClock();clearInterval(this._clk);this._clk=setInterval(()=>this.tickClock(),15000);
     const mo=new MutationObserver(()=>this.decorate());mo.observe($('.adm-main',d),{childList:true});
     this.renderTab();this.status();this.updateBadge();this.refreshBadges();
@@ -387,7 +384,7 @@ const Admin={
   mePop(a){const P=Profile.get();this.pop(a,`<div class="me-h">${Profile.avatar('lg')}<span><b>${esc(P.name)}</b><small>${esc(P.role)}</small><small>${esc(this.who())}</small></span></div>
     <button type="button" data-g="profile">${icon('user')} My profile</button><button type="button" data-g="activity">${icon('activity')} My activity</button><button type="button" data-g="data">${icon('shield')} PIN & security</button><button type="button" data-g="site">${icon('settings')} Site settings</button><hr><button type="button" data-so class="dz">${icon('logout')} Sign out</button>`,p=>{
     $$('[data-g]',p).forEach(b=>b.onclick=()=>{p.remove();this.go(b.dataset.g)});$('[data-so]',p).onclick=()=>{p.remove();this.signOut()}})},
-  async signOut(){if(this.dirty&&!confirm('Sign out without saving?'))return;Activity.add('logout',`${this.who()} signed out`);this.dirty=false;sessionStorage.removeItem(SS_AUTH);if(FB.on&&FB.user)await FB.auth.signOut();this.authed=false;this.close(true)},
+  async signOut(){await this.flushSave();Activity.add('logout',`${this.who()} signed out`);this.dirty=false;sessionStorage.removeItem(SS_AUTH);if(FB.on&&FB.user)await FB.auth.signOut();this.authed=false;this.close(true)},
   profileTab(main){const P=Profile.get();
     main.innerHTML=`<h3>My profile</h3><p class="hint">How you appear in the admin centre and the activity log on this device.</p>
      <div class="pf"><div class="pf-card"><div class="pf-av" data-pfav>${Profile.avatar('xl')}</div><b data-pfn>${esc(P.name)}</b><small>${esc(P.role)}</small><label class="adm-btn sm">${icon('upload')} Upload photo<input type="file" accept="image/*" hidden data-pfu></label>${P.avatar?`<button type="button" class="adm-btn sm danger" data-pfr>${icon('trash')} Remove photo</button>`:''}</div>
@@ -425,15 +422,21 @@ const Admin={
     const t=(TABS.find(x=>x.id===this.tab)||{}).label||'Content';(this.pending[t]=this.pending[t]||new Set()).add(label||'content');
     clearTimeout(this._et);this._et=setTimeout(()=>this.flushEdits(),3500);
     clearTimeout(this._rt);this._rt=setTimeout(()=>renderAll(),220);
+    this.autoSave(`Updated ${t}${label?' · '+label:''}`,900);
   },
-  structural(type,msg){this.flushEdits();this.dirty=true;this.status();clearTimeout(this._rt);this._rt=setTimeout(()=>renderAll(),220);Activity.add(type,msg)},
+  structural(type,msg){this.flushEdits();this.dirty=true;this.status();clearTimeout(this._rt);this._rt=setTimeout(()=>renderAll(),220);Activity.add(type,msg);this.autoSave(msg,250)},
+  autoSave(msg,wait){this._asMsg=msg;clearTimeout(this._asT);this._asT=setTimeout(()=>{this._asT=null;this.save(true,this._asMsg)},wait||600)},
+  async flushSave(){if(this._asT){clearTimeout(this._asT);this._asT=null;await this.save(true,this._asMsg)}},
+  savedPop(msg,ok=true){const ax=$('.ax',this.root);if(!ax){toast((ok?'✓ ':'')+msg);return}let p=$('.svp',ax);if(!p){p=document.createElement('div');p.className='svp';ax.appendChild(p)}
+    p.className='svp'+(ok?'':' err');p.innerHTML=`<span class="svp-i">${icon(ok?'check':'x')}</span><span><b>${ok?(FB.on?'Saved & live':'Saved'):'Not saved'}</b><small>${esc(msg||'')}</small></span>`;void p.offsetWidth;p.classList.add('on');clearTimeout(this._svp);this._svp=setTimeout(()=>p.classList.remove('on'),2600)},
   flushEdits(){clearTimeout(this._et);const ks=Object.keys(this.pending);if(!ks.length)return;ks.forEach(t=>{const s=[...this.pending[t]];Activity.add('edit',`Edited ${t} — ${s.slice(0,4).join(', ')}${s.length>4?` +${s.length-4} more`:''}`)});this.pending={}},
   rerender(ids){if(!this.root||!$('.adm-main',this.root))return;if(!ids||ids.includes(this.tab)){const m=$('.adm-main',this.root),y=m.scrollTop;this.renderTab();m.scrollTop=y}},
-  async save(){
+  async save(silent,msg){
     this.flushEdits();const changes=diffTabs(this.snapshot||{},C);C._ts=Date.now();
-    if(!ls.set(LS_KEY,JSON.stringify(C))){toast('Browser storage is full — remove some uploaded photos or use image links.',5000);if(!FB.on)return}
-    if(FB.on){try{await fbSave(C)}catch(e){toast('Save failed: '+e.message,6000);return}}
+    if(!ls.set(LS_KEY,JSON.stringify(C))){const m='Browser storage is full — remove some uploaded photos or use image links.';silent?this.savedPop(m,false):toast(m,5000);if(!FB.on)return}
+    if(FB.on){try{await fbSave(C)}catch(e){silent?this.savedPop('Save failed: '+e.message,false):toast('Save failed: '+e.message,6000);return}}
     this.snapshot=clone(C);this.dirty=false;this.status();setMeta({savedAt:Date.now(),...(FB.on?{publishedAt:Date.now()}:{})});
+    if(silent){this.savedPop(msg||'All changes saved');return}
     Activity.add(FB.on?'publish':'save',`${FB.on?'Published':'Saved'} ${changes.length?'changes to '+changes.join(', '):'(no content changes)'}${FB.on?' — live for all visitors':''}`);
   },
   renderTab(){
@@ -620,7 +623,7 @@ const Admin={
   go(id){this.flushEdits();this.tab=id;$$('.ax-pop').forEach(p=>p.remove());const k=this.navKey(id);$$('.adm-tabs button',this.root).forEach(x=>x.classList.toggle('on',x.dataset.tab===k));const ax=$('.ax',this.root);ax&&ax.classList.remove('menu-open');this.renderTab();const m=$('.adm-main',this.root);m&&(m.scrollTop=0)},
   siteTab(main){
     const S=TABS.filter(t=>t.site);
-    main.innerHTML=`<div class="sa"><div><h3>Site settings</h3><p class="hint">Everything visitors see on the website. Tap a section to edit it, then press <b>Save changes</b>.</p></div>
+    main.innerHTML=`<div class="sa"><div><h3>Site settings</h3><p class="hint">Everything visitors see on the website. Tap a section to edit it — every change saves automatically.</p></div>
      <div class="ss-grid">${S.map((t,i)=>`<button type="button" class="ss-card" data-st="${t.id}" style="--c:${t.c||'#d7261e'};animation-delay:${i*25}ms"><span class="ss-ic">${icon(t.icon)}</span><b>${esc(t.label)}</b><small>${esc(t.short||'')}</small></button>`).join('')}</div></div>`;
     $$('[data-st]',main).forEach(b=>b.onclick=()=>this.go(b.dataset.st));
   },
@@ -753,7 +756,7 @@ const Admin={
     const qv=k=>$(`[data-qo="${k}"]`,main),pv=()=>{const [ci,pi]=qv('prod').value.split(':').map(Number),p=C.shop.items[ci].products[pi],t={...p,offType:qv('type').value,offVal:qv('val').value,offLabel:qv('label').value,offFrom:'',offTo:''};const np=offerPrice(t);$('[data-qopv]',main).innerHTML=`<span class="pr-sale"><s>${money(basePrice(p))}</s><b>${money(np)}</b></span> <span class="pill" style="--s:#e11d2a">${esc(offerBadge(t))}</span>`};
     ['prod','type','val','label'].forEach(k=>qv(k).oninput=qv(k).onchange=pv);pv();
     $('[data-qo-go]',main).onclick=()=>{const [ci,pi]=qv('prod').value.split(':').map(Number),p=C.shop.items[ci].products[pi],ty=qv('type').value,v=qv('val').value.trim();if(ty!=='half'&&!(num(v)>0))return toast('Enter an offer value.');
-      Object.assign(p,{offType:ty,offVal:v,offLabel:qv('label').value.trim(),offFrom:qv('from').value,offTo:qv('to').value});this.structural('offer',`Put ${p.name} on special (${offerBadge(p)})`);toast('Offer added — press Save changes to publish');this.refreshBadges();this.offersTab(main)};
+      Object.assign(p,{offType:ty,offVal:v,offLabel:qv('label').value.trim(),offFrom:qv('from').value,offTo:qv('to').value});this.structural('offer',`Put ${p.name} on special (${offerBadge(p)})`);this.refreshBadges();this.offersTab(main)};
     $('[data-cs-go]',main).onclick=()=>{const c=C.shop.items.find(x=>x.id===$('[data-cs="cat"]',main).value),pct=Math.max(1,Math.min(90,+$('[data-cs="pct"]',main).value||0));let n=0;(c.products||[]).forEach(p=>{if(basePrice(p)>0){Object.assign(p,{offType:'percent',offVal:String(pct),offLabel:'',offFrom:todayIso(),offTo:$('[data-cs="to"]',main).value});n++}});this.structural('offer',`Started ${pct}% off sale on ${c.title} (${n} products)`);toast(`${n} products on sale`);this.refreshBadges();this.offersTab(main)};
     $('[data-cs-end]',main).onclick=()=>{const c=C.shop.items.find(x=>x.id===$('[data-cs="cat"]',main).value);if(!confirm(`End all offers in ${c.title}?`))return;let n=0;(c.products||[]).forEach(p=>{if(p.offType){p.offType='';n++}});this.structural('offer',`Ended ${n} offers in ${c.title}`);this.refreshBadges();this.offersTab(main)};
     $$('[data-oft]',main).forEach(b=>b.onclick=()=>{st.tab=b.dataset.oft;this.offersTab(main)});
@@ -1020,7 +1023,7 @@ const Admin={
     const w=document.createElement('div'),size=JSON.stringify(C).length,pct=Math.min(100,size/1e6*100),cfg=fbConfig();
     w.innerHTML=`
     <fieldset class="adm-group"><legend>Publish</legend>
-      <p class="hint" style="margin-top:0">${FB.on?'<b>Live mode:</b> "Save changes" publishes instantly for every visitor.':'<b>Local mode:</b> "Save changes" keeps edits in this browser. To publish for everyone, download the website and upload the new <b>index.html</b> to your hosting.'}</p>
+      <p class="hint" style="margin-top:0">${FB.on?'<b>Live mode:</b> every change saves automatically and goes live for every visitor straight away.':'<b>Local mode:</b> every change saves automatically in this browser. To publish for everyone, download the website and upload the new <b>index.html</b> to your hosting.'}</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="adm-btn pri" data-dl>${icon('download')} Download website (index.html)</button></div>
       ${cfg&&!FIREBASE_CONFIG?`<label class="adm-tog" style="margin-bottom:12px"><input type="checkbox" data-bake checked> Include Firebase settings in the download (live mode for everyone)</label>`:''}
     </fieldset>
@@ -1053,12 +1056,12 @@ service cloud.firestore {
 }</div>
       <div class="adm-f"><label>4. Paste the Firebase web config</label><textarea data-fbcfg placeholder='{"apiKey":"…","authDomain":"…","projectId":"…","appId":"…"}'>${cfg?esc(JSON.stringify(cfg,null,1)):''}</textarea></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="adm-btn dk" data-fbsave>${icon('database')} Connect Firebase</button>${cfg&&!FIREBASE_CONFIG?`<button type="button" class="adm-btn danger" data-fboff>Disconnect</button>`:''}</div>
-      <small style="color:#8a837a;display:block;margin-bottom:12px">After connecting: sign in, press Save once to upload the content, then download the website with Firebase included and upload that file to your hosting.</small>
+      <small style="color:#8a837a;display:block;margin-bottom:12px">After connecting: sign in, make one change to upload the content, then download the website with Firebase included and upload that file to your hosting.</small>
     </fieldset>`;
     $('[data-dl]',w).onclick=()=>downloadSite(!!$('[data-bake]',w)?.checked);
     $('[data-exp]',w).onclick=()=>{dl(new Blob([JSON.stringify(C,null,2)],{type:'application/json'}),'firestation-content-'+todayIso()+'.json');Activity.add('settings','Exported a content backup')};
-    $('[data-imp]',w).onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(!d.brand||!d.hero)throw 0;C=withDefaults(merge(clone(BAKED),d));this.structural('import',`Imported content from ${file.name} — press Save to keep it`);this.renderTab()}catch(x){toast('That file is not a valid content export.')}};
-    $('[data-reset]',w).onclick=()=>{if(!confirm('Reset ALL content to the original version? You can still Discard before saving.'))return;C=withDefaults(clone(BAKED));this.structural('reset','Reset all content to the original version — press Save to keep it');this.renderTab()};
+    $('[data-imp]',w).onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(!d.brand||!d.hero)throw 0;C=withDefaults(merge(clone(BAKED),d));this.structural('import',`Imported content from ${file.name}`);this.renderTab()}catch(x){toast('That file is not a valid content export.')}};
+    $('[data-reset]',w).onclick=()=>{if(!confirm('Reset ALL content to the original version? This saves straight away.'))return;C=withDefaults(clone(BAKED));this.structural('reset','Reset all content to the original version');this.renderTab()};
     const ldi=$('[data-loadsecs]',w);if(ldi)ldi.onchange=()=>{const v=Math.max(1,Math.min(10,parseFloat(ldi.value)||2.5));ldi.value=v;ls.set(LS_LOADSECS,String(v));Activity.add('settings',`Set the login loading screen to ${v} seconds`)};
     const sp=$('[data-setpin]',w);if(sp)sp.onclick=()=>{const v=$('[data-pin]',w).value,v2=$('[data-pin2]',w).value;if(!/^\d{4,8}$/.test(v))return toast('PIN must be 4–8 digits.');if(v!==v2)return toast('The two PINs do not match.');ls.set(LS_PIN,v);$('[data-pin]',w).value=$('[data-pin2]',w).value='';Activity.add('settings','Changed the staff PIN');toast('PIN changed for this browser ✓')};
     $('[data-fbsave]',w).onclick=async()=>{let cfg;try{const raw=$('[data-fbcfg]',w).value.trim().replace(/^[^{]*/,'').replace(/[^}]*$/,'');cfg=Function('"use strict";return ('+raw+')')();if(!cfg.apiKey||!cfg.projectId)throw 0}catch(x){return toast('Paste the config object that contains apiKey and projectId.',4000)}
