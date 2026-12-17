@@ -1,5 +1,5 @@
 {
- "_ts": 8,
+ "_ts": 9,
  "meta": {
   "title": "Fire Station Newsagency | Darlinghurst — Lotto, News, Stationery & Essentials",
   "description": "Family-run Darlinghurst newsagency since 1987. NSW Lotteries outlet, scratchies, newspapers, magazines, stationery, confectionery, cold drinks, supermarket items, parcels and wholesale supply. Open 7 days, 7am–8pm."
@@ -130,6 +130,14 @@
   "href": "https://www.google.com/maps/dir/?api=1&destination=114+Darlinghurst+Road+Darlinghurst+NSW+2010"
  },
  "sections": [
+  {
+   "id": "glance",
+   "show": true
+  },
+  {
+   "id": "specials",
+   "show": true
+  },
   {
    "id": "essentials",
    "show": true
@@ -365,7 +373,12 @@
       "desc": "School exercise books in all sizes.",
       "price": "$2.50",
       "tag": "",
-      "img": ""
+      "img": "",
+      "offType": "percent",
+      "offVal": "20",
+      "offLabel": "",
+      "offFrom": "",
+      "offTo": ""
      },
      {
       "name": "A4 copy paper",
@@ -1281,7 +1294,12 @@
       "desc": "All the favourites.",
       "price": "$2.50",
       "tag": "",
-      "img": ""
+      "img": "",
+      "offType": "half",
+      "offVal": "",
+      "offLabel": "",
+      "offFrom": "",
+      "offTo": ""
      },
      {
       "name": "Lollies & gummies",
@@ -1381,7 +1399,12 @@
       "desc": "Cans and bottles, always cold.",
       "price": "$3.50",
       "tag": "",
-      "img": ""
+      "img": "",
+      "offType": "price",
+      "offVal": "2.50",
+      "offLabel": "2 FOR $5",
+      "offFrom": "",
+      "offTo": ""
      },
      {
       "name": "Energy drinks",
@@ -1597,7 +1620,12 @@
       "desc": "The latest expansion packs.",
       "price": "$8.95",
       "tag": "New",
-      "img": ""
+      "img": "",
+      "offType": "amount",
+      "offVal": "1",
+      "offLabel": "",
+      "offFrom": "",
+      "offTo": ""
      },
      {
       "name": "Elite Trainer Boxes",
@@ -2851,5 +2879,118 @@
     "link": "#/shop/phone-and-tech-accessories"
    }
   ]
+ },
+ "glance": {
+  "eyebrow": "At a glance",
+  "title": "Your corner store for everything.",
+  "hint": "Drag to spin · tap to explore",
+  "coin1": "SINCE",
+  "coin2": "1987",
+  "items": [
+   {
+    "label": "Lotto & Scratchies",
+    "art": "ticket",
+    "href": "#/lotto",
+    "color": "#16a34a"
+   },
+   {
+    "label": "Newspapers",
+    "art": "newspaper",
+    "href": "#/shop/newspapers-and-magazines",
+    "color": "#475569"
+   },
+   {
+    "label": "Magazines",
+    "art": "magazine",
+    "href": "#/shop/newspapers-and-magazines",
+    "color": "#db2777"
+   },
+   {
+    "label": "Stationery",
+    "art": "pen",
+    "href": "#/shop/stationery",
+    "color": "#2563eb"
+   },
+   {
+    "label": "Cold drinks",
+    "art": "can",
+    "href": "#/drinks",
+    "color": "#e11d2a"
+   },
+   {
+    "label": "Ice cream",
+    "art": "cone",
+    "href": "#/shop/cold-drinks-and-ice-cream",
+    "color": "#f472b6"
+   },
+   {
+    "label": "Snacks & lollies",
+    "art": "chocolate",
+    "href": "#/shop/confectionery-and-snacks",
+    "color": "#92400e"
+   },
+   {
+    "label": "Parcels & post",
+    "art": "parcel",
+    "href": "#/parcels",
+    "color": "#b45309"
+   },
+   {
+    "label": "Pokémon cards",
+    "art": "boosterpack",
+    "href": "#/shop/pokemon-cards-and-collectibles",
+    "color": "#f59e0b"
+   },
+   {
+    "label": "Printer ink",
+    "art": "ink",
+    "href": "#/shop/ink-toner-and-printer-cartridges",
+    "color": "#0891b2"
+   },
+   {
+    "label": "Gifts & cards",
+    "art": "giftbox",
+    "href": "#/shop/gift-items",
+    "color": "#7c3aed"
+   },
+   {
+    "label": "Wholesale",
+    "art": "truck",
+    "href": "#/wholesale",
+    "color": "#0d9488"
+   }
+  ],
+  "facts": [
+   {
+    "n": "1987",
+    "s": "",
+    "l": "Family-run since"
+   },
+   {
+    "n": "7",
+    "s": " days",
+    "l": "Open every week"
+   },
+   {
+    "n": "7am–8pm",
+    "s": "",
+    "l": "Every single day"
+   },
+   {
+    "n": "200",
+    "s": "+",
+    "l": "Products in store"
+   },
+   {
+    "n": "10",
+    "s": "",
+    "l": "Lotto games"
+   }
+  ]
+ },
+ "specials": {
+  "eyebrow": "Hot deals",
+  "title": "Specials this week",
+  "text": "Grab them before they’re gone."
  }
 }

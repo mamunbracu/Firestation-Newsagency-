@@ -4,9 +4,11 @@
 const TYPES={
   edit:{ico:'edit',c:'#2563eb',l:'Edit'},add:{ico:'plus',c:'#16a34a',l:'Added'},delete:{ico:'trash',c:'#dc2626',l:'Deleted'},move:{ico:'layers',c:'#7c3aed',l:'Reordered'},
   save:{ico:'save',c:'#0d9488',l:'Saved'},publish:{ico:'globe',c:'#d7261e',l:'Published'},login:{ico:'lock',c:'#f59e0b',l:'Signed in'},logout:{ico:'logout',c:'#6b7280',l:'Signed out'},
-  import:{ico:'upload',c:'#0891b2',l:'Imported'},reset:{ico:'rotate',c:'#b91c1c',l:'Reset'},settings:{ico:'shield',c:'#475569',l:'Settings'},remote:{ico:'bell',c:'#db2777',l:'Live update'},order:{ico:'shopbag',c:'#16a34a',l:'New order'},discard:{ico:'x',c:'#6b7280',l:'Discarded'}
+  import:{ico:'upload',c:'#0891b2',l:'Imported'},reset:{ico:'rotate',c:'#b91c1c',l:'Reset'},settings:{ico:'shield',c:'#475569',l:'Settings'},remote:{ico:'bell',c:'#db2777',l:'Live update'},order:{ico:'shopbag',c:'#16a34a',l:'Order'},discard:{ico:'x',c:'#6b7280',l:'Discarded'},
+  status:{ico:'kanban',c:'#f97316',l:'Order status'},payment:{ico:'card',c:'#16a34a',l:'Payment'},finance:{ico:'wallet',c:'#0d9488',l:'Finance'},product:{ico:'box',c:'#2563eb',l:'Product'},offer:{ico:'tag',c:'#f59e0b',l:'Offer'},
+  customer:{ico:'users',c:'#db2777',l:'Customer'},profile:{ico:'user',c:'#7c3aed',l:'Profile'},theme:{ico:'palette',c:'#e11d74',l:'Theme'},export:{ico:'download',c:'#475569',l:'Export'},remove:{ico:'trash',c:'#dc2626',l:'Removed'},reorder:{ico:'layers',c:'#7c3aed',l:'Reordered'},view:{ico:'eye',c:'#0ea5e9',l:'Viewed'}
 };
-const FILTERS={all:['All',null],edit:['Edits',['edit']],structure:['Added / removed',['add','delete','move']],save:['Saves & publishing',['save','publish','import','reset','discard']],access:['Sign-ins',['login','logout','settings']],remote:['Live updates',['remote']]};
+const FILTERS={all:['All',null,'activity'],orders:['Orders & payments',['order','status','payment'],'shopbag'],money:['Finance',['finance'],'wallet'],catalogue:['Products & offers',['product','offer','add','delete','remove','move','reorder'],'box'],edit:['Website edits',['edit'],'edit'],save:['Saves & publishing',['save','publish','import','reset','discard'],'save'],access:['Sign-ins & profile',['login','logout','settings','profile','theme'],'user'],other:['Exports & live',['export','remote','view','customer'],'download']};
 const Activity={
   list(){return ls.json(LS_ACT,[])},
   add(type,msg,extra={}){
@@ -33,6 +35,35 @@ const Notify={
 };
 
 /* =====================================================================
+   ADMIN SHELL: themes, profile, page transition
+   ===================================================================== */
+const ATHEMES={
+ aurora:{n:'Aurora',d:0,v:{page:'#f3f1fa',bg:'#ffffff',line:'#e6e2f2',soft:'#f5f3fc',text:'#1d1b2e',muted:'#7a7591',sb:'linear-gradient(165deg,#1a1233 0%,#2b1652 55%,#45195a 100%)',sbt:'#ebe6ff',ac:'#ff3d5a',ac2:'#7c3aed'}},
+ fire:{n:'Fire Station',d:0,v:{page:'#faf6f1',bg:'#ffffff',line:'#ece3d8',soft:'#f7f0e8',text:'#1b1917',muted:'#8a7f73',sb:'linear-gradient(165deg,#190c0a 0%,#3d0f0c 60%,#661510 100%)',sbt:'#ffe9e2',ac:'#e11d2a',ac2:'#f59e0b'}},
+ ocean:{n:'Ocean',d:0,v:{page:'#eff6fb',bg:'#ffffff',line:'#d9e7f2',soft:'#edf5fb',text:'#0f2333',muted:'#6a8396',sb:'linear-gradient(165deg,#04213b 0%,#0a4570 60%,#0b6a8f 100%)',sbt:'#def3ff',ac:'#0ea5e9',ac2:'#2563eb'}},
+ forest:{n:'Forest',d:0,v:{page:'#f0f6f1',bg:'#ffffff',line:'#d8e8dc',soft:'#edf5ef',text:'#10241a',muted:'#6b8676',sb:'linear-gradient(165deg,#06200f 0%,#0f3f25 60%,#155c37 100%)',sbt:'#ddfbe8',ac:'#16a34a',ac2:'#0d9488'}},
+ sunset:{n:'Sunset',d:0,v:{page:'#fff5ef',bg:'#ffffff',line:'#f6dfd2',soft:'#fff1e9',text:'#2a1610',muted:'#987565',sb:'linear-gradient(165deg,#3a0b24 0%,#7d1d33 55%,#c2410c 100%)',sbt:'#ffe7dc',ac:'#f97316',ac2:'#db2777'}},
+ rose:{n:'Rose',d:0,v:{page:'#fff4f7',bg:'#ffffff',line:'#f5dde5',soft:'#fdf0f4',text:'#2b1320',muted:'#97707f',sb:'linear-gradient(165deg,#2e0a1d 0%,#5e1538 60%,#86204f 100%)',sbt:'#ffe2ee',ac:'#e11d74',ac2:'#f97316'}},
+ midnight:{n:'Midnight',d:1,v:{page:'#0a0f1e',bg:'#111832',line:'#222b4c',soft:'#161f3d',text:'#e6ebff',muted:'#8e9ac3',sb:'linear-gradient(165deg,#070b17 0%,#0e1631 100%)',sbt:'#cfd8ff',ac:'#22d3ee',ac2:'#6366f1'}},
+ royal:{n:'Royal',d:1,v:{page:'#110c1d',bg:'#1a1330',line:'#2e2449',soft:'#21193a',text:'#f2ebff',muted:'#a597c7',sb:'linear-gradient(165deg,#0c0817 0%,#26134a 100%)',sbt:'#efe4ff',ac:'#f5b301',ac2:'#a855f7'}},
+ emerald:{n:'Emerald night',d:1,v:{page:'#06130e',bg:'#0c1e17',line:'#1b3a2d',soft:'#11271f',text:'#e2fff1',muted:'#84b6a0',sb:'linear-gradient(165deg,#030d09 0%,#0a2a1e 100%)',sbt:'#d6ffec',ac:'#34d399',ac2:'#06b6d4'}},
+ mono:{n:'Mono',d:0,v:{page:'#f4f4f4',bg:'#ffffff',line:'#e4e4e4',soft:'#f3f3f3',text:'#111111',muted:'#777777',sb:'#101010',sbt:'#eeeeee',ac:'#111111',ac2:'#555555'}}
+};
+const LS_ATHEME='fsn_admin_theme',LS_PROFILE='fsn_admin_profile',LS_AMINI='fsn_admin_mini';
+function aTheme(){const k=ls.get(LS_ATHEME,'aurora');return ATHEMES[k]?k:'aurora'}
+function applyAdminTheme(root){root=root||$('#admin-root');if(!root)return;const T=ATHEMES[aTheme()];Object.entries(T.v).forEach(([k,v])=>root.style.setProperty('--a-'+k,v));root.style.setProperty('--ac',T.v.ac);root.style.setProperty('--ac2',T.v.ac2);root.dataset.adark=T.d?'1':'0'}
+const Profile={get(){return {name:'Store Manager',role:'Fire Station Newsagency',avatar:'',color:'#7c3aed',...ls.json(LS_PROFILE,{})}},set(p){ls.set(LS_PROFILE,JSON.stringify({...this.get(),...p}))},
+  initials(n){return String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()},
+  avatar(cls=''){const p=this.get();return `<span class="av ${cls}" style="--avc:${esc(p.color)}">${p.avatar?`<img src="${esc(p.avatar)}" alt="">`:`<b>${esc(this.initials(p.name))}</b>`}</span>`}};
+const Transit={
+  run(text,mid){if(reduceMotion){mid();return}
+    const o=document.createElement('div');o.className='xfer';const T=ATHEMES[aTheme()].v;o.style.setProperty('--ac',T.ac);o.style.setProperty('--ac2',T.ac2);
+    o.innerHTML=`<div class="xf-in"><div class="xf-ring"><span class="xf-logo">${logoHTML(C.brand).inner}</span></div><b>${esc(text)}</b><div class="xf-bar"><i></i></div></div>`;
+    document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add('on'));
+    setTimeout(()=>{try{mid()}catch(e){console.error(e)}requestAnimationFrame(()=>{o.classList.add('out');setTimeout(()=>o.remove(),320)})},1000);
+  }
+};
+/* =====================================================================
    ADMIN PANEL
    ===================================================================== */
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
@@ -42,11 +73,14 @@ const LINK_HELP='Use a page like #/contact or #/shop/stationery-and-school, a fu
 const TABS=[
  {id:'overview',label:'Dashboard',icon:'chart',special:true},
  {id:'activity',label:'Activity log',icon:'activity',special:true},
- {id:'orders',label:'Order history',icon:'shopbag',special:true},
+ {id:'orders',label:'Orders',icon:'shopbag',special:true},
  {id:'payments',label:'Payments',icon:'card',special:true},
  {id:'finance',label:'Finance tracker',icon:'wallet',special:true},
  {id:'products',label:'Product table',icon:'table',special:true},
  {id:'site',label:'Site settings',icon:'settings',special:true},
+ {id:'profile',label:'My profile',icon:'user',special:true},
+ {id:'customers',label:'Customers',icon:'users',special:true},
+ {id:'offers',label:'Offers & specials',icon:'tag',special:true},
  {sep:true},
  {id:'brand',site:true,short:'Name, logo & colours',c:'#d7261e',label:'Branding & logo',icon:'palette',hint:'Business name, logo, colours, theme and search-engine text.',fields:[
    F('_logos','Logo library','logolib'),
@@ -60,6 +94,11 @@ const TABS=[
    {t:'group',l:'Announcement bar (very top)',fields:[F('topbar.show','Show announcement bar','toggle'),F('topbar.text','Text'),F('topbar.linkText','Link text'),F('topbar.link','Link','text',{h:LINK_HELP})]}
  ]},
  {id:'sections',site:true,short:'Show, hide & order',c:'#7c3aed',label:'Home page blocks',icon:'layers',hint:'Choose which blocks appear on the home page and in what order. The hero always comes first. Every other page (Shop, Lotto, About…) has its own address and appears in the menu.',fields:[F('sections','Home page blocks','sections')]},
+ {id:'glance',site:true,short:'3D spinning ring on home',c:'#7c3aed',label:'At a glance (3D)',icon:'rotate',hint:'The interactive 3D ring under the top banner. Each item spins round the gold coin and links to a page.',fields:[
+   {t:'group',l:'Text',fields:[F('glance.eyebrow','Small label'),F('glance.title','Heading'),F('glance.hint','Hint under the ring'),F('glance.coin1','Coin small text'),F('glance.coin2','Coin big text')]},
+   F('glance.items','Ring items','list',{title:'label',item:[F('label','Label'),F('art','Illustration','art'),F('href','Link','text',{h:LINK_HELP}),F('color','Colour','color')],make:()=>({label:'New item',art:'store',href:'#/shop',color:'#e11d2a'})}),
+   F('glance.facts','Quick facts','list',{title:'l',item:[F('n','Big number or text (numbers count up)'),F('s','After the number (e.g. +)'),F('l','Label')],make:()=>({n:'1',s:'',l:'New fact'})})]},
+ {id:'specials',site:true,short:'Hot deals on home',c:'#ef4444',label:'Specials section',icon:'tag',hint:'Products with a live offer show here automatically. Manage offers in Offers & specials.',fields:[F('specials.eyebrow','Small label'),F('specials.title','Heading'),F('specials.text','Text')]},
  {id:'hero',site:true,short:'Big banner at the top',c:'#f59e0b',label:'Hero (top)',icon:'star',hint:'The first thing visitors see. Use | in the headline to break it into two lines.',fields:[
    F('hero.eyebrow','Small label'),F('hero.title','Headline (use | for a new line)'),F('hero.subtitle','Sub text','textarea'),
    {t:'group',l:'Buttons',fields:[F('hero.btn1Label','Button 1 text'),F('hero.btn1Href','Button 1 link','text',{h:LINK_HELP}),F('hero.btn2Label','Button 2 text'),F('hero.btn2Href','Button 2 link','text',{h:LINK_HELP})]},
@@ -67,7 +106,7 @@ const TABS=[
    {t:'group',l:'Scrolling banner',fields:[F('ticker.show','Show banner','toggle'),F('ticker.items','Words (one per line)','strings')]}
  ]},
  {id:'essentials',site:true,short:'New-in-store shelf',c:'#db2777',label:'Everyday essentials',icon:'sparkles',hint:'The 3D "New in store" shelf on the home page. Each card can link to a shop aisle.',fields:[F('essentials.eyebrow','Small label'),F('essentials.title','Title'),F('essentials.text','Intro','textarea'),F('essentials.items','Cards','list',{title:'title',item:[F('title','Title'),F('text','Short text'),F('icon','Icon','icon'),F('art','Illustration (when no photo)','art'),F('img','Photo','image'),F('color','Colour','color'),F('link','Link','text',{h:LINK_HELP})],make:()=>({title:'New card',text:'',icon:'star',art:'store',img:'',color:'#d7261e',link:'#/shop'})})]},
- {id:'shop',label:'Shop & products',icon:'cart',hint:'Stationery, lottery, magazines, newspapers, confectionery, supermarket, wholesale… add as many as you like.',fields:[
+ {id:'shop',label:'Products',icon:'cart',hint:'Stationery, lottery, magazines, newspapers, confectionery, supermarket, wholesale… add as many as you like.',fields:[
    {t:'group',l:'Online shop & checkout',fields:[F('shop.settings.enabled','Online shopping cart on','toggle'),F('shop.settings.orderEmail','Orders email (receives order emails)'),F('shop.settings.pickup','Click & collect','toggle'),F('shop.settings.pickupNote','Pickup note'),F('shop.settings.delivery','Local delivery','toggle'),F('shop.settings.deliveryFee','Delivery fee ($)'),F('shop.settings.freeOver','Free delivery over ($, 0 = never)'),F('shop.settings.postcodes','Delivery postcodes (comma separated)'),F('shop.settings.deliveryNote','Delivery note'),F('shop.settings.minOrder','Minimum order ($)'),F('shop.settings.payInStore','Payment: pay in store','toggle'),F('shop.settings.paypal','Payment: PayPal & cards','toggle'),F('shop.settings.paypalClientId','PayPal Client ID (Live)','text',{h:'From developer.paypal.com → Apps & Credentials → your Live app. Cards are accepted through PayPal.'}),F('shop.settings.bank','Payment: bank transfer','toggle'),F('shop.settings.bankDetails','Bank details shown after ordering','textarea'),F('shop.settings.terms','Checkout small print','textarea')]},
    F('shop.eyebrow','Small label'),F('shop.title','Title'),F('shop.subtitle','Intro','textarea'),
    F('shop.items','Categories (aisles)','list',{title:'title',item:[F('title','Name'),F('id','Page address','text',{h:'Used in the link: #/shop/this-address. Lowercase words with dashes.'}),F('desc','Description','textarea'),F('icon','Icon','icon'),F('art','Card icon','art'),F('color','Colour','color'),F('noCart','In store only (no online orders)','toggle'),F('img','Photo (optional)','image'),F('link','Send to another page instead (optional)','text',{h:'Leave empty to open this category\'s product page. Example: #/lotto'}),F('products','Products in this aisle','list',{title:'name',item:[F('name','Product name'),F('desc','Short description','textarea'),F('price','Price (e.g. $4.50) — items with a price can be bought online'),F('tag','Badge (optional, e.g. New, Popular)'),F('show','Product card shows','select',{o:[['icon','Icon'],['image','Image (photo)']]}),F('art','Icon','art'),F('img','Image (used when "Image" is chosen)','image')],make:()=>({name:'New product',desc:'',price:'',tag:'',show:'icon',art:'store',img:''})})],make:()=>({id:'new-aisle-'+Date.now().toString(36).slice(-4),icon:'star',title:'New aisle',desc:'',art:'store',img:'',color:'#d7261e',link:'',products:[]})})
@@ -232,14 +271,16 @@ const Login3D={
 
 const Admin={
   root:null,tab:'overview',dirty:false,pending:{},snapshot:null,actFilter:'all',actQuery:'',
-  who(){return FB.on&&FB.user?FB.user.email:'Staff (PIN)'},
+  who(){const n=Profile.get().name;return FB.on&&FB.user?`${n} (${FB.user.email})`:n},
   isAuthed(){return FB.on?!!FB.user:sessionStorage.getItem(SS_AUTH)==='1'},
   pin(){return ls.get(LS_PIN)||DEFAULT_PIN},
-  open(){if(this.root&&$('.adm-drawer',this.root))return;this.mount()},
-  close(force){const d=$('.adm-drawer',this.root),o=$('.adm-overlay',this.root);if(!force&&this.dirty&&!confirm('You have unsaved changes. Go back to the website without saving? (They stay until you reload.)'))return;document.body.classList.remove('adm-full','lock');this.flushEdits();d&&d.classList.remove('show');o&&o.classList.remove('show');setTimeout(()=>{this.root.innerHTML='';this.fab()},350);if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search)},
+  open(){if(this.root&&$('.adm-drawer',this.root))return;if(this.isAuthed()&&!FB.on)Transit.run('Opening admin centre',()=>this.mount());else this.mount()},
+  close(force){if(!this.root||!$('.adm-drawer',this.root))return;if(!force&&this.dirty&&!confirm('You have unsaved changes. Go back to the website without saving? (They stay until you reload.)'))return;this.flushEdits();clearInterval(this._clk);clearInterval(this._dashTimer);
+    const done=()=>{document.body.classList.remove('adm-full','lock');this.root.innerHTML='';$$('.ax-pop,.dtip').forEach(x=>x.remove());if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search+'#'+(Router.cur||'/').replace(/^#/,''));renderPage();scrollTo(0,0)};
+    if(force===true&&!this.authed)return done();Transit.run('Back to the website',done)},
   fab(){$$('.adm-fab').forEach(f=>f.remove())},
   async mount(){
-    this.root=$('#admin-root');this.root.innerHTML='';
+    this.root=$('#admin-root');this.root.innerHTML='';applyAdminTheme(this.root);
     try{await fbInit()}catch(e){console.warn(e)}
     if(!this.isAuthed()){this.root.innerHTML='';Login3D.open();return}
     const ov=document.createElement('div');ov.className='adm-overlay';ov.onclick=()=>this.close();
@@ -248,7 +289,7 @@ const Admin={
     if(!this.snapshot)this.snapshot=clone(C);
     this.authed?this.renderPanel(d):this.renderLogin(d);
     document.body.classList.add('adm-full','lock');scrollTo(0,0);
-    requestAnimationFrame(()=>{ov.classList.add('show');d.classList.add('show')});
+    ov.classList.add('show');d.classList.add('show');
   },
   authChanged(){if(!this.root)return;const d=$('.adm-drawer',this.root);if(!d)return;const a=this.isAuthed();if(a!==this.authed){this.authed=a;if(a){Activity.add('login',`${this.who()} signed in`);this.renderPanel(d)}else this.renderLogin(d)}},
   renderLogin(d){
@@ -268,25 +309,99 @@ const Admin={
     addEventListener('keydown',kd);
     f.onsubmit=e=>{e.preventDefault();tryPin()};
   },
+  NAVG:[['Overview',[['overview','#7c3aed'],['activity','#0ea5e9']]],['Sales',[['orders','#f97316'],['payments','#16a34a'],['customers','#db2777'],['finance','#0d9488']]],['Catalogue',[['shop','#e11d2a'],['offers','#f59e0b'],['products','#2563eb']]],['Website',[['site','#6366f1'],['data','#475569']]]],
   renderPanel(d){
-    d.classList.remove('mini');
-    d.innerHTML=`<div class="adm-head"><button class="adm-ib adm-menu" data-menu aria-label="Editor menu" aria-expanded="false">${icon('menu')}</button><h2>${icon('edit')} <span data-title>Website editor</span> <span class="tag">${FB.on?'LIVE':'LOCAL'}</span></h2>
-      <button class="adm-ib" data-bell aria-label="Notifications" title="Notifications">${icon('bell')}<span class="adm-badge" data-badge></span></button>
-      <button class="adm-ib" data-theme-toggle aria-label="Colour theme" title="Colour theme">${icon('palette')}</button>
-      <button class="adm-ib" data-out title="Sign out" aria-label="Sign out">${icon('logout')}</button>
-      <button class="adm-back" data-x type="button" title="Back to the website">${icon('left')}<span>Back to website</span></button></div>
-     <div class="adm-body"><div class="adm-scrim"></div><nav class="adm-tabs">${['overview','orders','payments','finance','products','shop','|','site','activity','data'].map(id=>{if(id==='|')return '<div class="sep"></div>';const t=TABS.find(x=>x.id===id);return `<button type="button" data-tab="${t.id}" class="${t.id===this.navKey(this.tab)?'on':''}">${icon(t.icon)}${esc(t.label)}</button>`}).join('')}</nav><div class="adm-main"></div></div>
-     <div class="adm-foot"><span class="status"><i></i><span>All changes saved</span></span><button class="adm-btn" data-discard>Discard</button><button class="adm-btn pri" data-save>${icon('save')} Save changes</button></div>`;
-    $('[data-x]',d).onclick=()=>this.close();
-    $('[data-theme-toggle]',d).onclick=toggleTheme;
+    d.classList.remove('mini');const P=Profile.get(),mini=ls.get(LS_AMINI)==='1';applyAdminTheme();
+    d.innerHTML=`<div class="ax${mini?' sb-mini':''}">
+     <aside class="ax-sb">
+      <div class="ax-brand"><span class="ax-logo">${logoHTML(C.brand).inner}</span><span class="ax-bt"><b>${esc(C.brand.logoLine1||C.brand.name)}</b><small>Admin centre</small></span></div>
+      <button type="button" class="ax-prof" data-prof title="Your profile">${Profile.avatar('lg')}<span class="ax-pn"><b>${esc(P.name)}</b><small>${esc(P.role)}</small></span><i class="ax-on"></i></button>
+      <nav class="adm-tabs">${this.NAVG.map(([g,items])=>`<div class="ax-g"><span>${g}</span></div>${items.map(([id,c])=>{const t=TABS.find(x=>x.id===id);return `<button type="button" data-tab="${id}" style="--c:${c}" class="${id===this.navKey(this.tab)?'on':''}" title="${esc(t.label)}"><span class="ni">${icon(t.icon)}</span><span class="nl">${esc(t.label)}</span><em class="nb" data-nb="${id}"></em></button>`}).join('')}`).join('')}</nav>
+      <div class="ax-today"><small>${icon('zap')} Today online</small><b data-today>—</b><span data-today2></span><svg viewBox="0 0 100 26" class="ax-spark" preserveAspectRatio="none"><path data-spark d=""/></svg></div>
+      <div class="ax-sbf"><button type="button" class="ax-site" data-x>${icon('globe')}<span>View website</span></button><button type="button" class="ax-out" data-out title="Sign out">${icon('logout')}</button></div>
+     </aside>
+     <div class="ax-scrim adm-scrim"></div>
+     <div class="ax-main">
+      <header class="adm-head">
+       <button class="adm-ib adm-menu" data-menu aria-label="Menu" aria-expanded="false" title="Collapse / expand menu">${icon('menu')}</button>
+       <div class="ax-crumb"><button type="button" data-home>Admin</button>${icon('right')}<span class="ax-pi" data-pi></span><b data-title></b><span class="tag">${FB.on?'LIVE':'LOCAL'}</span></div>
+       <label class="ax-search">${icon('search')}<input type="search" placeholder="Search orders, products, pages…" data-gs aria-label="Search admin"><kbd>/</kbd><div class="ax-sr" data-sr hidden></div></label>
+       <span class="ax-clock" data-clock></span>
+       <button class="adm-ib" data-bell aria-label="Notifications" title="Notifications">${icon('bell')}<span class="adm-badge" data-badge></span></button>
+       <button class="adm-ib" data-atheme aria-label="Admin theme" title="Admin colour theme">${icon('palette')}</button>
+       <button type="button" class="ax-me" data-me aria-label="Profile menu">${Profile.avatar()}</button>
+       <button class="adm-back" data-x type="button" title="Back to the website">${icon('left')}<span>Back to website</span></button>
+      </header>
+      <div class="adm-body"><div class="adm-main"></div></div>
+      <div class="adm-foot"><span class="status"><i></i><span>All changes saved</span></span><button class="adm-btn" data-discard>Discard</button><button class="adm-btn pri" data-save>${icon('save')} Save changes</button></div>
+     </div></div>`;
+    const ax=$('.ax',d);
+    $$('[data-x]',d).forEach(b=>b.onclick=()=>this.close());
     $('[data-bell]',d).onclick=e=>{e.stopPropagation();this.toggleNotifs()};
-    $('[data-out]',d).onclick=async()=>{if(this.dirty&&!confirm('Sign out without saving?'))return;Activity.add('logout',`${this.who()} signed out`);this.dirty=false;sessionStorage.removeItem(SS_AUTH);if(FB.on&&FB.user)await FB.auth.signOut();this.authed=false;this.close(true);renderPage()};
-    const menu=open=>{d.classList.toggle('menu-open',open);$('[data-menu]',d).setAttribute('aria-expanded',open)};
-    $('[data-menu]',d).onclick=()=>menu(!d.classList.contains('menu-open'));$('.adm-scrim',d).onclick=()=>menu(false);
-    $('.adm-tabs',d).onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab==='shop')this.shopCat=null;this.go(b.dataset.tab)};
+    $('[data-atheme]',d).onclick=e=>{e.stopPropagation();this.themePop(e.currentTarget)};
+    $('[data-me]',d).onclick=e=>{e.stopPropagation();this.mePop(e.currentTarget)};
+    $('[data-prof]',d).onclick=()=>this.go('profile');
+    $('[data-home]',d).onclick=()=>this.go('overview');
+    $('[data-out]',d).onclick=()=>this.signOut();
+    const menu=open=>{ax.classList.toggle('menu-open',open);$('[data-menu]',d).setAttribute('aria-expanded',open)};
+    $('[data-menu]',d).onclick=()=>{if(innerWidth<=900)menu(!ax.classList.contains('menu-open'));else{const m=!ax.classList.contains('sb-mini');ax.classList.toggle('sb-mini',m);ls.set(LS_AMINI,m?'1':'0')}};
+    $('.ax-scrim',d).onclick=()=>menu(false);
+    $('.adm-tabs',d).onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab==='shop')this.shopCat=null;menu(false);this.go(b.dataset.tab)};
     $('[data-save]',d).onclick=()=>this.save();
     $('[data-discard]',d).onclick=()=>{if(!this.dirty)return toast('Nothing to discard.');if(!confirm('Discard all unsaved changes?'))return;this.pending={};C=clone(this.snapshot);this.dirty=false;this.status();renderAll();this.renderTab();Activity.add('discard','Discarded unsaved changes')};
-    this.renderTab();this.status();this.updateBadge();
+    this.bindSearch(d);this.tickClock();clearInterval(this._clk);this._clk=setInterval(()=>this.tickClock(),15000);
+    const mo=new MutationObserver(()=>this.decorate());mo.observe($('.adm-main',d),{childList:true});
+    this.renderTab();this.status();this.updateBadge();this.refreshBadges();
+  },
+  decorate(){const m=$('.adm-main',this.root);if(!m)return;const h=$('h3',m),t=TABS.find(x=>x.id===this.tab);if(!h||!t||h.querySelector('.ph-ic')||h.closest('.sa-m,.dc'))return;
+    const c=(this.NAVG.flatMap(g=>g[1]).find(x=>x[0]===this.navKey(this.tab))||[0,t.c||'#7c3aed'])[1];
+    h.classList.add('ph');h.insertAdjacentHTML('afterbegin',`<span class="ph-ic" style="--c:${t.c||c}"><span class="ph-cube">${icon(t.icon)}</span></span>`)},
+  tickClock(){const c=$('[data-clock]',this.root);if(!c)return;const p=sydParts();c.innerHTML=`${icon('clock')}<span>${new Date().toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit',timeZone:'Australia/Sydney'})}</span>`},
+  async refreshBadges(){let all=[];try{all=await this.loadOrders()}catch(e){return}if(!this.root)return;
+    const nb=(id,n,warn)=>{const e=$(`[data-nb="${id}"]`,this.root);if(e){e.textContent=n?n:'';e.classList.toggle('hot',!!warn)}};
+    nb('orders',all.filter(o=>o.status==='new').length,1);nb('payments',all.filter(o=>o.status!=='cancelled'&&o.payment.status!=='paid').length);
+    let off=0;C.shop.items.forEach(c=>(c.products||[]).forEach(p=>{if(offerOn(p))off++}));nb('offers',off);
+    const sod=+new Date(new Date().setHours(0,0,0,0)),td=all.filter(o=>o.status!=='cancelled'&&o.date>=sod);
+    const T=$('[data-today]',this.root);if(T){T.textContent=money(td.reduce((n,o)=>n+o.total,0));$('[data-today2]',this.root).textContent=`${td.length} order${td.length===1?'':'s'}`;
+      const D=[];for(let i=6;i>=0;i--){const a=sod-i*864e5;D.push(all.filter(o=>o.status!=='cancelled'&&o.date>=a&&o.date<a+864e5).reduce((n,o)=>n+o.total,0))}const mx=Math.max(...D,1);
+      $('[data-spark]',this.root).setAttribute('d',D.map((v,i)=>(i?'L':'M')+(i*100/6).toFixed(1)+' '+(24-v/mx*20).toFixed(1)).join(' '))}
+  },
+  bindSearch(d){const inp=$('[data-gs]',d),box=$('[data-sr]',d);let orders=[];
+    const run=async()=>{const q=inp.value.trim().toLowerCase();if(!q){box.hidden=true;return}if(!orders.length){try{orders=await this.loadOrders()}catch(e){}}
+      const R=[];TABS.filter(t=>t.id&&t.label&&t.label.toLowerCase().includes(q)).slice(0,5).forEach(t=>R.push({g:t.site?'Site settings':'Pages',ic:t.icon,l:t.label,s:t.short||'',go:()=>this.go(t.id)}));
+      C.shop.items.forEach((c,ci)=>(c.products||[]).forEach((p,pi)=>{if(R.length<40&&(p.name+' '+c.title).toLowerCase().includes(q))R.push({g:'Products',ic:'box',l:p.name,s:c.title+(p.price?' · '+p.price:''),go:()=>{this.shopCat=ci;this.go('shop');setTimeout(()=>this.editProduct(ci,pi),80)}})}));
+      orders.filter(o=>(o.id+' '+o.customer.name+' '+o.customer.phone).toLowerCase().includes(q)).slice(0,8).forEach(o=>R.push({g:'Orders',ic:'shopbag',l:o.id+' · '+o.customer.name,s:money(o.total)+' · '+o.status,go:()=>{this.go('orders');this.orderModal(o,()=>this.renderTab())}}));
+      const G=[...new Set(R.map(r=>r.g))];
+      box.innerHTML=R.length?G.map(g=>`<div class="sr-g">${g}</div>${R.map((r,i)=>r.g===g?`<button type="button" data-ri="${i}">${icon(r.ic)}<span><b>${esc(r.l)}</b><small>${esc(r.s)}</small></span></button>`:'').join('')}`).join(''):'<p>No matches</p>';box.hidden=false;
+      $$('[data-ri]',box).forEach(b=>b.onmousedown=e=>{e.preventDefault();R[b.dataset.ri].go();inp.value='';box.hidden=true;inp.blur()})};
+    inp.oninput=()=>{clearTimeout(this._gs);this._gs=setTimeout(run,150)};inp.onfocus=run;inp.onblur=()=>setTimeout(()=>box.hidden=true,150);
+    inp.onkeydown=e=>{if(e.key==='Enter'){const b=$('[data-ri]',box);b&&b.dispatchEvent(new MouseEvent('mousedown'))}if(e.key==='Escape'){inp.value='';box.hidden=true;inp.blur()}};
+    if(!this._slash){this._slash=e=>{if(e.key==='/'&&this.root&&$('[data-gs]',this.root)&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();$('[data-gs]',this.root).focus()}};addEventListener('keydown',this._slash)}
+  },
+  pop(anchor,html,bind){$$('.ax-pop').forEach(p=>p.remove());const p=document.createElement('div');p.className='ax-pop';p.innerHTML=html;$('.ax',this.root).appendChild(p);
+    const r=anchor.getBoundingClientRect();p.style.top=(r.bottom+8)+'px';p.style.right=Math.max(8,innerWidth-r.right)+'px';bind(p);
+    const off=e=>{if(!p.isConnected){removeEventListener('click',off);return}if(!p.contains(e.target)){p.remove();removeEventListener('click',off)}};setTimeout(()=>addEventListener('click',off),0);return p},
+  themePop(a){const cur=aTheme();this.pop(a,`<div class="pop-h">${icon('palette')} Admin theme</div><div class="th-grid">${Object.entries(ATHEMES).map(([k,t])=>`<button type="button" data-at="${k}" class="${k===cur?'on':''}"><span class="th-sw" style="background:${t.v.sb}"><i style="background:linear-gradient(135deg,${t.v.ac},${t.v.ac2})"></i><i style="background:${t.v.page}"></i></span><small>${esc(t.n)}</small></button>`).join('')}</div><button type="button" class="adm-btn sm" data-sitetheme style="width:100%;justify-content:center;margin-top:8px">${icon('globe')} Website theme…</button>`,p=>{
+    $$('[data-at]',p).forEach(b=>b.onclick=()=>{ls.set(LS_ATHEME,b.dataset.at);applyAdminTheme();$$('[data-at]',p).forEach(x=>x.classList.toggle('on',x===b));Activity.add('theme',`Admin theme changed to ${ATHEMES[b.dataset.at].n}`)});
+    $('[data-sitetheme]',p).onclick=()=>{p.remove();this.go('brand')}})},
+  mePop(a){const P=Profile.get();this.pop(a,`<div class="me-h">${Profile.avatar('lg')}<span><b>${esc(P.name)}</b><small>${esc(P.role)}</small><small>${esc(this.who())}</small></span></div>
+    <button type="button" data-g="profile">${icon('user')} My profile</button><button type="button" data-g="activity">${icon('activity')} My activity</button><button type="button" data-g="data">${icon('shield')} PIN & security</button><button type="button" data-g="site">${icon('settings')} Site settings</button><hr><button type="button" data-so class="dz">${icon('logout')} Sign out</button>`,p=>{
+    $$('[data-g]',p).forEach(b=>b.onclick=()=>{p.remove();this.go(b.dataset.g)});$('[data-so]',p).onclick=()=>{p.remove();this.signOut()}})},
+  async signOut(){if(this.dirty&&!confirm('Sign out without saving?'))return;Activity.add('logout',`${this.who()} signed out`);this.dirty=false;sessionStorage.removeItem(SS_AUTH);if(FB.on&&FB.user)await FB.auth.signOut();this.authed=false;this.close(true)},
+  profileTab(main){const P=Profile.get();
+    main.innerHTML=`<h3>My profile</h3><p class="hint">How you appear in the admin centre and the activity log on this device.</p>
+     <div class="pf"><div class="pf-card"><div class="pf-av" data-pfav>${Profile.avatar('xl')}</div><b data-pfn>${esc(P.name)}</b><small>${esc(P.role)}</small><label class="adm-btn sm">${icon('upload')} Upload photo<input type="file" accept="image/*" hidden data-pfu></label>${P.avatar?`<button type="button" class="adm-btn sm danger" data-pfr>${icon('trash')} Remove photo</button>`:''}</div>
+     <div class="pf-form adm-grid2"><div class="adm-f"><label>Your name</label><input type="text" data-pk="name" value="${esc(P.name)}"></div><div class="adm-f"><label>Role / job title</label><input type="text" data-pk="role" value="${esc(P.role)}"></div>
+      <div class="adm-f"><label>Avatar colour (when no photo)</label><div class="pf-cols">${['#7c3aed','#e11d2a','#f97316','#16a34a','#0ea5e9','#db2777','#0d9488','#111827'].map(c=>`<button type="button" data-pc="${c}" style="background:${c}" class="${c===P.color?'on':''}"></button>`).join('')}</div></div>
+      <div class="adm-f"><label>Admin theme</label><div class="th-grid">${Object.entries(ATHEMES).map(([k,t])=>`<button type="button" data-at="${k}" class="${k===aTheme()?'on':''}"><span class="th-sw" style="background:${t.v.sb}"><i style="background:linear-gradient(135deg,${t.v.ac},${t.v.ac2})"></i><i style="background:${t.v.page}"></i></span><small>${esc(t.n)}</small></button>`).join('')}</div></div>
+      <div class="adm-f" style="grid-column:1/-1"><label class="adm-tog"><input type="checkbox" data-mini ${ls.get(LS_AMINI)==='1'?'checked':''}> Compact sidebar (icons only) on big screens</label></div></div></div>`;
+    const upd=()=>{const P=Profile.get();$$('.ax-prof .av,.ax-me .av').forEach(a=>a.outerHTML=Profile.avatar(a.classList.contains('lg')?'lg':''));$('.ax-pn b',this.root).textContent=P.name;$('.ax-pn small',this.root).textContent=P.role;$('[data-pfav]',main).innerHTML=Profile.avatar('xl');$('[data-pfn]',main).textContent=P.name};
+    $$('[data-pk]',main).forEach(i=>i.oninput=()=>{Profile.set({[i.dataset.pk]:i.value});upd();clearTimeout(this._pf);this._pf=setTimeout(()=>Activity.add('profile','Updated profile details'),1500)});
+    $$('[data-pc]',main).forEach(b=>b.onclick=()=>{Profile.set({color:b.dataset.pc});$$('[data-pc]',main).forEach(x=>x.classList.toggle('on',x===b));upd()});
+    $('[data-pfu]',main).onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const u=await fileToDataURL(f,320,.85);Profile.set({avatar:u});Activity.add('profile','Changed profile photo');this.profileTab(main);upd()}catch(x){toast('Could not read that image.')}};
+    const rm=$('[data-pfr]',main);rm&&(rm.onclick=()=>{Profile.set({avatar:''});this.profileTab(main);upd()});
+    $$('[data-at]',main).forEach(b=>b.onclick=()=>{ls.set(LS_ATHEME,b.dataset.at);applyAdminTheme();$$('[data-at]',main).forEach(x=>x.classList.toggle('on',x===b));Activity.add('theme',`Admin theme changed to ${ATHEMES[b.dataset.at].n}`)});
+    $('[data-mini]',main).onchange=e=>{ls.set(LS_AMINI,e.target.checked?'1':'0');$('.ax',this.root).classList.toggle('sb-mini',e.target.checked)};
   },
   updateBadge(){const n=Notify.unread();$$('[data-badge]').forEach(b=>b.textContent=n?(n>99?'99+':n):'')},
   toggleNotifs(){
@@ -322,7 +437,7 @@ const Admin={
     Activity.add(FB.on?'publish':'save',`${FB.on?'Published':'Saved'} ${changes.length?'changes to '+changes.join(', '):'(no content changes)'}${FB.on?' — live for all visitors':''}`);
   },
   renderTab(){
-    const main=$('.adm-main',this.root),t=TABS.find(x=>x.id===this.tab);if(!main||!t)return;const tt=$('[data-title]',this.root);if(tt)tt.textContent=innerWidth<=720?t.label:'Website editor';
+    const main=$('.adm-main',this.root),t=TABS.find(x=>x.id===this.tab);if(!main||!t)return;const tt=$('[data-title]',this.root);if(tt){tt.textContent=t.label;const pi=$('[data-pi]',this.root);pi&&(pi.innerHTML=t.site?`<button type="button" data-tosite2>Site settings</button>${icon('right')}`:'');const b2=$('[data-tosite2]',this.root);b2&&(b2.onclick=()=>this.go('site'))}
     if(t.id==='overview')return this.overview(main);
     if(t.id==='activity')return this.activityTab(main);
     if(t.id==='orders')return this.ordersTab(main);
@@ -330,6 +445,9 @@ const Admin={
     if(t.id==='finance')return this.financeTab(main);
     if(t.id==='products')return this.productsTab(main);
     if(t.id==='site')return this.siteTab(main);
+    if(t.id==='profile')return this.profileTab(main);
+    if(t.id==='customers')return this.customersTab(main);
+    if(t.id==='offers')return this.offersTab(main);
     if(t.id==='shop')return this.shopTab(main);
     main.innerHTML=`${t.site?`<button type="button" class="sa-back" data-tosite>${icon('left')} Site settings</button>`:''}<h3>${esc(t.label)}</h3>${t.hint?`<p class="hint">${esc(t.hint)}</p>`:''}`;
     const ts=$('[data-tosite]',main);ts&&(ts.onclick=()=>this.go('site'));
@@ -337,7 +455,7 @@ const Admin={
     const box=document.createElement('div');t.fields.forEach(f=>box.appendChild(this.field(f,C)));main.appendChild(box);
   },
   async loadOrders(){if(FB.on&&FB.user){const qs=await FB.db.collection('orders').orderBy('date','desc').limit(500).get();return qs.docs.map(d=>d.data())}return ls.json(LS_ORDERS,[])},
-  async setOrderStatus(id,st){if(FB.on&&FB.user){await FB.db.collection('orders').doc(id).update({status:st})}else{const l=ls.json(LS_ORDERS,[]),o=l.find(x=>x.id===id);if(o){o.status=st;ls.set(LS_ORDERS,JSON.stringify(l))}}Activity.add('edit',`Order ${id} marked ${st}`)},
+  async setOrderStatus(id,st){return this.updOrder(id,{status:st},`Order ${id} marked ${st}`)},
   dashPeriod:'30',dashQ:'',dashSt:'',dashN:25,dashMetric:'sales',dashType:'bar',dashDay:null,dashCat:'',
   async overview(main){
     main.innerHTML=`<p class="hint">Loading dashboard…</p>`;
@@ -399,7 +517,7 @@ const Admin={
      ${DD||this.dashCat?`<div class="dh-chips">${DD?`<button type="button" data-clr="day">${icon('clock')} ${esc(DD.lf||DD.l)} ${icon('x')}</button>`:''}${this.dashCat?`<button type="button" data-clr="cat">${icon('grid')} ${esc(this.dashCat)} ${icon('x')}</button>`:''}</div>`:''}<div class="dh-tools"><input type="search" placeholder="Search order, customer, phone or product…" value="${esc(this.dashQ)}" data-dq><select data-ds><option value="">All statuses</option>${ST.map(s=>`<option ${s===this.dashSt?'selected':''}>${s}</option>`).join('')}</select></div>
      ${hist.length?`<div class="dt-wrap"><table class="dt"><thead><tr><th>Date</th><th>Order</th><th>Customer</th><th>Items</th><th>Type</th><th>Payment</th><th class="r">Total</th><th>Status</th></tr></thead><tbody>${hist.slice(0,this.dashN).map(o=>`<tr><td>${new Date(o.date).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}<small>${new Date(o.date).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'})}</small></td><td><b>${esc(o.id)}</b></td><td>${esc(o.customer.name)}<small>${esc(o.customer.phone)}</small></td><td>${o.items.reduce((n,i)=>n+i.qty,0)}<small title="${esc(o.items.map(i=>i.qty+'× '+i.name).join(', '))}">${esc(o.items[0]?o.items[0].name:'')}${o.items.length>1?' +'+(o.items.length-1):''}</small></td><td>${o.fulfilment.type==='delivery'?'Delivery':'Collect'}</td><td>${esc(PML[o.payment.method]||o.payment.method)}<small>${o.payment.status==='paid'?'Paid':'To pay'}</small></td><td class="r"><b>${money(o.total)}</b></td><td>${stSel(o)}</td></tr>`).join('')}</tbody></table></div>${hist.length>this.dashN?`<button type="button" class="adm-btn sm" data-more style="margin-top:10px">Show more (${hist.length-this.dashN} left)</button>`:''}`:this.noData(all.length?'No orders match your search.':'No orders yet. Orders from the online shop will appear here.')}</div>
     <div class="dc"><div class="dc-h"><b>${icon('globe')} Website</b></div>
-     <div class="qa"><button class="adm-btn pri" data-go="data">${icon('download')} Publish / download</button><button class="adm-btn" data-go="shop">${icon('cart')} Products</button><button class="adm-btn" data-go="orders">${icon('shopbag')} Order history</button><button class="adm-btn" data-go="finance">${icon('wallet')} Finance</button><button class="adm-btn" data-go="site">${icon('settings')} Site settings</button><button class="adm-btn" data-go="activity">${icon('activity')} Activity log</button></div>
+     <div class="qa2">${[['shop','box','Add product','#e11d2a','addp'],['offers','tag','New offer','#f59e0b'],['orders','kanban','Order board','#f97316'],['customers','users','Customers','#db2777'],['finance','wallet','Add expense','#0d9488','exp'],['site','settings','Site settings','#6366f1'],['data','download','Publish','#475569']].map(([t,ic,l,col,x])=>`<button type="button" class="qa-t" data-qa="${t}" data-qx="${x||''}" style="--c:${col}"><span>${icon(ic)}</span><b>${l}</b></button>`).join('')}</div>
      <p class="hint" style="margin:10px 0 0">${C.shop.items.length} aisles · ${C.shop.items.reduce((n,c)=>n+(c.products||[]).length,0)} products · ${this.dirty?'<b style="color:#f59e0b">unsaved changes</b>':'all changes saved'} · last saved ${meta().savedAt?ago(meta().savedAt):'never'}</p></div>
     </div>`;
     const redraw=(a=false,toHist)=>{const y=main.scrollTop;this.drawDash(main,all,a);main.scrollTop=y;if(toHist){const h=$('.dc-hist',main);h&&h.scrollIntoView({behavior:'smooth',block:'start'})}};
@@ -415,6 +533,7 @@ const Admin={
     this.bindDonuts(main,anim,(key,l)=>{if(key==='status'){this.dashSt=l.toLowerCase();goHist()}});
     this.countUp(main,anim);
     $$('[data-go]',main).forEach(b=>b.onclick=()=>this.go(b.dataset.go));
+    $$('[data-qa]',main).forEach(b=>b.onclick=()=>{const x=b.dataset.qx;if(x==='addp'){this.shopCat=null;this.go('shop');toast('Pick a category, then tap “Add product”');return}this.go(b.dataset.qa);if(x==='exp')setTimeout(()=>{const a=$('[data-fadd="expense"]',this.root);a&&a.click()},700)});
     $$('[data-ost]',main).forEach(s=>s.onchange=async()=>{try{await this.setOrderStatus(s.dataset.ost,s.value)}catch(e){return toast('Could not update: '+e.message)}const o=all.find(x=>x.id===s.dataset.ost);if(o)o.status=s.value;const y=main.scrollTop;this.drawDash(main,all);main.scrollTop=y;toast(`Order ${s.dataset.ost} → ${s.value}`)});
     const q=$('[data-dq]',main);q.oninput=()=>{this.dashQ=q.value;clearTimeout(this._dq);this._dq=setTimeout(()=>{const y=main.scrollTop;this.drawDash(main,all);main.scrollTop=y;const i=$('[data-dq]',main);i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
     $('[data-ds]',main).onchange=e=>{this.dashSt=e.target.value;const y=main.scrollTop;this.drawDash(main,all);main.scrollTop=y};
@@ -465,7 +584,7 @@ const Admin={
      <details class="sa-catset adm-group"><summary>${icon('settings')} Category settings</summary><div class="sa-cf adm-grid2"></div><div class="sa-cat-act"><button type="button" class="adm-btn sm" data-mv="-1" ${ci?'':'disabled'}>${icon('up')} Move up</button><button type="button" class="adm-btn sm" data-mv="1" ${ci<C.shop.items.length-1?'':'disabled'}>${icon('down')} Move down</button><button type="button" class="adm-btn sm danger" data-delcat>${icon('trash')} Delete category</button></div></details>
      <div class="sa-pbar"><label class="sa-search">${icon('search')}<input type="search" placeholder="Search ${esc(cat.title.toLowerCase())}…" value="${esc(this.prodQ||'')}" data-pq></label><button type="button" class="adm-btn pri" data-addp>${icon('plus')} Add product</button></div>
      ${list.length?`<div class="sa-prods">${list.map(([p,i],k)=>`<div class="sa-p" style="--c:${esc(cat.color||'#d7261e')};animation-delay:${k*20}ms">
-       <button type="button" class="sa-p-main" data-edit="${i}"><span class="sa-pv">${this.pvAdm(cat,p)}</span>${p.tag?`<span class="sa-tag">${esc(p.tag)}</span>`:''}<b>${esc(p.name)}</b><span class="sa-price ${p.price?'':'none'}">${p.price?esc(p.price):'No price'}</span><small>${p.show==='image'&&p.img?'Image':'Icon'}${canBuy(cat,p)?' · online':''}</small></button>
+       <button type="button" class="sa-p-main" data-edit="${i}"><span class="sa-pv">${this.pvAdm(cat,p)}</span>${offerOn(p)?`<span class="sa-tag off">${icon('tag')}${esc(offerBadge(p))}</span>`:p.tag?`<span class="sa-tag">${esc(p.tag)}</span>`:''}<b>${esc(p.name)}</b><span class="sa-price ${p.price?'':'none'}">${p.price?priceHTML(p):'No price'}</span><small>${p.show==='image'&&p.img?'Image':'Icon'}${canBuy(cat,p)?' · online':''}</small></button>
        <div class="sa-p-act"><button type="button" data-edit="${i}" title="Edit">${icon('edit')}</button><button type="button" data-dup="${i}" title="Duplicate">${icon('copy')}</button><button type="button" data-pmv="${i}" data-d="-1" title="Move left" ${i?'':'disabled'}>${icon('left')}</button><button type="button" data-pmv="${i}" data-d="1" title="Move right" ${i<P.length-1?'':'disabled'}>${icon('right')}</button><button type="button" class="del" data-del="${i}" title="Delete">${icon('trash')}</button></div></div>`).join('')}</div>`:`<div class="dc-empty">${icon('box')}<span>${P.length?'No products match your search.':'No products yet — tap “Add product”.'}</span></div>`}
     </div>`;
     const cf=$('.sa-cf',main);CF.forEach(f=>{const el=this.field(f,cat);if(f.t==='textarea')el.style.gridColumn='1/-1';cf.appendChild(el)});
@@ -473,17 +592,17 @@ const Admin={
     $('[data-sa-back]',main).onclick=()=>{this.shopCat=null;this.prodQ='';this.renderTab();main.scrollTop=0};
     $('[data-view]',main).onclick=e=>{e.preventDefault();this.close();location.hash=catHref(cat)};
     const pq=$('[data-pq]',main);pq.oninput=()=>{this.prodQ=pq.value;clearTimeout(this._pq);this._pq=setTimeout(()=>{this.renderTab();const i=$('[data-pq]',main);i.focus();i.setSelectionRange(i.value.length,i.value.length)},200)};
-    $('[data-addp]',main).onclick=()=>{P.unshift({name:'New product',desc:'',price:'',tag:'New',show:'icon',art:cat.art||'store',img:''});this.structural('add',`Added a product to ${cat.title}`);this.prodQ='';this.renderTab();this.editProduct(ci,0,true)};
+    $('[data-addp]',main).onclick=()=>{P.unshift({name:'New product',desc:'',price:'',tag:'New',show:'icon',art:cat.art||'store',img:''});this.structural('product',`Added a product to ${cat.title}`);this.prodQ='';this.renderTab();this.editProduct(ci,0,true)};
     $$('[data-edit]',main).forEach(b=>b.onclick=()=>this.editProduct(ci,+b.dataset.edit));
-    $$('[data-dup]',main).forEach(b=>b.onclick=()=>{const i=+b.dataset.dup,n=clone(P[i]);n.name+=' (copy)';P.splice(i+1,0,n);this.structural('add',`Duplicated "${P[i].name}" in ${cat.title}`);this.renderTab()});
+    $$('[data-dup]',main).forEach(b=>b.onclick=()=>{const i=+b.dataset.dup,n=clone(P[i]);n.name+=' (copy)';P.splice(i+1,0,n);this.structural('product',`Duplicated "${P[i].name}" in ${cat.title}`);this.renderTab()});
     $$('[data-pmv]',main).forEach(b=>b.onclick=()=>{const i=+b.dataset.pmv,j=i+ +b.dataset.d;if(j<0||j>=P.length)return;[P[i],P[j]]=[P[j],P[i]];this.structural('reorder',`Reordered products in ${cat.title}`);this.renderTab()});
-    $$('[data-del]',main).forEach(b=>b.onclick=()=>{const i=+b.dataset.del;if(!confirm(`Delete "${P[i].name}"?`))return;const n=P[i].name;P.splice(i,1);this.structural('remove',`Deleted "${n}" from ${cat.title}`);this.renderTab()});
+    $$('[data-del]',main).forEach(b=>b.onclick=()=>{const i=+b.dataset.del;if(!confirm(`Delete "${P[i].name}"?`))return;const n=P[i].name;P.splice(i,1);this.structural('product',`Deleted "${n}" from ${cat.title}`);this.renderTab()});
     $$('[data-mv]',main).forEach(b=>b.onclick=()=>{const j=ci+ +b.dataset.mv,I=C.shop.items;[I[ci],I[j]]=[I[j],I[ci]];this.shopCat=j;this.structural('reorder',`Moved ${cat.title}`);this.renderTab()});
     $('[data-delcat]',main).onclick=()=>{if(!confirm(`Delete the whole "${cat.title}" category and its ${P.length} products?`))return;C.shop.items.splice(ci,1);this.structural('remove',`Deleted category ${cat.title}`);this.shopCat=null;this.renderTab()};
   },
   editProduct(ci,pi,isNew,after){
     const cat=C.shop.items[ci],p=cat.products[pi];if(!p)return;
-    const FS=[F('name','Product name'),F('price','Price (e.g. $4.50)','text',{h:'Products with a price can be bought online.'}),F('tag','Badge (optional — e.g. New, Popular, Sale)'),F('desc','Short description','textarea'),F('show','Product card shows','select',{o:[['icon','Icon'],['image','Image (photo)']]}),F('art','Icon','art'),F('img','Image','image')];
+    const FS=[F('name','Product name'),F('price','Price (e.g. $4.50)','text',{h:'Products with a price can be bought online.'}),F('tag','Badge (optional — e.g. New, Popular, Sale)'),F('desc','Short description','textarea'),F('show','Product card shows','select',{o:[['icon','Icon'],['image','Image (photo)']]}),F('art','Icon','art'),F('img','Image','image'),{t:'group',l:'🔥 Offer / special',fields:[F('offType','Offer type','select',{o:[['','No offer'],['half','Half price (50% off)'],['percent','Percent off'],['amount','Dollars off'],['price','Special price']]}),F('offVal','Offer value','text',{h:'Percent off: 20 · Dollars off: 1.50 · Special price: 2.50 · Half price: leave empty'}),F('offLabel','Badge text (optional — e.g. 2 FOR $5, HOT DEAL)'),F('offFrom','Starts (optional)','date'),F('offTo','Ends (optional)','date')]}];
     const m=this.modal(isNew?'New product · '+cat.title:'Edit product · '+cat.title,(box,ov)=>{
       const pv=document.createElement('div');pv.className='sa-live';box.appendChild(pv);
       const paint=()=>{pv.innerHTML=`<div class="sc" style="--c:${esc(cat.color||'#d7261e')}">${p.tag?`<span class="sc-tag">${esc(p.tag)}</span>`:''}<div class="sc-ic${p.show==='image'&&p.img?' has-img':''}">${this.pvAdm(cat,p)}</div><div class="sc-b"><small>${esc(cat.title)}</small><b>${esc(p.name||'Product name')}</b></div><div class="sc-f"><span class="sc-p">${priceOf(p)>0?money(priceOf(p)):'No price'}</span><span class="sc-add">${icon('plus')}<span>Add</span></span></div></div><small>Live preview of the shop card</small>`};
@@ -498,7 +617,7 @@ const Admin={
   quickEdit(id,prod){const i=C.shop.items.findIndex(x=>x.id===id);if(i<0)return;this.tab='shop';this.shopCat=i;this.open();setTimeout(()=>{this.renderTab();if(prod!=null&&prod!=='')this.editProduct(i,+prod)},300)},
   /* ================= navigation helpers ================= */
   navKey(id){const t=TABS.find(x=>x.id===id);return t&&t.site?'site':id},
-  go(id){this.flushEdits();this.tab=id;const k=this.navKey(id);$$('.adm-tabs button',this.root).forEach(x=>x.classList.toggle('on',x.dataset.tab===k));const d=$('.adm-drawer',this.root);d&&d.classList.remove('menu-open');this.renderTab();const m=$('.adm-main',this.root);m&&(m.scrollTop=0)},
+  go(id){this.flushEdits();this.tab=id;$$('.ax-pop').forEach(p=>p.remove());const k=this.navKey(id);$$('.adm-tabs button',this.root).forEach(x=>x.classList.toggle('on',x.dataset.tab===k));const ax=$('.ax',this.root);ax&&ax.classList.remove('menu-open');this.renderTab();const m=$('.adm-main',this.root);m&&(m.scrollTop=0)},
   siteTab(main){
     const S=TABS.filter(t=>t.site);
     main.innerHTML=`<div class="sa"><div><h3>Site settings</h3><p class="hint">Everything visitors see on the website. Tap a section to edit it, then press <b>Save changes</b>.</p></div>
@@ -506,8 +625,9 @@ const Admin={
     $$('[data-st]',main).forEach(b=>b.onclick=()=>this.go(b.dataset.st));
   },
   /* ================= data helpers ================= */
-  async updOrder(id,patch,msg){if(FB.on&&FB.user){await FB.db.collection('orders').doc(id).update(patch)}else{const l=ls.json(LS_ORDERS,[]),o=l.find(x=>x.id===id);if(o){Object.keys(patch).forEach(k=>{const ks=k.split('.');let t=o;while(ks.length>1)t=t[ks.shift()];t[ks[0]]=patch[k]});ls.set(LS_ORDERS,JSON.stringify(l))}}msg&&Activity.add('edit',msg)},
-  csv(rows,name){dl(new Blob([rows.map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}),name+'-'+todayIso()+'.csv')},
+  async updOrder(id,patch,msg){const ty=patch.status?'status':Object.keys(patch).some(k=>k.startsWith('payment'))?'payment':'order',he={s:patch.status||(patch['payment.status']==='paid'?'paid':patch['payment.status']?'unpaid':'edit'),t:Date.now(),who:Profile.get().name};
+    if(FB.on&&FB.user){await FB.db.collection('orders').doc(id).update({...patch,history:firebase.firestore.FieldValue.arrayUnion(he)})}else{const l=ls.json(LS_ORDERS,[]),o=l.find(x=>x.id===id);if(o){(o.history=o.history||[]).push(he)}if(o){Object.keys(patch).forEach(k=>{const ks=k.split('.');let t=o;while(ks.length>1)t=t[ks.shift()];t[ks[0]]=patch[k]});ls.set(LS_ORDERS,JSON.stringify(l))}}if(msg)Activity.add(ty,msg);this.refreshBadges();return he},
+  csv(rows,name){Activity.add('export',`Exported ${name} (${rows.length-1} rows) to CSV`);dl(new Blob([rows.map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}),name+'-'+todayIso()+'.csv')},
   kc(ic,v,l,c,fm='int',sub=''){return `<div class="dk" style="--k:${c}"><span class="dk-i">${icon(ic)}</span><div><small>${l}</small><b data-cnt="${v}" data-fmt="${fm}">${fm==='money'?money(v):v}</b>${sub}</div></div>`},
   SC:{new:'#d7261e',preparing:'#f59e0b',ready:'#2563eb',completed:'#16a34a',cancelled:'#6b7280'},
   PML:{store:'Pay in store',paypal:'PayPal / card',bank:'Bank transfer',cash:'Cash',card:'Card (EFTPOS)',other:'Other'},
@@ -526,38 +646,140 @@ const Admin={
     $$('[data-ff]',main).forEach(s=>s.onchange=()=>{st[s.dataset.ff]=s.value;redraw()});
     const m=$('[data-more]',main);m&&(m.onclick=()=>{st.n=(st.n||50)+50;redraw()});
   },
-  /* ================= ORDER HISTORY ================= */
-  oSt:{q:'',status:'',pay:'',type:'',range:'all',sort:'date',dir:-1,n:50},
-  async ordersTab(main){main.innerHTML='<p class="hint">Loading orders…</p>';let all;try{all=await this.loadOrders()}catch(e){main.innerHTML=`<p class="adm-err">Could not load orders: ${esc(e.message)}</p>`;return}this.drawOrders(main,all,true)},
+  /* ================= ORDERS: board + list ================= */
+  oSt:{q:'',status:'',pay:'',type:'',paid:'',range:'all',sort:'date',dir:-1,n:50,view:'board',sel:{}},
+  STEPS:['new','preparing','ready','completed'],
+  SL:{new:'New',preparing:'Preparing',ready:'Ready',completed:'Completed',cancelled:'Cancelled'},
+  SI:{new:'bell',preparing:'box',ready:'check',completed:'star',cancelled:'x'},
+  async ordersTab(main){main.innerHTML='<div class="ld-sk"><i></i><i></i><i></i></div>';let all;try{all=await this.loadOrders()}catch(e){main.innerHTML=`<p class="adm-err">Could not load orders: ${esc(e.message)}</p>`;return}this._oAll=all;this.drawOrders(main,all,true)},
   drawOrders(main,all,anim){
-    const st=this.oSt,[a,b]=this.dateRange(st),q=st.q.toLowerCase(),SC=this.SC,ST=Object.keys(SC),PML=this.PML;
-    let L=all.filter(o=>o.date>=a&&o.date<b&&(!st.status||o.status===st.status)&&(!st.pay||o.payment.method===st.pay)&&(!st.type||(o.fulfilment.type==='delivery'?'delivery':'pickup')===st.type)&&(!q||(o.id+' '+o.customer.name+' '+o.customer.phone+' '+o.customer.email+' '+o.items.map(i=>i.name).join(' ')).toLowerCase().includes(q)));
-    L=this.sortBy(L,st,{date:o=>o.date,id:o=>o.id,cust:o=>o.customer.name,items:o=>o.items.reduce((n,i)=>n+i.qty,0),total:o=>o.total,status:o=>o.status});
-    const live=L.filter(o=>o.status!=='cancelled'),tot=live.reduce((n,o)=>n+o.total,0),mean=live.length?tot/live.length:0,sorted=live.map(o=>o.total).sort((x,y)=>x-y),med=sorted.length?(sorted.length%2?sorted[(sorted.length-1)/2]:(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2):0;
-    main.innerHTML=`<div class="dash${anim?'':' noanim'}"><div class="dash-top"><div><h3>Order history</h3><p class="hint">${all.length} orders${FB.on?'':' placed in this browser (live mode shows every customer order)'}. Click an order to see everything about it.</p></div><button type="button" class="adm-btn sm" data-csv>${icon('download')} Export CSV</button></div>
-     <div class="dks">${this.kc('shopbag',L.length,'Orders','#2563eb')}${this.kc('card',tot,'Order value','#d7261e','money')}${this.kc('chart',mean,'Mean order (average)','#7c3aed','money')}${this.kc('activity',med,'Median order','#0d9488','money')}${this.kc('clock',L.filter(o=>['new','preparing','ready'].includes(o.status)).length,'Open orders','#f59e0b')}${this.kc('x',L.filter(o=>o.status==='cancelled').length,'Cancelled','#6b7280')}</div>
-     <div class="dc"><div class="ft"><input type="search" data-fq placeholder="Search order, customer, phone, email or product…" value="${esc(st.q)}">${this.rangeSel(st)}
-      <select data-ff="status"><option value="">All statuses</option>${ST.map(s=>`<option ${s===st.status?'selected':''}>${s}</option>`).join('')}</select>
-      <select data-ff="pay"><option value="">All payments</option>${['store','paypal','bank'].map(s=>`<option value="${s}" ${s===st.pay?'selected':''}>${PML[s]}</option>`).join('')}</select>
-      <select data-ff="type"><option value="">Collect & delivery</option><option value="pickup" ${st.type==='pickup'?'selected':''}>Click & collect</option><option value="delivery" ${st.type==='delivery'?'selected':''}>Delivery</option></select></div>
-     ${L.length?`<div class="dt-wrap"><table class="dt"><thead><tr>${this.sortTh(st,'date','Date')}${this.sortTh(st,'id','Order')}${this.sortTh(st,'cust','Customer')}${this.sortTh(st,'items','Items',1)}<th>Type</th><th>Payment</th>${this.sortTh(st,'total','Total',1)}${this.sortTh(st,'status','Status')}</tr></thead><tbody>${L.slice(0,st.n).map(o=>`<tr class="clk" data-oid="${esc(o.id)}"><td>${new Date(o.date).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'2-digit'})}<small>${new Date(o.date).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'})}</small></td><td><b>${esc(o.id)}</b></td><td>${esc(o.customer.name)}<small>${esc(o.customer.phone)}</small></td><td class="r">${o.items.reduce((n,i)=>n+i.qty,0)}</td><td>${o.fulfilment.type==='delivery'?'Delivery':'Collect'}</td><td>${esc(PML[o.payment.method]||o.payment.method)}<small class="${o.payment.status==='paid'?'pd':'tp'}">${o.payment.status==='paid'?'Paid':'To pay'}</small></td><td class="r"><b>${money(o.total)}</b></td><td><span class="pill" style="--s:${SC[o.status]}">${esc(o.status)}</span></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="6">${L.length} orders shown</td><td class="r"><b>${money(L.reduce((n,o)=>n+o.total,0))}</b></td><td></td></tr></tfoot></table></div>${L.length>st.n?`<button type="button" class="adm-btn sm" data-more style="margin-top:10px">Show more (${L.length-st.n} left)</button>`:''}`:this.noData(all.length?'No orders match these filters.':'No orders yet.')}</div></div>`;
+    const st=this.oSt,[a,b]=this.dateRange(st),q=st.q.toLowerCase(),SC=this.SC,PML=this.PML;
+    let L=all.filter(o=>o.date>=a&&o.date<b&&(!st.pay||o.payment.method===st.pay)&&(!st.paid||(o.payment.status==='paid'?'paid':'unpaid')===st.paid)&&(!st.type||(o.fulfilment.type==='delivery'?'delivery':'pickup')===st.type)&&(!q||(o.id+' '+o.customer.name+' '+o.customer.phone+' '+o.customer.email+' '+o.items.map(i=>i.name).join(' ')).toLowerCase().includes(q)));
+    const live=L.filter(o=>o.status!=='cancelled'),tot=live.reduce((n,o)=>n+o.total,0),mean=live.length?tot/live.length:0,unpaid=live.filter(o=>o.payment.status!=='paid');
+    const cnt=s=>L.filter(o=>o.status===s).length;
+    main.innerHTML=`<div class="dash${anim?'':' noanim'}"><div class="dash-top"><div><h3>Orders</h3><p class="hint">Track every order from new to completed. Drag a card to the next column, or tap it for details.</p></div>
+      <div class="sa-btns"><span class="seg-t big2"><button type="button" data-ov="board" class="${st.view==='board'?'on':''}">${icon('kanban')} Board</button><button type="button" data-ov="list" class="${st.view==='list'?'on':''}">${icon('list')} List</button></span><button type="button" class="adm-btn sm" data-csv>${icon('download')} CSV</button></div></div>
+     <div class="flow">${[...this.STEPS,'cancelled'].map((s,i)=>`<button type="button" class="fl-st ${st.status===s?'on':''}" data-fs="${s}" style="--s:${SC[s]}"><span class="fl-ic">${icon(this.SI[s])}</span><span><b data-cnt="${cnt(s)}">${cnt(s)}</b><small>${this.SL[s]}</small></span></button>${i<3?`<span class="fl-ar">${icon('right')}</span>`:''}`).join('')}</div>
+     <div class="dks">${this.kc('shopbag',L.length,'Orders','#2563eb')}${this.kc('card',tot,'Order value','#e11d2a','money')}${this.kc('chart',mean,'Mean order','#7c3aed','money')}${this.kc('clock',unpaid.length,'Unpaid orders','#d97706','int',`<em class="nw">${money(unpaid.reduce((n,o)=>n+o.total,0))} to collect</em>`)}</div>
+     <div class="dc"><div class="ft"><input type="search" data-fq placeholder="Search order, customer, phone or product…" value="${esc(st.q)}">${this.rangeSel(st)}
+      <select data-ff="paid"><option value="">Paid & unpaid</option><option value="paid" ${st.paid==='paid'?'selected':''}>Paid</option><option value="unpaid" ${st.paid==='unpaid'?'selected':''}>Unpaid</option></select>
+      <select data-ff="pay"><option value="">All payment methods</option>${['store','paypal','bank'].map(s=>`<option value="${s}" ${s===st.pay?'selected':''}>${PML[s]}</option>`).join('')}</select>
+      <select data-ff="type"><option value="">Collect & delivery</option><option value="pickup" ${st.type==='pickup'?'selected':''}>Click & collect</option><option value="delivery" ${st.type==='delivery'?'selected':''}>Delivery</option></select>${st.status?`<button type="button" class="adm-btn sm" data-fs="${st.status}">${icon('x')} ${this.SL[st.status]} only</button>`:''}</div>
+     ${st.view==='board'?this.boardHTML(L):this.listHTML(L)}</div></div>`;
     const redraw=()=>{const y=main.scrollTop;this.drawOrders(main,all,false);main.scrollTop=y};
     this.bindTbl(main,st,redraw);this.countUp(main,anim);
-    $$('[data-oid]',main).forEach(r=>r.onclick=()=>this.orderModal(all.find(o=>o.id===r.dataset.oid),()=>redraw()));
+    $$('[data-ov]',main).forEach(b=>b.onclick=()=>{st.view=b.dataset.ov;redraw()});
+    $$('[data-fs]',main).forEach(b=>b.onclick=()=>{st.status=st.status===b.dataset.fs?'':b.dataset.fs;if(st.view==='board'&&st.status){const col=$(`.kb-col[data-col="${st.status}"]`,main);if(col){col.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});col.classList.remove('flash');void col.offsetWidth;col.classList.add('flash');st.status='';return}}redraw()});
+    const find=id=>all.find(o=>o.id===id);
+    const setSt=async(o,s)=>{if(o.status===s)return;try{const he=await this.updOrder(o.id,{status:s},`Order ${o.id} → ${this.SL[s]}`);o.status=s;(o.history=o.history||[]).push(he);toast(`${o.id} → ${this.SL[s]}`);redraw()}catch(e){toast('Could not update: '+e.message)}};
+    const setPaid=async(o)=>{const v=o.payment.status==='paid'?'pending':'paid';try{const he=await this.updOrder(o.id,{'payment.status':v},`Order ${o.id} marked ${v==='paid'?'paid':'unpaid'}`);o.payment.status=v;(o.history=o.history||[]).push(he);toast(v==='paid'?`${o.id} paid ✓`:`${o.id} marked unpaid`);redraw()}catch(e){toast('Could not update: '+e.message)}};
+    $$('[data-open-o]',main).forEach(el=>el.addEventListener('click',e=>{if(e.target.closest('button,select,input,a,label'))return;this.orderModal(find(el.dataset.openO),redraw)}));
+    $$('[data-next]',main).forEach(b=>b.onclick=()=>{const o=find(b.dataset.next),i=this.STEPS.indexOf(o.status);if(i>-1&&i<3)setSt(o,this.STEPS[i+1])});
+    $$('[data-paid]',main).forEach(b=>b.onclick=()=>setPaid(find(b.dataset.paid)));
+    $$('[data-rst]',main).forEach(s=>s.onchange=()=>setSt(find(s.dataset.rst),s.value));
+    // drag & drop
+    $$('.kb-card',main).forEach(cd=>{cd.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',cd.dataset.openO);cd.classList.add('drag');main.classList.add('dragging')});cd.addEventListener('dragend',()=>{cd.classList.remove('drag');main.classList.remove('dragging')})});
+    $$('.kb-col',main).forEach(col=>{col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('over')});col.addEventListener('dragleave',()=>col.classList.remove('over'));col.addEventListener('drop',e=>{e.preventDefault();col.classList.remove('over');const o=find(e.dataTransfer.getData('text/plain'));if(o)setSt(o,col.dataset.col)})});
+    // bulk
+    const sel=st.sel;$$('[data-ck]',main).forEach(c=>c.onchange=()=>{if(c.checked)sel[c.dataset.ck]=1;else delete sel[c.dataset.ck];redraw()});
+    const ca=$('[data-ckall]',main);ca&&(ca.onchange=()=>{L.slice(0,st.n).forEach(o=>{if(ca.checked)sel[o.id]=1;else delete sel[o.id]});redraw()});
+    $$('[data-bulk]',main).forEach(b=>b.onclick=async()=>{const ids=Object.keys(sel),v=b.dataset.bulk;for(const id of ids){const o=find(id);if(!o)continue;if(v==='paid'||v==='unpaid'){const pv=v==='paid'?'paid':'pending';if(o.payment.status!==pv){await this.updOrder(id,{'payment.status':pv},`Order ${id} marked ${v}`);o.payment.status=pv}}else if(o.status!==v){await this.updOrder(id,{status:v},`Order ${id} → ${this.SL[v]}`);o.status=v}}toast(`Updated ${ids.length} order${ids.length===1?'':'s'}`);st.sel={};redraw()});
     $('[data-csv]',main).onclick=()=>this.csv([['Date','Order','Customer','Phone','Email','Items','Type','Address','Payment','Paid','Ref','Subtotal','Delivery','Total','GST','Status','Notes']].concat(L.map(o=>[new Date(o.date).toLocaleString('en-AU'),o.id,o.customer.name,o.customer.phone,o.customer.email,o.items.map(i=>i.qty+'x '+i.name).join('; '),o.fulfilment.type,o.fulfilment.address||'',o.payment.method,o.payment.status==='paid'?'yes':'no',o.payment.ref||'',o.subtotal,o.delivery,o.total,o.gst,o.status,o.notes||''])),'orders');
   },
-  orderModal(o,after){if(!o)return;const SC=this.SC,ST=Object.keys(SC),PML=this.PML;
-    this.modal('Order '+o.id,box=>{box.innerHTML=`<div class="om">
-      <div class="om-h"><span class="pill big" style="--s:${SC[o.status]}">${esc(o.status)}</span><span>${new Date(o.date).toLocaleString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}</span></div>
-      <div class="om-g"><div><small>Customer</small><b>${esc(o.customer.name)}</b><a href="tel:${esc(o.customer.phone)}">${icon('call')} ${esc(o.customer.phone)}</a><a href="mailto:${esc(o.customer.email)}">${icon('mail')} ${esc(o.customer.email)}</a></div>
+  boardHTML(L){const SC=this.SC;
+    return `<div class="kb">${[...this.STEPS,'cancelled'].map(s=>{const os=L.filter(o=>o.status===s).sort((x,y)=>s==='completed'||s==='cancelled'?y.date-x.date:x.date-y.date),show=os.slice(0,s==='completed'||s==='cancelled'?15:60);
+      return `<div class="kb-col" data-col="${s}" style="--s:${SC[s]}"><div class="kb-h"><span class="kb-ic">${icon(this.SI[s])}</span><b>${this.SL[s]}</b><em>${os.length}</em><small>${money(os.reduce((n,o)=>n+o.total,0))}</small></div>
+       <div class="kb-list">${show.map((o,i)=>{const age=Date.now()-o.date,late=s==='new'&&age>30*60e3;return `<div class="kb-card${late?' late':''}" draggable="true" data-open-o="${esc(o.id)}" style="animation-delay:${i*30}ms">
+        <div class="kc-t"><b>${esc(o.id)}</b><span class="kc-age">${late?icon('clock'):''}${esc(ago(o.date))}</span></div>
+        <div class="kc-c">${this.initAv(o.customer.name)}<span><b>${esc(o.customer.name)}</b><small>${esc(o.customer.phone)}</small></span></div>
+        <p class="kc-i">${o.items.slice(0,3).map(i=>`<span>${i.qty}× ${esc(i.name)}</span>`).join('')}${o.items.length>3?`<span>+${o.items.length-3} more</span>`:''}</p>
+        <div class="kc-f"><span class="kc-ty" title="${o.fulfilment.type==='delivery'?'Delivery':'Click & collect'}">${icon(o.fulfilment.type==='delivery'?'truck':'shopbag')}</span><b>${money(o.total)}</b><button type="button" class="kc-pay ${o.payment.status==='paid'?'pd':'up'}" data-paid="${esc(o.id)}" title="Tap to change">${o.payment.status==='paid'?icon('check')+'Paid':'Unpaid'}</button>${this.STEPS.indexOf(s)>-1&&s!=='completed'?`<button type="button" class="kc-next" data-next="${esc(o.id)}" title="Move to ${this.SL[this.STEPS[this.STEPS.indexOf(s)+1]]}">${icon('right')}</button>`:''}</div></div>`}).join('')||`<div class="kb-empty">${icon(this.SI[s])}<span>No ${this.SL[s].toLowerCase()} orders</span></div>`}${os.length>show.length?`<p class="kb-more">+${os.length-show.length} older — use List view</p>`:''}</div></div>`}).join('')}</div>`},
+  listHTML(L){const st=this.oSt,SC=this.SC,PML=this.PML,ST=Object.keys(SC);L=this.sortBy(L,st,{date:o=>o.date,id:o=>o.id,cust:o=>o.customer.name,items:o=>o.items.reduce((n,i)=>n+i.qty,0),total:o=>o.total,status:o=>o.status});const ns=Object.keys(st.sel).length;
+    return `${ns?`<div class="bulk">${icon('check')}<b>${ns} selected</b><button type="button" class="adm-btn sm" data-bulk="paid">${icon('card')} Mark paid</button><button type="button" class="adm-btn sm" data-bulk="unpaid">Mark unpaid</button>${this.STEPS.map(s=>`<button type="button" class="adm-btn sm" data-bulk="${s}">→ ${this.SL[s]}</button>`).join('')}<button type="button" class="adm-btn sm danger" data-bulk="cancelled">Cancel</button></div>`:''}
+    ${L.length?`<div class="dt-wrap"><table class="dt otab"><thead><tr><th><input type="checkbox" data-ckall aria-label="Select all"></th>${this.sortTh(st,'date','Date')}${this.sortTh(st,'id','Order')}${this.sortTh(st,'cust','Customer')}${this.sortTh(st,'items','Items',1)}<th>Type</th>${this.sortTh(st,'total','Total',1)}<th>Paid</th>${this.sortTh(st,'status','Status')}</tr></thead><tbody>${L.slice(0,st.n).map(o=>`<tr class="clk${st.sel[o.id]?' sel':''}" data-open-o="${esc(o.id)}"><td><input type="checkbox" data-ck="${esc(o.id)}" ${st.sel[o.id]?'checked':''} aria-label="Select ${esc(o.id)}"></td><td>${new Date(o.date).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}<small>${new Date(o.date).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'})}</small></td><td><b>${esc(o.id)}</b></td><td><span class="cu">${this.initAv(o.customer.name)}<span>${esc(o.customer.name)}<small>${esc(o.customer.phone)}</small></span></span></td><td class="r">${o.items.reduce((n,i)=>n+i.qty,0)}</td><td>${icon(o.fulfilment.type==='delivery'?'truck':'shopbag')}</td><td class="r"><b>${money(o.total)}</b><small>${esc(PML[o.payment.method]||'')}</small></td><td><button type="button" class="sw ${o.payment.status==='paid'?'on':''}" data-paid="${esc(o.id)}" aria-label="Paid"><i></i></button></td><td><select class="ds-st" data-rst="${esc(o.id)}" style="--s:${SC[o.status]}">${ST.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${this.SL[s]}</option>`).join('')}</select></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="6">${L.length} orders</td><td class="r"><b>${money(L.reduce((n,o)=>n+o.total,0))}</b></td><td colspan="2"></td></tr></tfoot></table></div>${L.length>st.n?`<button type="button" class="adm-btn sm" data-more style="margin-top:10px">Show more (${L.length-st.n} left)</button>`:''}`:this.noData('No orders match these filters.')}`},
+  initAv(n){const h=[...String(n||'?')].reduce((a,c)=>a+c.charCodeAt(0),0)%360;return `<i class="iav" style="--h:${h}">${esc(Profile.initials(n))}</i>`},
+  orderModal(o,after){if(!o)return;const SC=this.SC,PML=this.PML;
+    this.modal('Order '+o.id,box=>{const draw=()=>{const H=o.history||[],si=this.STEPS.indexOf(o.status),when=s=>{if(s==='new')return o.date;const h=[...H].reverse().find(x=>x.s===s);return h&&h.t};
+      box.innerHTML=`<div class="om">
+      <div class="trk ${o.status==='cancelled'?'cx':''}">${this.STEPS.map((s,i)=>`<div class="tk ${i<=si?'done':''} ${i===si?'cur':''}" style="--s:${SC[s]}"><span class="tk-dot">${icon(this.SI[s])}</span><b>${this.SL[s]}</b><small>${when(s)&&i<=si?new Date(when(s)).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''}</small></div>`).join('<span class="tk-line"><i></i></span>')}</div>
+      ${o.status==='cancelled'?`<p class="om-cx">${icon('x')} This order was cancelled.</p>`:''}
+      <div class="om-quick">${this.STEPS.map(s=>`<button type="button" class="${o.status===s?'on':''}" data-ms="${s}" style="--s:${SC[s]}">${icon(this.SI[s])} ${this.SL[s]}</button>`).join('')}<button type="button" class="${o.status==='cancelled'?'on':''}" data-ms="cancelled" style="--s:${SC.cancelled}">${icon('x')} Cancel</button></div>
+      <div class="om-g"><div><small>Customer</small><span class="cu">${this.initAv(o.customer.name)}<b>${esc(o.customer.name)}</b></span><a href="tel:${esc(o.customer.phone)}">${icon('call')} ${esc(o.customer.phone)}</a><a href="mailto:${esc(o.customer.email)}">${icon('mail')} ${esc(o.customer.email)}</a></div>
        <div><small>${o.fulfilment.type==='delivery'?'Delivery to':'Pick up'}</small><b>${o.fulfilment.type==='delivery'?esc(o.fulfilment.address):'Click & collect in store'}</b>${o.notes?`<p class="om-n">“${esc(o.notes)}”</p>`:''}</div>
-       <div><small>Payment</small><b>${esc(PML[o.payment.method]||o.payment.method)}</b><span class="${o.payment.status==='paid'?'pd':'tp'}">${o.payment.status==='paid'?'Paid':'Not paid yet'}${o.payment.ref?' · ref '+esc(o.payment.ref):''}</span></div></div>
+       <div><small>Payment</small><b>${esc(PML[o.payment.method]||o.payment.method)}</b><button type="button" class="kc-pay big ${o.payment.status==='paid'?'pd':'up'}" data-mp>${o.payment.status==='paid'?icon('check')+' Paid — tap to undo':'Not paid — tap when paid'}</button>${o.payment.ref?`<small>Ref ${esc(o.payment.ref)}</small>`:''}</div></div>
       <table class="dt"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead><tbody>${o.items.map(i=>`<tr><td><b>${esc(i.name)}</b><small>${esc(i.cat||'')}</small></td><td class="r">${i.qty}</td><td class="r">${money(i.price)}</td><td class="r">${money(i.qty*i.price)}</td></tr>`).join('')}</tbody>
        <tfoot><tr><td colspan="3">Subtotal</td><td class="r">${money(o.subtotal)}</td></tr><tr><td colspan="3">Delivery</td><td class="r">${money(o.delivery||0)}</td></tr><tr class="gt"><td colspan="3">Total (incl. GST ${money(o.gst||o.total/11)})</td><td class="r">${money(o.total)}</td></tr></tfoot></table>
-      <div class="om-act"><div class="adm-f"><label>Order status</label><select data-om-st>${ST.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div><div class="adm-f"><label>Payment</label><select data-om-pay><option value="pending" ${o.payment.status!=='paid'?'selected':''}>Not paid yet</option><option value="paid" ${o.payment.status==='paid'?'selected':''}>Paid</option></select></div></div></div>`;
-      $('[data-om-st]',box).onchange=async e=>{try{await this.updOrder(o.id,{status:e.target.value},`Order ${o.id} marked ${e.target.value}`);o.status=e.target.value;toast('Status updated');$('.om-h .pill',box).textContent=o.status;$('.om-h .pill',box).style.setProperty('--s',SC[o.status])}catch(x){toast('Could not update: '+x.message)}};
-      $('[data-om-pay]',box).onchange=async e=>{try{await this.updOrder(o.id,{'payment.status':e.target.value},`Order ${o.id} payment marked ${e.target.value}`);o.payment.status=e.target.value;toast('Payment updated')}catch(x){toast('Could not update: '+x.message)}};
-    },after,`<button type="button" class="adm-btn" onclick="window.print()">${icon('printer')} Print</button>`)},
+      ${H.length?`<div class="om-hist"><small>History</small>${[...H].reverse().map(h=>`<div><i style="background:${SC[h.s]||(h.s==='paid'?'#16a34a':'#d97706')}"></i><b>${esc(this.SL[h.s]||(h.s==='paid'?'Marked paid':h.s==='unpaid'?'Marked unpaid':h.s))}</b><span>${esc(h.who||'')} · ${esc(ago(h.t))}</span></div>`).join('')}<div><i style="background:${SC.new}"></i><b>Order placed</b><span>${esc(ago(o.date))}</span></div></div>`:''}</div>`;
+      $$('[data-ms]',box).forEach(b=>b.onclick=async()=>{const s=b.dataset.ms;if(s===o.status)return;try{const he=await this.updOrder(o.id,{status:s},`Order ${o.id} → ${this.SL[s]}`);o.status=s;(o.history=o.history||[]).push(he);toast(`${o.id} → ${this.SL[s]}`);draw()}catch(x){toast('Could not update: '+x.message)}});
+      $('[data-mp]',box).onclick=async()=>{const v=o.payment.status==='paid'?'pending':'paid';try{const he=await this.updOrder(o.id,{'payment.status':v},`Order ${o.id} marked ${v==='paid'?'paid':'unpaid'}`);o.payment.status=v;(o.history=o.history||[]).push(he);toast(v==='paid'?'Marked paid ✓':'Marked unpaid');draw()}catch(x){toast('Could not update: '+x.message)}};};draw()},after,`<button type="button" class="adm-btn" onclick="window.print()">${icon('printer')} Print</button>`)},
+  /* ================= CUSTOMERS ================= */
+  cSt:{q:'',sort:'spent',dir:-1,n:50},
+  async customersTab(main){main.innerHTML='<div class="ld-sk"><i></i><i></i><i></i></div>';let all=[];try{all=await this.loadOrders()}catch(e){}this.drawCustomers(main,all,true)},
+  drawCustomers(main,all,anim){const st=this.cSt,M={};
+    all.forEach(o=>{const k=(String(o.customer.phone||'').replace(/\D/g,'')||o.customer.email||o.customer.name).toLowerCase();const c=M[k]||(M[k]={k,name:o.customer.name,phone:o.customer.phone,email:o.customer.email,orders:[],spent:0,first:o.date,last:o.date});c.orders.push(o);if(o.status!=='cancelled')c.spent+=o.total;c.first=Math.min(c.first,o.date);if(o.date>=c.last){c.last=o.date;c.name=o.customer.name;c.email=o.customer.email||c.email}});
+    let L=Object.values(M);const tot=L.length,rep=L.filter(c=>c.orders.length>1).length,avg=tot?L.reduce((n,c)=>n+c.spent,0)/tot:0,top=[...L].sort((a,b)=>b.spent-a.spent)[0];
+    const q=st.q.toLowerCase();L=L.filter(c=>!q||(c.name+' '+c.phone+' '+c.email).toLowerCase().includes(q));L=this.sortBy(L,st,{name:c=>c.name,orders:c=>c.orders.length,spent:c=>c.spent,avg:c=>c.spent/c.orders.length,last:c=>c.last});
+    const tier=c=>c.spent>=200?['VIP','#f59e0b']:c.orders.length>1?['Regular','#16a34a']:['New','#2563eb'];
+    main.innerHTML=`<div class="dash${anim?'':' noanim'}"><div class="dash-top"><div><h3>Customers</h3><p class="hint">Everyone who has ordered online, built automatically from your orders.</p></div><button type="button" class="adm-btn sm" data-csv>${icon('download')} CSV</button></div>
+     <div class="dks">${this.kc('users',tot,'Customers','#db2777')}${this.kc('rotate',rep,'Repeat customers','#16a34a','int',tot?`<em class="up">${Math.round(rep/tot*100)}% come back</em>`:'')}${this.kc('card',avg,'Average spend','#7c3aed','money')}${this.kc('star',top?top.spent:0,'Top customer','#f59e0b','money',top?`<em>${esc(top.name)}</em>`:'')}</div>
+     ${L.length?`<div class="cust-top">${[...L].sort((a,b)=>b.spent-a.spent).slice(0,3).map((c,i)=>`<div class="ct" data-cu="${esc(c.k)}" style="animation-delay:${i*80}ms"><span class="ct-rank">${['🥇','🥈','🥉'][i]}</span>${this.initAv(c.name)}<b>${esc(c.name)}</b><small>${c.orders.length} orders · ${money(c.spent)}</small></div>`).join('')}</div>`:''}
+     <div class="dc"><div class="ft"><input type="search" data-fq placeholder="Search name, phone or email…" value="${esc(st.q)}"></div>
+     ${L.length?`<div class="dt-wrap"><table class="dt"><thead><tr>${this.sortTh(st,'name','Customer')}<th>Contact</th>${this.sortTh(st,'orders','Orders',1)}${this.sortTh(st,'spent','Spent',1)}${this.sortTh(st,'avg','Avg order',1)}${this.sortTh(st,'last','Last order')}<th>Tier</th></tr></thead><tbody>${L.slice(0,st.n).map(c=>{const t=tier(c);return `<tr class="clk" data-cu="${esc(c.k)}"><td><span class="cu">${this.initAv(c.name)}<b>${esc(c.name)}</b></span></td><td><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a><small>${esc(c.email||'')}</small></td><td class="r">${c.orders.length}</td><td class="r"><b>${money(c.spent)}</b></td><td class="r">${money(c.spent/c.orders.length)}</td><td>${esc(ago(c.last))}</td><td><span class="pill" style="--s:${t[1]}">${t[0]}</span></td></tr>`}).join('')}</tbody></table></div>`:this.noData(all.length?'No customers match.':'No customers yet — they appear after the first online order.')}</div></div>`;
+    const redraw=()=>{const y=main.scrollTop;this.drawCustomers(main,all,false);main.scrollTop=y};this.bindTbl(main,st,redraw);this.countUp(main,anim);
+    $$('[data-cu]',main).forEach(r=>r.onclick=e=>{if(e.target.closest('a'))return;const c=M[r.dataset.cu];this.modal(c.name,box=>{box.innerHTML=`<div class="om"><div class="cu-h">${this.initAv(c.name)}<div><b>${esc(c.name)}</b><small>Customer since ${new Date(c.first).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})}</small></div><a class="adm-btn sm" href="tel:${esc(c.phone)}">${icon('call')} Call</a>${c.email?`<a class="adm-btn sm" href="mailto:${esc(c.email)}">${icon('mail')} Email</a>`:''}</div>
+      <div class="dks">${this.kc('shopbag',c.orders.length,'Orders','#2563eb')}${this.kc('card',c.spent,'Total spent','#16a34a','money')}</div>
+      <table class="dt"><thead><tr><th>Date</th><th>Order</th><th>Items</th><th class="r">Total</th><th>Status</th></tr></thead><tbody>${c.orders.sort((a,b)=>b.date-a.date).map(o=>`<tr class="clk" data-oo="${esc(o.id)}"><td>${new Date(o.date).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}</td><td><b>${esc(o.id)}</b></td><td>${o.items.reduce((n,i)=>n+i.qty,0)}</td><td class="r">${money(o.total)}</td><td><span class="pill" style="--s:${this.SC[o.status]}">${this.SL[o.status]}</span></td></tr>`).join('')}</tbody></table></div>`;
+      $$('[data-oo]',box).forEach(t=>t.onclick=()=>{$('.sa-modal [data-mx]')&&$('.sa-modal [data-mx]').click();setTimeout(()=>this.orderModal(all.find(o=>o.id===t.dataset.oo),redraw),220)})})});
+    $('[data-csv]',main).onclick=()=>this.csv([['Name','Phone','Email','Orders','Spent','First order','Last order']].concat(L.map(c=>[c.name,c.phone,c.email,c.orders.length,c.spent.toFixed(2),new Date(c.first).toLocaleDateString('en-AU'),new Date(c.last).toLocaleDateString('en-AU')])),'customers');
+  },
+  /* ================= OFFERS ================= */
+  ofSt:{tab:'on'},
+  offersTab(main){const st=this.ofSt,R=[];C.shop.items.forEach((c,ci)=>(c.products||[]).forEach((p,pi)=>{if(p.offType)R.push({c,ci,p,pi,s:offerState(p)||'invalid'})}));
+    const by=s=>R.filter(r=>r.s===s),on=by('on'),avg=on.length?on.reduce((n,r)=>n+offPct(r.p),0)/on.length:0,L=R.filter(r=>st.tab==='all'||r.s===st.tab);
+    const priced=[];C.shop.items.forEach((c,ci)=>(c.products||[]).forEach((p,pi)=>{if(basePrice(p)>0)priced.push([ci,pi,c,p])}));
+    main.innerHTML=`<div class="dash"><div class="dash-top"><div><h3>Offers & specials</h3><p class="hint">Put any product on special — half price, % off, $ off or a special price — with optional start and end dates. Specials show with a badge on the website and in the home “Specials” section.</p></div></div>
+     <div class="dks">${this.kc('flame',on.length,'Live offers','#e11d2a')}${this.kc('calendar',by('scheduled').length,'Scheduled','#2563eb')}${this.kc('clock',by('expired').length,'Expired','#6b7280')}${this.kc('percent',Math.round(avg),'Average discount %','#f59e0b')}</div>
+     <div class="dgrid"><div class="dc span2"><div class="dc-h"><b>${icon('zap')} Quick offer</b><small>One product</small></div><div class="qo adm-grid2">
+       <div class="adm-f" style="grid-column:1/-1"><label>Product</label><select data-qo="prod">${C.shop.items.map((c,ci)=>{const ps=priced.filter(x=>x[0]===ci);return ps.length?`<optgroup label="${esc(c.title)}">${ps.map(([ci,pi,c,p])=>`<option value="${ci}:${pi}">${esc(p.name)} — ${esc(p.price)}${offerOn(p)?' (on offer)':''}</option>`).join('')}</optgroup>`:''}).join('')}</select></div>
+       <div class="adm-f"><label>Offer</label><select data-qo="type"><option value="half">Half price</option><option value="percent">Percent off</option><option value="amount">Dollars off</option><option value="price">Special price</option></select></div>
+       <div class="adm-f"><label>Value</label><input type="text" data-qo="val" placeholder="e.g. 20"></div>
+       <div class="adm-f"><label>Starts</label><input type="date" data-qo="from"></div><div class="adm-f"><label>Ends</label><input type="date" data-qo="to"></div>
+       <div class="adm-f"><label>Badge text (optional)</label><input type="text" data-qo="label" placeholder="e.g. HOT DEAL"></div>
+       <div class="adm-f qo-pv"><label>Preview</label><div data-qopv></div></div></div><button type="button" class="adm-btn pri" data-qo-go>${icon('tag')} Put on special</button></div>
+      <div class="dc"><div class="dc-h"><b>${icon('percent')} Category sale</b></div><div class="adm-f"><label>Category</label><select data-cs="cat">${C.shop.items.filter(c=>(c.products||[]).some(p=>basePrice(p)>0)).map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('')}</select></div><div class="adm-grid2"><div class="adm-f"><label>% off</label><input type="number" min="1" max="90" value="10" data-cs="pct"></div><div class="adm-f"><label>Ends</label><input type="date" data-cs="to"></div></div>
+       <div class="sa-btns"><button type="button" class="adm-btn pri sm" data-cs-go>${icon('zap')} Start sale</button><button type="button" class="adm-btn sm danger" data-cs-end>${icon('x')} End offers</button></div></div></div>
+     <div class="dc"><div class="act-filter">${[['on','Live',on.length],['scheduled','Scheduled',by('scheduled').length],['expired','Expired',by('expired').length],['all','All',R.length]].map(([k,l,n])=>`<button type="button" data-oft="${k}" class="${st.tab===k?'on':''}">${l} <em>${n}</em></button>`).join('')}</div>
+      ${L.length?`<div class="of-grid">${L.map((r,i)=>`<div class="of" style="--c:${esc(r.c.color||'#e11d2a')};animation-delay:${i*25}ms"><span class="of-rib ${r.s}">${esc(offerBadge(r.p))}</span><span class="sa-pv">${this.pvAdm(r.c,r.p)}</span><b>${esc(r.p.name)}</b><small>${esc(r.c.title)}</small><div class="of-pr"><s>${money(basePrice(r.p))}</s><b>${money(offerPrice(r.p))}</b><em>−${Math.round((1-offerPrice(r.p)/basePrice(r.p))*100)||0}%</em></div><small class="of-dt">${r.s==='on'?'● Live':r.s==='scheduled'?'Starts '+esc(r.p.offFrom):r.s==='expired'?'Ended '+esc(r.p.offTo):'Check value'}${r.p.offTo&&r.s==='on'?' · ends '+esc(r.p.offTo):''}</small><div class="of-a"><button type="button" class="adm-btn sm" data-ofe="${r.ci}:${r.pi}">${icon('edit')} Edit</button><button type="button" class="adm-btn sm danger" data-ofx="${r.ci}:${r.pi}">${icon('x')} End</button></div></div>`).join('')}</div>`:this.noData('No offers here yet — use Quick offer above.')}</div></div>`;
+    const qv=k=>$(`[data-qo="${k}"]`,main),pv=()=>{const [ci,pi]=qv('prod').value.split(':').map(Number),p=C.shop.items[ci].products[pi],t={...p,offType:qv('type').value,offVal:qv('val').value,offLabel:qv('label').value,offFrom:'',offTo:''};const np=offerPrice(t);$('[data-qopv]',main).innerHTML=`<span class="pr-sale"><s>${money(basePrice(p))}</s><b>${money(np)}</b></span> <span class="pill" style="--s:#e11d2a">${esc(offerBadge(t))}</span>`};
+    ['prod','type','val','label'].forEach(k=>qv(k).oninput=qv(k).onchange=pv);pv();
+    $('[data-qo-go]',main).onclick=()=>{const [ci,pi]=qv('prod').value.split(':').map(Number),p=C.shop.items[ci].products[pi],ty=qv('type').value,v=qv('val').value.trim();if(ty!=='half'&&!(num(v)>0))return toast('Enter an offer value.');
+      Object.assign(p,{offType:ty,offVal:v,offLabel:qv('label').value.trim(),offFrom:qv('from').value,offTo:qv('to').value});this.structural('offer',`Put ${p.name} on special (${offerBadge(p)})`);toast('Offer added — press Save changes to publish');this.refreshBadges();this.offersTab(main)};
+    $('[data-cs-go]',main).onclick=()=>{const c=C.shop.items.find(x=>x.id===$('[data-cs="cat"]',main).value),pct=Math.max(1,Math.min(90,+$('[data-cs="pct"]',main).value||0));let n=0;(c.products||[]).forEach(p=>{if(basePrice(p)>0){Object.assign(p,{offType:'percent',offVal:String(pct),offLabel:'',offFrom:todayIso(),offTo:$('[data-cs="to"]',main).value});n++}});this.structural('offer',`Started ${pct}% off sale on ${c.title} (${n} products)`);toast(`${n} products on sale`);this.refreshBadges();this.offersTab(main)};
+    $('[data-cs-end]',main).onclick=()=>{const c=C.shop.items.find(x=>x.id===$('[data-cs="cat"]',main).value);if(!confirm(`End all offers in ${c.title}?`))return;let n=0;(c.products||[]).forEach(p=>{if(p.offType){p.offType='';n++}});this.structural('offer',`Ended ${n} offers in ${c.title}`);this.refreshBadges();this.offersTab(main)};
+    $$('[data-oft]',main).forEach(b=>b.onclick=()=>{st.tab=b.dataset.oft;this.offersTab(main)});
+    $$('[data-ofe]',main).forEach(b=>b.onclick=()=>{const [ci,pi]=b.dataset.ofe.split(':').map(Number);this.editProduct(ci,pi,false,()=>{this.refreshBadges();this.offersTab(main)})});
+    $$('[data-ofx]',main).forEach(b=>b.onclick=()=>{const [ci,pi]=b.dataset.ofx.split(':').map(Number),p=C.shop.items[ci].products[pi];p.offType='';this.structural('offer',`Ended offer on ${p.name}`);this.refreshBadges();this.offersTab(main)});
+    this.countUp(main,true);
+  },
+  /* ================= ACTIVITY ================= */
+  activityTab(main){
+    const all=Activity.list(),f=FILTERS[this.actFilter]?FILTERS[this.actFilter][1]:null,q=this.actQuery.toLowerCase(),sod=+new Date(new Date().setHours(0,0,0,0));
+    const list=all.filter(e=>(!f||f.includes(e.type))&&(!q||(e.msg+' '+e.who).toLowerCase().includes(q)));
+    const tc={};all.filter(e=>e.t>=sod-6*864e5).forEach(e=>{const T=TYPES[e.type]||TYPES.edit;tc[T.l]=(tc[T.l]||[0,T.c]);tc[T.l][0]++});
+    const days=[];for(let i=13;i>=0;i--){const a=sod-i*864e5;days.push({d:new Date(a),n:all.filter(e=>e.t>=a&&e.t<a+864e5).length})}const mx=Math.max(1,...days.map(d=>d.n));
+    main.innerHTML=`<div class="dash"><div class="dash-top"><div><h3>Activity log</h3><p class="hint">Every order update, payment, product change, offer, finance entry, save and sign-in${FB.on?' — shared with all staff in live mode':' in this browser'}.</p></div><div class="sa-btns"><button class="adm-btn sm" data-csv>${icon('download')} CSV</button><button class="adm-btn sm danger" data-clear>${icon('trash')} Clear</button></div></div>
+     <div class="dks">${this.kc('activity',all.filter(e=>e.t>=sod).length,'Today','#0ea5e9')}${this.kc('calendar',all.filter(e=>e.t>=sod-6*864e5).length,'Last 7 days','#7c3aed')}${this.kc('kanban',all.filter(e=>['status','payment','order'].includes(e.type)).length,'Order updates','#f97316')}${this.kc('box',all.filter(e=>['product','offer'].includes(e.type)).length,'Catalogue changes','#2563eb')}</div>
+     <div class="dgrid"><div class="dc span2"><div class="dc-h"><b>${icon('chart')} Last 14 days</b></div><div class="heat">${days.map(d=>`<div title="${d.d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})}: ${d.n}"><i style="height:${Math.max(4,d.n/mx*100)}%"></i><small>${d.d.toLocaleDateString('en-AU',{weekday:'narrow'})}</small></div>`).join('')}</div></div>
+      <div class="dc"><div class="dc-h"><b>${icon('layers')} By type (7 days)</b></div>${Object.keys(tc).length?this.donut(Object.entries(tc).sort((a,b)=>b[1][0]-a[1][0]).slice(0,8).map(([l,[n,c]])=>[l,n,c]),0,'actions'):this.noData('No activity in the last 7 days.')}</div></div>
+     <div class="dc"><div class="act-filter">${Object.entries(FILTERS).map(([k,v])=>`<button type="button" data-f="${k}" class="${k===this.actFilter?'on':''}">${icon(v[2]||'activity')} ${esc(v[0])}</button>`).join('')}</div>
+     <div class="ft"><input type="search" placeholder="Search activity…" value="${esc(this.actQuery)}" data-aq></div>
+     ${this.actHTML(list.slice(0,300),true)}</div></div>`;
+    $$('[data-f]',main).forEach(b=>b.onclick=()=>{this.actFilter=b.dataset.f;this.activityTab(main)});
+    const inp=$('[data-aq]',main);inp.oninput=()=>{this.actQuery=inp.value;clearTimeout(this._aq);this._aq=setTimeout(()=>{this.activityTab(main);const i=$('[data-aq]',main);i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
+    $('[data-csv]',main).onclick=()=>{dl(new Blob([Activity.csv()],{type:'text/csv'}),'website-activity-'+todayIso()+'.csv');Activity.add('export','Exported the activity log')};
+    $('[data-clear]',main).onclick=()=>{if(!confirm('Clear the activity log in this browser?'))return;Activity.clear();Activity.add('settings','Cleared the activity log')};
+    this.bindDonuts(main,true,()=>{});this.countUp(main,true);
+  },
   /* ================= PAYMENTS ================= */
   pSt:{q:'',pstat:'',pay:'',range:'all',sort:'date',dir:-1,n:50},
   async paymentsTab(main){main.innerHTML='<p class="hint">Loading payments…</p>';let all;try{all=await this.loadOrders()}catch(e){main.innerHTML=`<p class="adm-err">${esc(e.message)}</p>`;return}this.drawPayments(main,all,true)},
@@ -617,7 +839,7 @@ const Admin={
     main.innerHTML=`<div class="dash${anim?'':' noanim'}"><div class="dash-top"><div><h3>Finance tracker</h3><p class="hint">Online orders are added automatically. Add your other income and expenses (stock, rent, wages…) to see your real profit.</p></div><div class="sa-btns">${this.rangeSel(st)}<button type="button" class="adm-btn sm" data-csv>${icon('download')} CSV</button><button type="button" class="adm-btn sm" data-fadd="expense">${icon('minus')} Expense</button><button type="button" class="adm-btn sm pri" data-fadd="income">${icon('plus')} Income</button></div></div>
      <div class="dks">${this.kc('trend',inc,'Income','#16a34a','money')}${this.kc('wallet',exp,'Expenses','#d7261e','money')}${this.kc('chart',inc-exp,'Profit','#2563eb','money',`<em class="${inc-exp>=0?'up':'down'}">${inc?Math.round((inc-exp)/inc*100)+'% margin':''}</em>`)}${this.kc('cart',onl,'Online shop sales','#f97316','money')}${this.kc('card',oc?onl/oc:0,'Mean order','#7c3aed','money')}${this.kc('database',inc/11,'GST in income (est.)','#475569','money')}</div>
      <div class="dgrid"><div class="dc span2 dc-fchart"><div class="dc-h"><b>${icon('chart')} Income vs expenses <small>last 6 months</small></b><span class="lg"><i style="background:#16a34a"></i>Income <i style="background:#d7261e"></i>Expenses <i style="background:#2563eb;border-radius:50%"></i>Profit</span></div>${this.finChart(M)}</div>
-      <div class="dc"><div class="dc-h"><b>${icon('wallet')} Expenses by category</b></div>${this.donut(Object.entries(ec).sort((x,y)=>y[1]-x[1]).map(([k,v],i)=>[k,v,ECOL[i%10]]),0,'',true)}</div>
+      <div class="dc"><div class="dc-h"><b>${icon('wallet')} Expenses by category</b></div>${Object.keys(ec).length?this.donut(Object.entries(ec).sort((x,y)=>y[1]-x[1]).map(([k,v],i)=>[k,v,ECOL[i%10]]),0,'',true):this.noData('No expenses in this period — add one with “− Expense”.')}</div>
       <div class="dc"><div class="dc-h"><b>${icon('trend')} Income by source</b></div>${this.hbars(Object.entries(ic).sort((x,y)=>y[1]-x[1]).map(([k,v],i)=>[k,v,['#16a34a','#0d9488','#2563eb','#7c3aed','#f59e0b','#db2777','#475569'][i%7]]))}</div>
       <div class="dc span2"><div class="dc-h"><b>${icon('database')} Profit & loss</b></div><ul class="fin">${Object.entries(ic).map(([k,v])=>`<li><span>${esc(k)}</span><b class="g">${money(v)}</b></li>`).join('')}<li class="tot"><span>Total income</span><b>${money(inc)}</b></li>${Object.entries(ec).map(([k,v])=>`<li><span>${esc(k)}</span><b class="m">− ${money(v)}</b></li>`).join('')}<li class="tot"><span>Total expenses</span><b>− ${money(exp)}</b></li><li class="tot"><span>Net profit</span><b style="color:${inc-exp>=0?'#16a34a':'#dc2626'}">${money(inc-exp)}</b></li></ul></div></div>
      <div class="dc"><div class="dc-h"><b>${icon('table')} Transactions</b><small>${T.length} in this period</small></div><div class="ft"><input type="search" data-fq placeholder="Search transactions…" value="${esc(st.q)}"><select data-ff="type"><option value="">Income & expenses</option><option value="income" ${st.type==='income'?'selected':''}>Income</option><option value="expense" ${st.type==='expense'?'selected':''}>Expenses</option></select></div>
@@ -627,7 +849,7 @@ const Admin={
     const svg=$('.dc-fchart svg',main);svg&&$$('[data-m]',svg).forEach(g=>{const m=M[g.dataset.m];g.onmousemove=e=>{$$('[data-m]',svg).forEach(x=>x.classList.toggle('on',x===g));this.tip(e,`<b>${m.lf}</b><span style="color:#86efac">Income ${money(m.i)}</span><span style="color:#fca5a5">Expenses ${money(m.e)}</span><span>Profit ${money(m.i-m.e)}</span>`)};g.onmouseleave=()=>{g.classList.remove('on');this.untip()}});
     $$('[data-fadd]',main).forEach(b=>b.onclick=()=>this.finEntry({type:b.dataset.fadd},()=>redraw(true)));
     $$('[data-fed]',main).forEach(b=>b.onclick=()=>this.finEntry(f.find(x=>x.id===b.dataset.fed),()=>redraw()));
-    $$('[data-fdel]',main).forEach(b=>b.onclick=async()=>{const e=f.find(x=>x.id===b.dataset.fdel);if(!e||!confirm(`Delete this ${e.type}: ${e.category} ${money(+e.amount)}?`))return;await this.finSave(e,true);f.splice(f.indexOf(e),1);Activity.add('remove',`Deleted ${e.type} ${e.category} ${money(+e.amount)}`);redraw()});
+    $$('[data-fdel]',main).forEach(b=>b.onclick=async()=>{const e=f.find(x=>x.id===b.dataset.fdel);if(!e||!confirm(`Delete this ${e.type}: ${e.category} ${money(+e.amount)}?`))return;await this.finSave(e,true);f.splice(f.indexOf(e),1);Activity.add('finance',`Deleted ${e.type} ${e.category} ${money(+e.amount)}`);redraw()});
     $('[data-csv]',main).onclick=()=>this.csv([['Date','Type','Category','Description','Method','Amount']].concat(T.map(r=>[r.date,r.type,r.category,r.desc||'',r.method||'',(r.type==='expense'?-1:1)*(+r.amount)])),'finance');
   },
   finChart(M){const max=Math.max(...M.map(m=>Math.max(m.i,m.e)),0);if(!max)return this.noData('No income or expenses yet.');
@@ -653,7 +875,7 @@ const Admin={
     const d=$('[data-mx].pri',m.ov);d&&d.remove();
     $('[data-fsave]',m.ov).onclick=async()=>{const err=$('[data-fe]',m.ov);x.amount=String(Math.round(parseFloat(x.amount)*100)/100);if(!(+x.amount>0))return err.textContent='Enter an amount above $0.';if(!x.category.trim())return err.textContent='Choose a category.';if(!x.date)return err.textContent='Choose a date.';
       try{await this.finSave(x)}catch(e){return err.textContent='Could not save: '+e.message}
-      const l=this._fin.f,i=l.findIndex(y=>y.id===x.id);if(i>-1)l[i]=x;else l.push(x);Activity.add(isNew?'add':'edit',`${isNew?'Added':'Updated'} ${x.type}: ${x.category} ${money(+x.amount)}`);toast(`${x.type==='income'?'Income':'Expense'} saved ✓`);m.close();after&&after()};
+      const l=this._fin.f,i=l.findIndex(y=>y.id===x.id);if(i>-1)l[i]=x;else l.push(x);Activity.add('finance',`${isNew?'Added':'Updated'} ${x.type}: ${x.category} ${money(+x.amount)}`);toast(`${x.type==='income'?'Income':'Expense'} saved ✓`);m.close();after&&after()};
   },
   noData(t){return `<div class="dc-empty">${icon('chart')}<span>${esc(t||'No sales in this period yet.')}</span></div>`},
   barChart(B,metric,type){
@@ -708,18 +930,6 @@ const Admin={
       h+=`<div class="act"><span class="ai" style="background:${T.c}">${icon(T.ico)}</span><div><b>${esc(T.l)}</b> · ${esc(e.msg)}<small>${esc(e.who||'')} · ${new Date(e.t).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'})} · ${esc(ago(e.t))}</small></div></div>`});
     return h+'</div>';
   },
-  activityTab(main){
-    const all=Activity.list(),f=FILTERS[this.actFilter][1],q=this.actQuery.toLowerCase();
-    const list=all.filter(e=>(!f||f.includes(e.type))&&(!q||(e.msg+' '+e.who).toLowerCase().includes(q)));
-    main.innerHTML=`<h3>Activity log</h3><p class="hint">Every edit, save, publish and sign-in is recorded here${FB.on?' and shared with all staff in live mode':' in this browser'}. ${all.length} entries.</p>
-    <div class="act-filter">${Object.entries(FILTERS).map(([k,v])=>`<button type="button" data-f="${k}" class="${k===this.actFilter?'on':''}">${esc(v[0])}</button>`).join('')}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input type="search" placeholder="Search activity…" value="${esc(this.actQuery)}" style="flex:1;min-width:180px"><button class="adm-btn" data-csv>${icon('download')} Export CSV</button><button class="adm-btn danger" data-clear>${icon('trash')} Clear</button></div>
-    ${this.actHTML(list.slice(0,300),true)}`;
-    $$('[data-f]',main).forEach(b=>b.onclick=()=>{this.actFilter=b.dataset.f;this.activityTab(main)});
-    const inp=$('input[type=search]',main);inp.oninput=()=>{this.actQuery=inp.value;clearTimeout(this._aq);this._aq=setTimeout(()=>{this.activityTab(main);const i=$('input[type=search]',main);i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
-    $('[data-csv]',main).onclick=()=>dl(new Blob([Activity.csv()],{type:'text/csv'}),'website-activity-'+todayIso()+'.csv');
-    $('[data-clear]',main).onclick=()=>{if(!confirm('Clear the activity log in this browser?'))return;Activity.clear();Activity.add('settings','Cleared the activity log')};
-  },
   field(f,obj){
     if(f.t==='group'){const fs=document.createElement('fieldset');fs.className='adm-group';fs.innerHTML=`<legend>${esc(f.l)}</legend>`;const g=document.createElement('div');g.className='adm-grid2';f.fields.forEach(x=>{const el=this.field(x,obj);if(['textarea','strings','image','list'].includes(x.t))el.style.gridColumn='1/-1';g.appendChild(el)});fs.appendChild(g);return fs}
     const wrap=document.createElement('div');wrap.className='adm-f';
@@ -764,7 +974,7 @@ const Admin={
         $('summary',det).addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const a=b.dataset.a;
           if(a==='up'&&i>0){[arr[i-1],arr[i]]=[arr[i],arr[i-1]];this.structural('move',`Moved "${nm(it)}" up in ${f.l}`);draw(i-1)}
           if(a==='down'&&i<arr.length-1){[arr[i+1],arr[i]]=[arr[i],arr[i+1]];this.structural('move',`Moved "${nm(it)}" down in ${f.l}`);draw(i+1)}
-          if(a==='dup'){if(f.max&&arr.length>=f.max)return toast(`Maximum ${f.max}.`);arr.splice(i+1,0,clone(it));this.structural('add',`Duplicated "${nm(it)}" in ${f.l}`);draw(i+1)}
+          if(a==='dup'){if(f.max&&arr.length>=f.max)return toast(`Maximum ${f.max}.`);arr.splice(i+1,0,clone(it));this.structural('product',`Duplicated "${nm(it)}" in ${f.l}`);draw(i+1)}
           if(a==='del'&&confirm(`Delete "${nm(it)}"?`)){arr.splice(i,1);this.structural('delete',`Deleted "${nm(it)}" from ${f.l}`);draw()}});
         list.appendChild(det);
       });

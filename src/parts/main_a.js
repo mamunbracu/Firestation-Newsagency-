@@ -38,6 +38,7 @@ function loadLocal(){
   return withDefaults(clone(BAKED));
 }
 C=loadLocal();
+(function(){const S=C.sections=C.sections||[];[['glance',0],['specials',1]].forEach(([id,i])=>{if(!S.some(s=>s.id===id))S.splice(i,0,{id,show:true})})})();
 (C.shop.items||[]).forEach(c=>{if(!c.id)c.id=slug(c.title)});
 const src=v=>!v?'':(String(v).startsWith('asset:')?(window.ASSETS&&ASSETS[v.slice(6)])||'':v);
 const isExt=h=>/^(https?:)?\/\//i.test(h||'');
