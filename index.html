@@ -2071,6 +2071,22 @@ html[data-theme*=dark] .pg-face,html[data-mode=dark] .pg-face{background:linear-
 .svp b{display:block;font-size:.86rem}.svp small{display:block;font-size:.76rem;color:var(--a-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
 .svp.err .svp-i{background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:0 8px 16px -6px #ef4444}
 @media (max-width:900px){.svp{top:64px;right:10px}}
+
+/* order board: no scrolling */
+.adm .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;overflow:visible;padding:2px}
+.adm .flow .fl-ar{display:none}
+.adm .fl-st{min-width:0;padding:10px 12px;gap:8px}.adm .fl-ic{width:34px;height:34px;flex:none}.adm .fl-st b{font-size:1.15rem}
+.adm .kb{grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;gap:10px;padding-bottom:0}
+.adm .kb-col{max-height:none;min-height:180px;min-width:0}
+.adm .kb-list{overflow:visible;padding:8px;gap:8px}
+.adm .kb-h{flex-wrap:wrap;row-gap:2px;padding:10px}.adm .kb-h small{margin-left:auto}
+.adm .kb-card{padding:9px 10px;min-width:0}
+.adm .kc-c{min-width:0}.adm .kc-c>span{min-width:0}.adm .kc-c b,.adm .kc-c small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm .kc-f{flex-wrap:wrap;row-gap:6px}
+@media (max-width:1600px) and (min-width:901px){.adm .kc-ty{display:none}.adm .kc-f{gap:4px}.adm .kc-pay{padding:4px 7px}.adm .kc-f>b{font-size:.88rem}}
+@media (max-width:1100px){.adm .kb{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.adm .kb{grid-template-columns:repeat(2,minmax(0,1fr))}.adm .flow{grid-template-columns:repeat(3,minmax(0,1fr))}.adm .kc-ty{display:grid}}
+@media (max-width:560px){.adm .kb{grid-template-columns:1fr}.adm .flow{grid-template-columns:repeat(2,minmax(0,1fr))}.adm .flow .fl-st:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
