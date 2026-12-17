@@ -663,7 +663,7 @@ const PAGES={shop:['Shop',rShop,'chips'],lotto:['Lotto',rLotto,'ticket'],drinks:
 const SECTIONS=HOME_BLOCKS;
 
 /* ---------------- router ---------------- */
-function routeParts(){let h=location.hash||'#/';if(h==='#admin'||h==='#')h=Router.cur||'#/';if(!h.startsWith('#/'))h='#/'+h.slice(1);return h.slice(2).split('?')[0].split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch(e){return x}})}
+function routeParts(){let h=location.hash||'#/';if(h.startsWith('#admin')||h==='#')h=Router.cur||'#/';if(!h.startsWith('#/'))h='#/'+h.slice(1);return h.slice(2).split('?')[0].split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch(e){return x}})}
 function navLabel(seg){const n=C.nav.find(x=>normHref(x.href)==='#/'+seg);return n?n.label:(PAGES[seg]||[seg])[0]}
 function resolve(){
   const p=routeParts();
@@ -931,7 +931,9 @@ function initCatTools(){
 }
 function onRoute(){
   let h=location.hash||'#/';
-  if(h==='#admin'){Admin.open();return}
+  if(h.startsWith('#admin')){const t=h.split('/')[1];if(Admin.root&&$('.adm-drawer',Admin.root)){if(t&&t!==Admin.tab)Admin.go(t)}else Admin.open(t);return}
+  if(Admin.root&&$('.adm-drawer',Admin.root)){Router.cur=h;Admin.close(true);return}
+  try{sessionStorage.setItem('fsn_front',h)}catch(e){}
   if(h==='#'){h='#/'}
   if(!h.startsWith('#/')){history.replaceState(null,'',normHref(h));h=normHref(h)}
   Router.pos[Router.cur]=scrollY;
@@ -972,8 +974,8 @@ function bindGlobal(){
   setInterval(tickClock,1000);setInterval(refreshStatus,30000);
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if((ls.get(LS_THEME)||C.brand.defaultTheme)==='auto')applyTheme()});
   addEventListener('hashchange',onRoute);
-  const h=location.hash;if(h&&h!=='#admin'&&!h.startsWith('#/'))history.replaceState(null,'',normHref(h));
-  Router.cur=location.hash&&location.hash!=='#admin'?location.hash:'#/';
+  const h=location.hash;if(h&&!h.startsWith('#admin')&&!h.startsWith('#/'))history.replaceState(null,'',normHref(h));
+  Router.cur=location.hash&&!location.hash.startsWith('#admin')?location.hash:(sessionStorage.getItem('fsn_front')||'#/');
   if(!Router.stack.length||Router.stack[Router.stack.length-1]!==Router.cur)Router.stack.push(Router.cur);
 }
 

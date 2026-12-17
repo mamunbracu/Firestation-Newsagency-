@@ -167,19 +167,30 @@ const Login3D={
   open(){
     if(this.el)return;
     const fbMode=FB.on,el=document.createElement('div');el.className='l3d';el.setAttribute('role','dialog');el.setAttribute('aria-label','Staff login');
+    const em=Admin.loginEmail();
     el.innerHTML=`<div class="l3d-canvas" aria-hidden="true"></div><div class="l3d-vignette"></div>
-      <button type="button" class="l3d-x" aria-label="Close staff login">${icon('x')}</button>
-      <div class="l3d-card">
-        <div class="l3d-brand"><span class="brand-mark">${logoHTML(C.brand).inner}</span><div><b>${esc(C.brand.logoLine1)}</b><small>${esc(C.brand.logoLine2)} · STAFF</small></div></div>
+      <button type="button" class="l3d-x" aria-label="Back to the website">${icon('left')}<span>Back to website</span></button>
+      <div class="l3d-side" aria-hidden="true"><div class="l3d-brand"><span class="brand-mark">${logoHTML(C.brand).inner}</span><div><b>${esc(C.brand.logoLine1)}</b><small>${esc(C.brand.logoLine2)}</small></div></div>
+        <h1>Admin centre</h1><p>Orders, offers, products and finance — all in one place.</p>
+        <ul>${[['kanban','Track every order live'],['tag','Run specials in seconds'],['wallet','See sales & profit']].map(([i,t])=>`<li><span>${icon(i)}</span>${t}</li>`).join('')}</ul></div>
+      <div class="l3d-card" data-tilt>
+        <div class="l3d-glow"></div>
         <div class="l3d-pane l3d-login">
-          <h2>Welcome back 👋</h2><p>${fbMode?'Sign in with your staff account to manage the website.':'Enter your staff PIN to manage the website.'}</p>
-          ${fbMode?`<form class="l3d-form" autocomplete="on"><label>Email<input type="email" name="email" required autocomplete="username"></label><label>Password<input type="password" name="pw" required autocomplete="current-password"></label><div class="l3d-err" role="alert"></div><button class="l3d-go" type="submit">${icon('lock')} Sign in</button></form>`
-          :`<div class="l3d-dots">${'<i></i>'.repeat(Math.max(4,Admin.pin().length))}</div><div class="l3d-err" role="alert"></div><div class="l3d-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" data-k="del" aria-label="Delete">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="ok" aria-label="Sign in">${icon('arrow')}</button></div><small class="l3d-hint">Tip: you can type the PIN on your keyboard</small>`}
+          <div class="l3d-lockic">${icon('lock')}</div>
+          <h2>Sign in</h2><p class="l3d-sub">Staff access to ${esc(C.brand.name)}</p>
+          <form class="l3d-form" autocomplete="on" novalidate>
+            <label class="l3d-f"><span>Email address</span><span class="l3d-in">${icon('mail')}<input type="email" name="email" required autocomplete="username" placeholder="you@example.com" value=""></span></label>
+            <label class="l3d-f"><span>Password</span><span class="l3d-in">${icon('lock')}<input type="password" name="pw" required autocomplete="current-password" placeholder="••••••••"><button type="button" class="l3d-eye" aria-label="Show password">${icon('eye')}</button></span><small class="l3d-caps" hidden>${icon('info')} Caps Lock is on</small></label>
+            <div class="l3d-row"><label class="l3d-rem"><input type="checkbox" name="rem"><i></i>Keep me signed in</label><button type="button" class="l3d-forgot">Forgot password?</button></div>
+            <div class="l3d-err" role="alert"></div>
+            <button class="l3d-go" type="submit"><span>Sign in</span>${icon('arrow')}</button>
+          </form>
+          <p class="l3d-sec">${icon('shield')} Secure staff area</p>
         </div>
         <div class="l3d-pane l3d-load" hidden>
           <div class="l3d-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle cx="60" cy="60" r="52" class="fg" pathLength="100"/></svg><div><b data-pct>0%</b><small data-left></small></div></div>
           <h2 data-step>Verifying credentials…</h2>
-          <ul class="l3d-steps">${['Verifying credentials','Loading website content','Syncing activity & notifications','Preparing editor tools','Opening your dashboard'].map(s=>`<li>${icon('check')}<span>${s}</span></li>`).join('')}</ul>
+          <ul class="l3d-steps">${['Verifying credentials','Loading website content','Syncing orders & activity','Opening your dashboard'].map(s=>`<li>${icon('check')}<span>${s}</span></li>`).join('')}</ul>
           <div class="l3d-bar"><i></i></div>
         </div>
       </div>`;
@@ -188,15 +199,23 @@ const Login3D={
     this.startThree();
     $('.l3d-x',el).onclick=()=>this.close();
     this.kd=e=>{if(e.key==='Escape'&&!this.loading)this.close()};addEventListener('keydown',this.kd);
-    const err=$('.l3d-err',el),card=$('.l3d-card',el);
-    const fail=msg=>{err.textContent=msg;card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');this.three&&this.three.pulse('#ef4444')};
-    if(fbMode){const f=$('.l3d-form',el);setTimeout(()=>f.email.focus(),400);f.onsubmit=async e=>{e.preventDefault();err.textContent='';try{await FB.auth.signInWithEmailAndPassword(f.email.value.trim(),f.pw.value);this.success()}catch(x){fail(x.message.replace('Firebase: ',''))}};return}
-    let val='';const dots=$$('.l3d-dots i',el),pinLen=Admin.pin().length;
-    const paint=()=>dots.forEach((d,k)=>d.classList.toggle('on',k<val.length));
-    const tryPin=()=>{if(val===Admin.pin()){sessionStorage.setItem(SS_AUTH,'1');this.success()}else{fail('Wrong PIN — try again.');val='';setTimeout(paint,200)}};
-    const key=k=>{if(this.loading)return;err.textContent='';if(k==='del')val=val.slice(0,-1);else if(k==='ok'){tryPin();return}else if(val.length<12){val+=k;this.three&&this.three.pulse()}paint();if(val.length===pinLen&&val===Admin.pin())tryPin()};
-    $$('.l3d-pad button',el).forEach(b=>b.onclick=()=>key(b.dataset.k));
-    this.kp=e=>{if(!this.el)return;if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter'){e.preventDefault();key('ok')}};addEventListener('keydown',this.kp);
+    const err=$('.l3d-err',el),card=$('.l3d-card',el),f=$('.l3d-form',el),go=$('.l3d-go',el);
+    // interactive 3D tilt
+    const tilt=e=>{if(this.loading||innerWidth<700)return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform=`perspective(1200px) rotateY(${x*7}deg) rotateX(${-y*7}deg)`;card.style.setProperty('--gx',(x+.5)*100+'%');card.style.setProperty('--gy',(y+.5)*100+'%')};
+    card.addEventListener('pointermove',tilt);card.addEventListener('pointerleave',()=>card.style.transform='');
+    const fail=msg=>{err.textContent=msg;card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');this.three&&this.three.pulse('#ef4444');go.classList.remove('busy')};
+    $('.l3d-eye',el).onclick=()=>{const p=f.pw,s=p.type==='password';p.type=s?'text':'password';$('.l3d-eye',el).innerHTML=icon(s?'x':'eye');$('.l3d-eye',el).setAttribute('aria-label',s?'Hide password':'Show password');p.focus()};
+    const caps=$('.l3d-caps',el);f.pw.addEventListener('keyup',e=>{caps.hidden=!(e.getModifierState&&e.getModifierState('CapsLock'))});
+    [f.email,f.pw].forEach(i=>{i.addEventListener('input',()=>{err.textContent='';this.three&&this.three.pulse()});i.addEventListener('focus',()=>i.closest('.l3d-f').classList.add('on'));i.addEventListener('blur',()=>i.closest('.l3d-f').classList.toggle('on',!!i.value))});
+    $('.l3d-forgot',el).onclick=()=>{err.textContent='';err.classList.add('info');err.textContent=fbMode?'Ask the store owner to reset your staff account in Firebase.':'Ask the store owner — the password can be changed in Admin → Data & publish.';setTimeout(()=>err.classList.remove('info'),5000)};
+    setTimeout(()=>f.email.focus(),450);
+    f.onsubmit=async e=>{e.preventDefault();err.textContent='';const mail=f.email.value.trim(),pw=f.pw.value;
+      if(!/^\S+@\S+\.\S+$/.test(mail))return fail('Enter a valid email address.');if(!pw)return fail('Enter your password.');
+      go.classList.add('busy');
+      if(fbMode){try{await FB.auth.signInWithEmailAndPassword(mail,pw);this.success()}catch(x){fail(x.message.replace('Firebase: ',''))}return}
+      await new Promise(r=>setTimeout(r,450));
+      if(mail.toLowerCase()===Admin.loginEmail().toLowerCase()&&pw===Admin.pin()){sessionStorage.setItem(SS_AUTH,'1');if(f.rem.checked)ls.set(LS_REMEMBER,'1');this.success()}
+      else fail('That email or password is not right. Please try again.')};
   },
   success(){
     this.loading=true;const el=this.el,secs=this.secs();Admin.authed=true;
@@ -204,11 +223,11 @@ const Login3D={
     $('.l3d-login',el).hidden=true;const L=$('.l3d-load',el);L.hidden=false;el.classList.add('loading');
     this.three&&this.three.unlock();
     const fg=$('.fg',L),pct=$('[data-pct]',L),left=$('[data-left]',L),step=$('[data-step]',L),items=$$('.l3d-steps li',L),bar=$('.l3d-bar i',L);
-    const names=['Verifying credentials…','Loading website content…','Syncing activity & notifications…','Preparing editor tools…','Opening your dashboard…'];
+    const names=['Verifying credentials…','Loading website content…','Syncing orders & activity…','Opening your dashboard…'];
     const t0=performance.now(),dur=Math.max(.6,secs)*1000;
     const loop=t=>{if(!this.el)return;const p=Math.min(1,(t-t0)/dur),e=p,v=Math.round(e*100);
       fg.style.strokeDashoffset=100-v;pct.textContent=v+'%';bar.style.width=v+'%';left.textContent=p<1?Math.ceil((dur-(t-t0))/1000)+'s left':'Ready';
-      const si=Math.min(4,Math.floor(e*5));step.textContent=names[si];items.forEach((li,i)=>{li.classList.toggle('done',i<si||p>=1);li.classList.toggle('now',i===si&&p<1)});
+      const si=Math.min(3,Math.floor(e*4));step.textContent=names[si];items.forEach((li,i)=>{li.classList.toggle('done',i<si||p>=1);li.classList.toggle('now',i===si&&p<1)});
       this.three&&this.three.progress(e);
       if(p<1)requestAnimationFrame(loop);else setTimeout(()=>this.finish(),150)};
     requestAnimationFrame(loop);
@@ -217,7 +236,7 @@ const Login3D={
   close(keep){
     const el=this.el;if(!el)return;this.el=null;removeEventListener('keydown',this.kd);removeEventListener('keydown',this.kp);
     el.classList.remove('show');setTimeout(()=>{this.three&&this.three.dispose();this.three=null;el.remove();if(!$('.adm-drawer'))document.body.classList.remove('lock')},450);
-    if(!keep&&location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search+'#/');
+    if(!keep&&location.hash.startsWith('#admin'))history.replaceState(null,'',location.pathname+location.search+(Router.cur||'#/'));
   },
   startThree(){
     const host=$('.l3d-canvas',this.el);if(!window.THREE||reduceMotion){host.classList.add('flat');return}
@@ -251,7 +270,7 @@ const Login3D={
     const pm=new T.PointsMaterial({size:.09,color:0xffffff,transparent:true,opacity:.75,depthWrite:false});const pts=new T.Points(g,pm);sc.add(pts);
     let mx=0,my=0,tx=0,ty=0,alive=true,unlocked=0,prog=0,pulse=0,pulseCol=A.clone();
     const mv=e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5};addEventListener('pointermove',mv);
-    const rs=()=>{const w=host.clientWidth,h=host.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();lock.position.x=w>900?3.6:0;lock.position.y=w>900?0:2.6;lock.scale.setScalar(w>900?1:.62)};rs();addEventListener('resize',rs);
+    const rs=()=>{const w=host.clientWidth,h=host.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();lock.position.x=w>900?-4.4:0;lock.position.y=w>900?1.6:3.2;lock.scale.setScalar(w>900?1:.55)};rs();addEventListener('resize',rs);
     const t0=performance.now();
     const loop=t=>{if(!alive)return;requestAnimationFrame(loop);const s=(t-t0)/1000;mx+=(tx-mx)*.05;my+=(ty-my)*.05;
       lock.rotation.y=Math.sin(s*.6)*.45+mx*.8+prog*Math.PI*4;lock.rotation.x=my*.4+Math.sin(s*.8)*.05;lock.position.z=prog*3;
@@ -272,11 +291,12 @@ const Login3D={
 const Admin={
   root:null,tab:'overview',dirty:false,pending:{},snapshot:null,actFilter:'all',actQuery:'',
   who(){const n=Profile.get().name;return FB.on&&FB.user?`${n} (${FB.user.email})`:n},
-  isAuthed(){return FB.on?!!FB.user:sessionStorage.getItem(SS_AUTH)==='1'},
+  isAuthed(){return FB.on?!!FB.user:(sessionStorage.getItem(SS_AUTH)==='1'||ls.get(LS_REMEMBER)==='1')},
+  loginEmail(){return ls.get(LS_LOGIN_EMAIL)||C.contact.email||'info@firestationnewsagency.com.au'},
   pin(){return ls.get(LS_PIN)||DEFAULT_PIN},
-  open(){if(this.root&&$('.adm-drawer',this.root))return;if(this.isAuthed()&&!FB.on)Transit.run('Opening admin centre',()=>this.mount());else this.mount()},
+  open(tab,direct){if(tab&&TABS.some(t=>t.id===tab))this.tab=tab;if(this.root&&$('.adm-drawer',this.root))return;if(this.isAuthed()&&!FB.on&&!direct)Transit.run('Opening admin centre',()=>this.mount());else this.mount()},
   close(force){if(!this.root||!$('.adm-drawer',this.root))return;this.flushSave();this.flushEdits();clearInterval(this._clk);clearInterval(this._dashTimer);
-    const done=()=>{document.body.classList.remove('adm-full','lock');this.root.innerHTML='';$$('.ax-pop,.dtip').forEach(x=>x.remove());if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search+'#'+(Router.cur||'/').replace(/^#/,''));renderPage();scrollTo(0,0)};
+    const done=()=>{document.body.classList.remove('adm-full','lock');this.root.innerHTML='';$$('.ax-pop,.dtip').forEach(x=>x.remove());if(location.hash.startsWith('#admin'))history.replaceState(null,'',location.pathname+location.search+(Router.cur||'#/'));renderPage();scrollTo(0,0)};
     if(force===true&&!this.authed)return done();Transit.run('Back to the website',done)},
   fab(){$$('.adm-fab').forEach(f=>f.remove())},
   async mount(){
@@ -289,7 +309,7 @@ const Admin={
     if(!this.snapshot)this.snapshot=clone(C);
     this.authed?this.renderPanel(d):this.renderLogin(d);
     document.body.classList.add('adm-full','lock');scrollTo(0,0);
-    ov.classList.add('show');d.classList.add('show');
+    ov.classList.add('show');d.classList.add('show');this.setHash();
   },
   authChanged(){if(!this.root)return;const d=$('.adm-drawer',this.root);if(!d)return;const a=this.isAuthed();if(a!==this.authed){this.authed=a;if(a){Activity.add('login',`${this.who()} signed in`);this.renderPanel(d)}else this.renderLogin(d)}},
   renderLogin(d){
@@ -384,7 +404,7 @@ const Admin={
   mePop(a){const P=Profile.get();this.pop(a,`<div class="me-h">${Profile.avatar('lg')}<span><b>${esc(P.name)}</b><small>${esc(P.role)}</small><small>${esc(this.who())}</small></span></div>
     <button type="button" data-g="profile">${icon('user')} My profile</button><button type="button" data-g="activity">${icon('activity')} My activity</button><button type="button" data-g="data">${icon('shield')} PIN & security</button><button type="button" data-g="site">${icon('settings')} Site settings</button><hr><button type="button" data-so class="dz">${icon('logout')} Sign out</button>`,p=>{
     $$('[data-g]',p).forEach(b=>b.onclick=()=>{p.remove();this.go(b.dataset.g)});$('[data-so]',p).onclick=()=>{p.remove();this.signOut()}})},
-  async signOut(){await this.flushSave();Activity.add('logout',`${this.who()} signed out`);this.dirty=false;sessionStorage.removeItem(SS_AUTH);if(FB.on&&FB.user)await FB.auth.signOut();this.authed=false;this.close(true)},
+  async signOut(){await this.flushSave();ls.set(LS_REMEMBER,'0');Activity.add('logout',`${this.who()} signed out`);this.dirty=false;sessionStorage.removeItem(SS_AUTH);if(FB.on&&FB.user)await FB.auth.signOut();this.authed=false;this.close(true)},
   profileTab(main){const P=Profile.get();
     main.innerHTML=`<h3>My profile</h3><p class="hint">How you appear in the admin centre and the activity log on this device.</p>
      <div class="pf"><div class="pf-card"><div class="pf-av" data-pfav>${Profile.avatar('xl')}</div><b data-pfn>${esc(P.name)}</b><small>${esc(P.role)}</small><label class="adm-btn sm">${icon('upload')} Upload photo<input type="file" accept="image/*" hidden data-pfu></label>${P.avatar?`<button type="button" class="adm-btn sm danger" data-pfr>${icon('trash')} Remove photo</button>`:''}</div>
@@ -620,7 +640,8 @@ const Admin={
   quickEdit(id,prod){const i=C.shop.items.findIndex(x=>x.id===id);if(i<0)return;this.tab='shop';this.shopCat=i;this.open();setTimeout(()=>{this.renderTab();if(prod!=null&&prod!=='')this.editProduct(i,+prod)},300)},
   /* ================= navigation helpers ================= */
   navKey(id){const t=TABS.find(x=>x.id===id);return t&&t.site?'site':id},
-  go(id){this.flushEdits();this.tab=id;$$('.ax-pop').forEach(p=>p.remove());const k=this.navKey(id);$$('.adm-tabs button',this.root).forEach(x=>x.classList.toggle('on',x.dataset.tab===k));const ax=$('.ax',this.root);ax&&ax.classList.remove('menu-open');this.renderTab();const m=$('.adm-main',this.root);m&&(m.scrollTop=0)},
+  setHash(){const h='#admin/'+this.tab;if(location.hash===h)return;if(location.hash.startsWith('#admin'))history.replaceState(null,'',h);else history.pushState(null,'',h)},
+  go(id){this.flushEdits();this.tab=id;this.setHash();$$('.ax-pop').forEach(p=>p.remove());const k=this.navKey(id);$$('.adm-tabs button',this.root).forEach(x=>x.classList.toggle('on',x.dataset.tab===k));const ax=$('.ax',this.root);ax&&ax.classList.remove('menu-open');this.renderTab();const m=$('.adm-main',this.root);m&&(m.scrollTop=0)},
   siteTab(main){
     const S=TABS.filter(t=>t.site);
     main.innerHTML=`<div class="sa"><div><h3>Site settings</h3><p class="hint">Everything visitors see on the website. Tap a section to edit it — every change saves automatically.</p></div>
@@ -1031,7 +1052,7 @@ const Admin={
       <p class="hint" style="margin-top:0">Content size: ${(size/1024).toFixed(0)} KB</p><div class="adm-meter"><i style="width:${pct}%;background:${pct>80?'#dc2626':'#16a34a'}"></i></div><small style="color:#8a837a">Keep under 1 MB for live mode — image links keep it small.</small>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button type="button" class="adm-btn" data-exp>${icon('download')} Export content (.json)</button><label class="adm-btn">${icon('upload')} Import content<input type="file" accept="application/json,.json" hidden data-imp></label><button type="button" class="adm-btn danger" data-reset>Reset to original content</button></div>
     </fieldset>
-    ${FB.on?'':`<fieldset class="adm-group"><legend>Staff PIN</legend><div class="adm-grid2"><div class="adm-f"><label>New PIN (numbers, 4–8 digits)</label><input type="password" inputmode="numeric" data-pin></div><div class="adm-f"><label>Repeat new PIN</label><input type="password" inputmode="numeric" data-pin2></div></div><button type="button" class="adm-btn" data-setpin>${icon('lock')} Change PIN</button><div class="adm-f" style="margin-top:14px"><label>Login loading screen (seconds)</label><input type="number" min="1" max="10" step="0.5" data-loadsecs value="${Login3D.secs()}"><small>How long the 3D loader shows after a correct PIN. Default 30.</small></div><small style="color:#8a837a;display:block;margin:8px 0 12px">The PIN locks the editor in this browser. For individual staff accounts, use live mode below.</small></fieldset>`}
+    ${FB.on?'':`<fieldset class="adm-group"><legend>Staff login</legend><div class="adm-grid2"><div class="adm-f" style="grid-column:1/-1"><label>Login email</label><input type="email" data-lem value="${esc(this.loginEmail())}"></div><div class="adm-f"><label>New password (at least 4 characters)</label><input type="password" data-pin autocomplete="new-password"></div><div class="adm-f"><label>Repeat new password</label><input type="password" data-pin2 autocomplete="new-password"></div></div><button type="button" class="adm-btn" data-setpin>${icon('lock')} Update login</button><div class="adm-f" style="margin-top:14px"><label>Login loading screen (seconds)</label><input type="number" min="1" max="10" step="0.5" data-loadsecs value="${Login3D.secs()}"><small>How long the 3D loader shows after signing in. Default 2.</small></div><small style="color:#8a837a;display:block;margin:8px 0 12px">This login protects the editor in this browser. For individual staff accounts on every device, use live mode (Firebase) below.</small></fieldset>`}
     <fieldset class="adm-group"><legend>Live mode (Firebase)</legend>
       <p class="hint" style="margin-top:0">Optional. With a free Firebase project, edits go live instantly, staff sign in with email + password, and the activity log and notifications are shared between all staff.</p>
       <ol style="font-size:.86rem;padding-left:18px;margin:0 0 10px"><li>Create a project at console.firebase.google.com and add a Web app.</li><li>Turn on <b>Authentication → Email/Password</b> and add each staff member.</li><li>Create a <b>Firestore database</b> and paste these rules:</li></ol>
@@ -1063,7 +1084,7 @@ service cloud.firestore {
     $('[data-imp]',w).onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(!d.brand||!d.hero)throw 0;C=withDefaults(merge(clone(BAKED),d));this.structural('import',`Imported content from ${file.name}`);this.renderTab()}catch(x){toast('That file is not a valid content export.')}};
     $('[data-reset]',w).onclick=()=>{if(!confirm('Reset ALL content to the original version? This saves straight away.'))return;C=withDefaults(clone(BAKED));this.structural('reset','Reset all content to the original version');this.renderTab()};
     const ldi=$('[data-loadsecs]',w);if(ldi)ldi.onchange=()=>{const v=Math.max(1,Math.min(10,parseFloat(ldi.value)||2.5));ldi.value=v;ls.set(LS_LOADSECS,String(v));Activity.add('settings',`Set the login loading screen to ${v} seconds`)};
-    const sp=$('[data-setpin]',w);if(sp)sp.onclick=()=>{const v=$('[data-pin]',w).value,v2=$('[data-pin2]',w).value;if(!/^\d{4,8}$/.test(v))return toast('PIN must be 4–8 digits.');if(v!==v2)return toast('The two PINs do not match.');ls.set(LS_PIN,v);$('[data-pin]',w).value=$('[data-pin2]',w).value='';Activity.add('settings','Changed the staff PIN');toast('PIN changed for this browser ✓')};
+    const sp=$('[data-setpin]',w);if(sp)sp.onclick=()=>{const em=$('[data-lem]',w).value.trim(),v=$('[data-pin]',w).value,v2=$('[data-pin2]',w).value;if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter a valid email address.');if(v||v2){if(v.length<4)return toast('Password must be at least 4 characters.');if(v!==v2)return toast('The two passwords do not match.');ls.set(LS_PIN,v)}ls.set(LS_LOGIN_EMAIL,em);$('[data-pin]',w).value=$('[data-pin2]',w).value='';Activity.add('settings','Updated the staff login');this.savedPop('Staff login updated')};
     $('[data-fbsave]',w).onclick=async()=>{let cfg;try{const raw=$('[data-fbcfg]',w).value.trim().replace(/^[^{]*/,'').replace(/[^}]*$/,'');cfg=Function('"use strict";return ('+raw+')')();if(!cfg.apiKey||!cfg.projectId)throw 0}catch(x){return toast('Paste the config object that contains apiKey and projectId.',4000)}
       ls.set(LS_FB,JSON.stringify(cfg));toast('Connecting…');try{await fbInit();Activity.add('settings','Connected Firebase live mode');sessionStorage.removeItem(SS_AUTH);this.authed=false;this.renderLogin($('.adm-drawer',this.root))}catch(e){toast('Could not connect: '+e.message,5000)}};
     const off=$('[data-fboff]',w);if(off)off.onclick=()=>{if(!confirm('Disconnect Firebase in this browser?'))return;ls.del(LS_FB);location.reload()};
@@ -1101,12 +1122,12 @@ function downloadSite(bake){
 /* ---------------- boot ---------------- */
 bindGlobal();
 renderAll();
-if(location.hash!=='#admin')scrollTo(0,0);
+if(!location.hash.startsWith('#admin'))scrollTo(0,0);
 fbLoad();
 const hideLoader=()=>$('#loader').classList.add('done');
 if(document.readyState==='complete')setTimeout(hideLoader,500);else addEventListener('load',()=>setTimeout(hideLoader,350));
 setTimeout(hideLoader,2500);
 Admin.root=$('#admin-root');
-if(location.hash==='#admin')setTimeout(()=>Admin.open(),600);else if(sessionStorage.getItem(SS_AUTH)==='1')Admin.fab();
+if(location.hash.startsWith('#admin'))setTimeout(()=>Admin.open(location.hash.split('/')[1],true),300);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>initCans());
 })();
