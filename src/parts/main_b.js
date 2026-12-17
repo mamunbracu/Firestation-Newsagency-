@@ -288,7 +288,7 @@ function rHours(){
   return `<section id="hours" class="sec"><div class="wrap">${head(h,headArt('clock'))}
    <div class="hrs-grid">
     <div class="hrs-left rv">
-      <div class="hours-top"><div class="clock"><span class="face"><i class="hh"></i><i class="mm"></i><i class="ss"></i></span><div><b data-clock>--:--</b><small>${esc(n.day)} · Sydney time</small></div></div></div>
+      <div class="hours-top"><div class="clock"><span class="face"><i class="ck-h"></i><i class="ck-m"></i><i class="ck-s"></i></span><div><b data-clock>--:--</b><small>${esc(n.day)} · Sydney time</small></div></div></div>
       ${cdHTML()}
       <div class="wk-card"><h3>${icon('calendar')} This week</h3><ul class="wk-list" id="week">${rows}</ul></div>
     </div>
@@ -774,7 +774,7 @@ function tickClock(){
   tickCountdown();
   const n=sydParts();
   $$('[data-clock]').forEach(el=>{const h=n.h%12||12;el.textContent=`${h}:${pad2(n.mi)} ${n.h>=12?'pm':'am'}`});
-  $$('.clock .face').forEach(f=>{$('.hh',f).style.transform=`rotate(${(n.h%12)*30+n.mi/2}deg)`;$('.mm',f).style.transform=`rotate(${n.mi*6}deg)`;$('.ss',f).style.transform=`rotate(${n.s*6}deg)`});
+  $$('.clock .face').forEach(f=>{$('.ck-h',f).style.transform=`rotate(${(n.h%12)*30+n.mi/2}deg)`;$('.ck-m',f).style.transform=`rotate(${n.mi*6}deg)`;$('.ck-s',f).style.transform=`rotate(${n.s*6}deg)`});
 }
 function refreshStatus(){const s=openStatus();$$('[data-status]').forEach(el=>el.innerHTML=`<i class="dot ${s.open?'':'closed'}"></i>${esc(s.text)}`);$$('[data-status-text]').forEach(el=>el.textContent=s.text);$$('.ring-prog').forEach(el=>el.style.setProperty('--p',todayProgress()))}
 

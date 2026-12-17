@@ -495,7 +495,7 @@ html[data-theme=dark] .sister{background:var(--surface-2);border:1px solid var(-
 .clock{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 18px;box-shadow:var(--card-shadow)}
 .clock .face{width:48px;height:48px;border-radius:50%;border:3px solid var(--text);position:relative;flex:none}
 .clock .face i{position:absolute;left:50%;bottom:50%;width:3px;margin-left:-1.5px;background:var(--text);border-radius:3px;transform-origin:50% 100%}
-.clock .face .hh{height:13px}.clock .face .mm{height:18px;width:2px;margin-left:-1px}.clock .face .ss{height:19px;width:1px;background:var(--red)}
+.clock .face .ck-h{height:13px}.clock .face .ck-m{height:18px;width:2px;margin-left:-1px}.clock .face .ck-s{height:19px;width:1px;background:var(--red)}
 .clock .face::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--red)}
 .clock b{display:block;font-family:var(--display);font-size:1.3rem;line-height:1}
 .clock small{color:var(--muted);font-size:.8rem}
@@ -2352,6 +2352,10 @@ html[data-theme*=dark] .pg-face,html[data-mode=dark] .pg-face{background:linear-
 [data-adark="1"] .sh-card{box-shadow:0 10px 24px -20px #000}
 @media (max-width:700px){.sh-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sh-card{padding:12px;gap:9px;border-radius:18px}.sh-ic{width:42px;height:42px;border-radius:13px}.sh-ic svg{width:20px;height:20px}.sh-tx b{font-size:.9rem}.sh-ft em{display:none}.sh-ft{justify-content:flex-end}}
 @media (prefers-reduced-motion:reduce){.sh-card,.sh-ic{animation:none}}
+/* tighter gap under the breadcrumb bar */
+.crumbs-bar+.sec,.crumbs-bar+section{padding-top:34px}
+.crumbs-bar+.sec>.blob{display:none}
+@media (max-width:700px){.crumbs-bar+.sec,.crumbs-bar+section{padding-top:22px}}
 </style>
 </head>
 <body>
@@ -3067,7 +3071,7 @@ function rHours(){
   return `<section id="hours" class="sec"><div class="wrap">${head(h,headArt('clock'))}
    <div class="hrs-grid">
     <div class="hrs-left rv">
-      <div class="hours-top"><div class="clock"><span class="face"><i class="hh"></i><i class="mm"></i><i class="ss"></i></span><div><b data-clock>--:--</b><small>${esc(n.day)} · Sydney time</small></div></div></div>
+      <div class="hours-top"><div class="clock"><span class="face"><i class="ck-h"></i><i class="ck-m"></i><i class="ck-s"></i></span><div><b data-clock>--:--</b><small>${esc(n.day)} · Sydney time</small></div></div></div>
       ${cdHTML()}
       <div class="wk-card"><h3>${icon('calendar')} This week</h3><ul class="wk-list" id="week">${rows}</ul></div>
     </div>
@@ -3553,7 +3557,7 @@ function tickClock(){
   tickCountdown();
   const n=sydParts();
   $$('[data-clock]').forEach(el=>{const h=n.h%12||12;el.textContent=`${h}:${pad2(n.mi)} ${n.h>=12?'pm':'am'}`});
-  $$('.clock .face').forEach(f=>{$('.hh',f).style.transform=`rotate(${(n.h%12)*30+n.mi/2}deg)`;$('.mm',f).style.transform=`rotate(${n.mi*6}deg)`;$('.ss',f).style.transform=`rotate(${n.s*6}deg)`});
+  $$('.clock .face').forEach(f=>{$('.ck-h',f).style.transform=`rotate(${(n.h%12)*30+n.mi/2}deg)`;$('.ck-m',f).style.transform=`rotate(${n.mi*6}deg)`;$('.ck-s',f).style.transform=`rotate(${n.s*6}deg)`});
 }
 function refreshStatus(){const s=openStatus();$$('[data-status]').forEach(el=>el.innerHTML=`<i class="dot ${s.open?'':'closed'}"></i>${esc(s.text)}`);$$('[data-status-text]').forEach(el=>el.textContent=s.text);$$('.ring-prog').forEach(el=>el.style.setProperty('--p',todayProgress()))}
 
