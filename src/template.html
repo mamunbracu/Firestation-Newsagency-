@@ -2230,6 +2230,39 @@ html[data-theme*=dark] .pg-face,html[data-mode=dark] .pg-face{background:linear-
 .pw-form{min-width:0}.lab-f{min-width:0}.lab-f>input,.lab-g input{width:100%;min-width:0;box-sizing:border-box}.lab-g input{padding:7px 8px!important;font-size:.84rem!important;text-transform:none}
 .lab-a{display:flex;flex-direction:column;gap:4px}.lab-a .ib{margin:0}.lab-a .ib:disabled{opacity:.25}
 @media (max-width:560px){.lab-g{grid-template-columns:1fr 1fr}.lab-r{grid-template-columns:minmax(0,1fr) auto}.lab-no{display:none}}
+
+/* ===== shift sheet ===== */
+.ss{background:var(--a-bg);border:1px solid var(--a-line);border-radius:22px;padding:20px;box-shadow:0 20px 40px -30px rgba(0,0,0,.4)}
+.ss-title{text-align:center;font-family:var(--display);font-weight:800;font-size:1.25rem;letter-spacing:.04em;padding:12px;border-radius:14px;background:var(--grad);color:#fff;box-shadow:0 12px 24px -14px var(--ac)}
+.ss-head{display:grid;grid-template-columns:1.3fr 1fr .8fr 1.4fr;gap:10px;margin:12px 0 18px}
+.ss-head label{display:flex;flex-direction:column;gap:4px;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--a-muted)}
+.ss-head label:last-child{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}.ss-head label:last-child>input{flex:1;min-width:90px}
+.ss-head input,.ss-head select{text-transform:none;font-size:.95rem;font-weight:700}
+.ss-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+.ss-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ss-box{border:1.5px solid var(--a-line);border-radius:16px;overflow:hidden;background:var(--a-bg)}
+.ss-bh{display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:800;font-size:.9rem;background:var(--a-soft);border-bottom:1.5px solid var(--a-line)}
+.ss-bh svg{width:16px;height:16px;color:var(--ac)}.ss-bh small{font-weight:600;color:var(--a-muted);font-size:.72rem;margin-left:auto}
+.ss-t{width:100%;border-collapse:collapse}
+.ss-t th{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--a-muted);padding:7px 8px;border-bottom:1px solid var(--a-line);text-align:center}
+.ss-t td{padding:6px 8px;border-bottom:1px solid var(--a-line);vertical-align:middle;font-size:.88rem}
+.ss-t tr:last-child td{border-bottom:0}
+.ss-t input,.ss-t textarea,.ss-box>textarea{width:100%;min-width:0;padding:7px 9px!important;font-size:.9rem!important;font-weight:600}
+.ss-box>textarea{border:0!important;border-radius:0!important}
+.ss-reg{table-layout:fixed}.ss-reg td:first-child{font-weight:600}.ss-hint{display:block;font-size:.68rem;font-weight:500;color:var(--a-muted)}.ss-eftrow td{background:color-mix(in srgb,var(--ac) 5%,var(--a-bg))}
+.ss-auto{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ss-den{width:70px}.ss-den{font-weight:900!important;color:var(--ac)}
+.ss-x{white-space:nowrap;color:var(--a-muted)}.ss-x input{display:inline-block;width:calc(100% - 22px)!important;max-width:110px;margin-left:4px;text-align:center}
+.ss-tot td{background:var(--a-soft);font-weight:800!important}
+.ss-bal td{font-size:1.05rem;font-weight:900!important;background:color-mix(in srgb,var(--ac) 7%,var(--a-bg))}
+.ss-eft{display:flex;align-items:flex-end;gap:6px;margin-top:6px;flex-wrap:wrap}
+.ss-eft{flex-wrap:nowrap}.ss-eft label{display:flex;flex-direction:column;gap:2px;font-size:.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--a-muted);flex:1;min-width:0}
+.ss-eft span{font-weight:900;color:var(--ac);padding-bottom:8px}
+.ss-verdict{padding:12px}.ss-verdict .cu-diff{margin:0 0 6px}.ss-verdict .hint{font-size:.72rem;margin:0}
+.ss-dif{padding:8px 12px;font-size:.82rem;text-align:right;color:var(--a-muted);border-top:1px solid var(--a-line)}
+.ss-inl{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--a-line);font-size:.82rem;font-weight:700}.ss-inl input{max-width:140px}
+@media (max-width:1100px){.ss-grid{grid-template-columns:1fr}.ss-head{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.ss{padding:12px;border-radius:16px}.ss-head{grid-template-columns:1fr}.ss-title{font-size:1rem}.ss-t th,.ss-t td{padding:5px}.ss-x input{width:60px!important}}
 </style>
 </head>
 <body>
