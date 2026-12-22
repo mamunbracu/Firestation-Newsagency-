@@ -2475,6 +2475,7 @@ html[data-theme*=dark] .pg-face,html[data-mode=dark] .pg-face{background:linear-
 .us-p{display:flex;flex-wrap:wrap;gap:4px;width:100%;padding-left:54px}.us-p em{font-style:normal;font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:99px}.us-p em.e{background:#dcfce7;color:#166534}.us-p em.v{background:#e0f2fe;color:#075985}
 @media (max-width:700px){.us-p{padding-left:0}.pm-r{flex-wrap:wrap}}
 .adm-f .pm{display:flex!important;flex-direction:column!important;align-items:stretch!important;height:auto!important;max-height:none!important;overflow:visible!important;gap:2px!important;padding:6px!important}.adm-f .pm .pm-r{display:flex!important;width:100%!important;height:auto!important;justify-content:space-between!important;align-items:center!important;margin:0!important;box-sizing:border-box}.adm-f .pm .pm-s{display:flex!important;width:auto!important;height:auto!important;flex:none!important}.adm-f .pm-h{display:flex!important}
+.pf-save{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0 4px;border-top:1px dashed var(--a-line);margin-top:6px}.pf-save .adm-btn:disabled{opacity:.45;cursor:not-allowed}.pf-save [data-pst]{font-size:.8rem;color:#b45309;margin:0}
 </style>
 </head>
 <body>
@@ -4240,9 +4241,9 @@ const ATHEMES={
 const LS_ATHEME='fsn_admin_theme',LS_PROFILE='fsn_admin_profile',LS_AMINI='fsn_admin_mini';
 function aTheme(){const k=ls.get(LS_ATHEME,'aurora');return ATHEMES[k]?k:'aurora'}
 function applyAdminTheme(root){root=root||$('#admin-root');if(!root)return;const T=ATHEMES[aTheme()];Object.entries(T.v).forEach(([k,v])=>root.style.setProperty('--a-'+k,v));root.style.setProperty('--ac',T.v.ac);root.style.setProperty('--ac2',T.v.ac2);root.dataset.adark=T.d?'1':'0'}
-const Profile={get(){const p={name:'Store Manager',role:'Fire Station Newsagency',avatar:'',color:'#7c3aed',...ls.json(LS_PROFILE,{})};if(FB.on&&Role.cur){p.role=Role.label();if(Role.name)p.name=Role.name}return p},set(p){ls.set(LS_PROFILE,JSON.stringify({...this.get(),...p}))},
+const Profile={get(){const p={name:'Store Manager',role:'Fire Station Newsagency',avatar:'',color:'#7c3aed',...ls.json(LS_PROFILE,{})};if(FB.on&&Role.cur){p.role=Role.label();const own=ls.json(LS_PROFILE,{});if(!own.name&&Role.name)p.name=Role.name}return p},set(p){ls.set(LS_PROFILE,JSON.stringify({...this.get(),...p}))},
   initials(n){return String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()},
-  avatar(cls=''){const p=this.get();return `<span class="av ${cls}" style="--avc:${esc(p.color)}">${p.avatar?`<img src="${esc(p.avatar)}" alt="">`:`<b>${esc(this.initials(p.name))}</b>`}</span>`}};
+  avatar(cls='',pv){const p=pv||this.get();return `<span class="av ${cls}" style="--avc:${esc(p.color)}">${p.avatar?`<img src="${esc(p.avatar)}" alt="">`:`<b>${esc(this.initials(p.name))}</b>`}</span>`}};
 const Transit={
   run(text,mid){if(reduceMotion){mid();return}
     const o=document.createElement('div');o.className='xfer';const T=ATHEMES[aTheme()].v;o.style.setProperty('--ac',T.ac);o.style.setProperty('--ac2',T.ac2);
@@ -4610,21 +4611,35 @@ const Admin={
     <button type="button" data-g="profile">${icon('user')} My profile</button><button type="button" data-g="activity">${icon('activity')} My activity</button><button type="button" data-g="data">${icon('shield')} PIN & security</button><button type="button" data-g="site">${icon('settings')} Site settings</button><hr><button type="button" data-so class="dz">${icon('logout')} Sign out</button>`,p=>{
     $$('[data-g]',p).forEach(b=>b.onclick=()=>{p.remove();this.go(b.dataset.g)});$('[data-so]',p).onclick=()=>{p.remove();this.signOut()}})},
   async signOut(){await this.flushSave();ls.set(LS_REMEMBER,'0');Activity.add('logout',`${this.who()} signed out`);this.dirty=false;sessionStorage.removeItem(SS_AUTH);if(FB.on&&FB.user)await FB.auth.signOut();this.authed=false;this.close(true)},
-  profileTab(main){const P=Profile.get();
-    main.innerHTML=`<h3>My profile</h3><p class="hint">How you appear in the admin centre and the activity log on this device.</p>
-     <div class="pf"><div class="pf-card"><div class="pf-av" data-pfav>${Profile.avatar('xl')}</div><b data-pfn>${esc(P.name)}</b><small>${esc(P.role)}</small><label class="adm-btn sm">${icon('upload')} Upload photo<input type="file" accept="image/*" hidden data-pfu></label>${P.avatar?`<button type="button" class="adm-btn sm danger" data-pfr>${icon('trash')} Remove photo</button>`:''}</div>
-     <div class="pf-form adm-grid2"><div class="adm-f"><label>Your name</label><input type="text" data-pk="name" value="${esc(P.name)}"></div><div class="adm-f"><label>Role / job title</label><input type="text" data-pk="role" value="${esc(P.role)}"></div>
-      <div class="adm-f"><label>Avatar colour (when no photo)</label><div class="pf-cols">${['#7c3aed','#e11d2a','#f97316','#16a34a','#0ea5e9','#db2777','#0d9488','#111827'].map(c=>`<button type="button" data-pc="${c}" style="background:${c}" class="${c===P.color?'on':''}"></button>`).join('')}</div></div>
-      <div class="adm-f"><label>Admin theme</label><div class="th-grid">${Object.entries(ATHEMES).map(([k,t])=>`<button type="button" data-at="${k}" class="${k===aTheme()?'on':''}"><span class="th-sw" style="background:${t.v.sb}"><i style="background:linear-gradient(135deg,${t.v.ac},${t.v.ac2})"></i><i style="background:${t.v.page}"></i></span><small>${esc(t.n)}</small></button>`).join('')}</div></div>
-      <div class="adm-f" style="grid-column:1/-1"><label class="adm-tog"><input type="checkbox" data-mini ${ls.get(LS_AMINI)==='1'?'checked':''}> Compact sidebar (icons only) on big screens</label></div></div></div>`;
-    const upd=()=>{const P=Profile.get();$$('.ax-prof .av,.ax-me .av').forEach(a=>a.outerHTML=Profile.avatar(a.classList.contains('lg')?'lg':''));$('.ax-pn b',this.root).textContent=P.name;$('.ax-pn small',this.root).textContent=P.role;$('[data-pfav]',main).innerHTML=Profile.avatar('xl');$('[data-pfn]',main).textContent=P.name};
-    $$('[data-pk]',main).forEach(i=>i.oninput=()=>{Profile.set({[i.dataset.pk]:i.value});upd();clearTimeout(this._pf);this._pf=setTimeout(()=>Activity.add('profile','Updated profile details'),1500)});
-    $$('[data-pc]',main).forEach(b=>b.onclick=()=>{Profile.set({color:b.dataset.pc});$$('[data-pc]',main).forEach(x=>x.classList.toggle('on',x===b));upd()});
-    $('[data-pfu]',main).onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const u=await fileToDataURL(f,320,.85);Profile.set({avatar:u});Activity.add('profile','Changed profile photo');this.profileTab(main);upd()}catch(x){toast('Could not read that image.')}};
-    const rm=$('[data-pfr]',main);rm&&(rm.onclick=()=>{Profile.set({avatar:''});this.profileTab(main);upd()});
-    $$('[data-at]',main).forEach(b=>b.onclick=()=>{ls.set(LS_ATHEME,b.dataset.at);applyAdminTheme();$$('[data-at]',main).forEach(x=>x.classList.toggle('on',x===b));Activity.add('theme',`Admin theme changed to ${ATHEMES[b.dataset.at].n}`)});
-    $('[data-mini]',main).onchange=e=>{ls.set(LS_AMINI,e.target.checked?'1':'0');$('.ax',this.root).classList.toggle('sb-mini',e.target.checked)};
+  profileTab(main){const P0=Profile.get(),x={name:P0.name,color:P0.color,avatar:P0.avatar||''};
+    const dirty=()=>x.name.trim()!==P0.name||x.color!==P0.color||x.avatar!==(P0.avatar||'');
+    const draw=()=>{const pv={...P0,...x};main.innerHTML=`<h3>My profile</h3><p class="hint">Your name and picture in the admin centre and the activity log. Change what you like, then press <b>Save</b>.</p>
+     <div class="pf"><div class="pf-card"><div class="pf-av" data-pfav>${Profile.avatar('xl',pv)}</div><b data-pfn>${esc(pv.name||'—')}</b><small><span class="us-r" style="--c:${(this.ROLEINFO[Role.cur||'superadmin']||[0,'#9333ea'])[1]}">${esc(Role.label())}</span></small>
+       <label class="adm-btn sm">${icon('upload')} Upload photo<input type="file" accept="image/*" hidden data-pfu></label>${x.avatar?`<button type="button" class="adm-btn sm danger" data-pfr>${icon('trash')} Remove photo</button>`:''}</div>
+     <div class="pf-form adm-grid2"><div class="adm-f"><label>Your name</label><input type="text" data-pk="name" value="${escRaw(x.name)}" maxlength="40"></div>
+      <div class="adm-f"><label>Role</label><input type="text" value="${escRaw(Role.label())}" disabled><small>${Role.boss()?'You are the super admin.':'Only the super admin can change your role.'}</small></div>
+      <div class="adm-f"><label>Avatar colour (when no photo)</label><div class="pf-cols">${['#7c3aed','#e11d2a','#f97316','#16a34a','#0ea5e9','#db2777','#0d9488','#111827'].map(c=>`<button type="button" data-pc="${c}" style="background:${c}" class="${c===x.color?'on':''}"></button>`).join('')}</div></div>
+      <div class="pf-save" style="grid-column:1/-1"><button type="button" class="adm-btn" data-pcan ${dirty()?'':'disabled'}>${icon('x')} Cancel</button><button type="button" class="adm-btn pri" data-psave ${dirty()?'':'disabled'}>${icon('save')} Save</button><span class="hint" data-pst>${dirty()?'You have unsaved changes.':''}</span></div>
+      <div class="adm-f" style="grid-column:1/-1;margin-top:10px"><label>Admin theme <small style="font-weight:500">(this device only — applies straight away)</small></label><div class="th-grid">${Object.entries(ATHEMES).map(([k,t])=>`<button type="button" data-at="${k}" class="${k===aTheme()?'on':''}"><span class="th-sw" style="background:${t.v.sb}"><i style="background:linear-gradient(135deg,${t.v.ac},${t.v.ac2})"></i><i style="background:${t.v.page}"></i></span><small>${esc(t.n)}</small></button>`).join('')}</div></div>
+      <div class="adm-f" style="grid-column:1/-1"><label class="adm-tog"><input type="checkbox" data-mini ${ls.get(LS_AMINI)==='1'?'checked':''}> Compact sidebar (icons only) on big screens — this device</label></div></div></div>`;
+      const sync=()=>{const d=dirty();$('[data-psave]',main).disabled=!d;$('[data-pcan]',main).disabled=!d;$('[data-pst]',main).textContent=d?'You have unsaved changes.':'';$('[data-pfn]',main).textContent=x.name||'—';$('[data-pfav]',main).innerHTML=Profile.avatar('xl',{...P0,...x})};
+      $('[data-pk=name]',main).oninput=e=>{x.name=e.target.value;sync()};
+      $$('[data-pc]',main).forEach(b=>b.onclick=()=>{x.color=b.dataset.pc;$$('[data-pc]',main).forEach(z=>z.classList.toggle('on',z===b));sync()});
+      $('[data-pfu]',main).onchange=async e=>{const f=e.target.files[0];if(!f)return;try{x.avatar=await fileToDataURL(f,320,.85);draw()}catch(er){toast('Could not read that image.')}};
+      const rm=$('[data-pfr]',main);rm&&(rm.onclick=()=>{x.avatar='';draw()});
+      $('[data-pcan]',main).onclick=()=>{x.name=P0.name;x.color=P0.color;x.avatar=P0.avatar||'';draw()};
+      $('[data-psave]',main).onclick=async()=>{x.name=x.name.trim();if(!x.name)return toast('Enter your name.');
+        const ch=[x.name!==P0.name?`Name: ${x.name}`:'',x.color!==P0.color?'Avatar colour':'',x.avatar!==(P0.avatar||'')?(x.avatar?'New photo':'Photo removed'):''].filter(Boolean);
+        if(!await Ask.yes('Save your profile?',ch))return;const btn=$('[data-psave]',main);btn.disabled=true;btn.innerHTML='<span class="ac-sp"></span> Saving…';
+        try{if(FB.on&&FB.user){await Promise.race([FB.db.collection('staff').doc(FB.user.uid).set({name:x.name,color:x.color,avatar:x.avatar,email:FB.user.email,_at:Date.now()},{merge:true}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('The database did not answer — check the internet (or ad-blocker) and try again.')),12000))])}
+          Cloud.quiet++;try{ls.set(LS_PROFILE,JSON.stringify({...ls.json(LS_PROFILE,{}),name:x.name,color:x.color,avatar:x.avatar}))}finally{Cloud.quiet--}
+          if(FB.on)Role.name=x.name;Object.assign(P0,Profile.get());this.refreshMe();Activity.add('profile','Updated profile details');this.savedPop('Profile saved');draw()}
+        catch(e){btn.disabled=false;btn.innerHTML=`${icon('save')} Save`;this.savedPop(DB.why(e),false);$('[data-pst]',main).textContent='Not saved: '+DB.why(e)}};
+      $$('[data-at]',main).forEach(b=>b.onclick=()=>{ls.set(LS_ATHEME,b.dataset.at);applyAdminTheme();$$('[data-at]',main).forEach(z=>z.classList.toggle('on',z===b))});
+      $('[data-mini]',main).onchange=e=>{ls.set(LS_AMINI,e.target.checked?'1':'0');$('.ax',this.root).classList.toggle('sb-mini',e.target.checked)}};
+    draw();
   },
+  refreshMe(){const P=Profile.get();$$('.ax-prof .av,.ax-me .av',this.root).forEach(a=>a.outerHTML=Profile.avatar(a.classList.contains('lg')?'lg':''));const n=$('.ax-pn b',this.root),s=$('.ax-pn small',this.root);n&&(n.textContent=P.name);s&&(s.textContent=P.role)},
   updateBadge(){const n=Notify.unread();$$('[data-badge]').forEach(b=>b.textContent=n?(n>99?'99+':n):'')},
   toggleNotifs(){
     const head=$('.adm-head',this.root),old=$('.notif-panel',head);if(old){old.remove();return}
