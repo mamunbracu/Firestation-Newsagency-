@@ -84,6 +84,7 @@ const TABS=[
  {id:'docs',label:'Paperwork',icon:'note',special:true},
  {id:'till',label:'Till & cash-up',icon:'wallet',special:true},
  {id:'suppliers',label:'Supplier orders',icon:'truck',special:true},
+ {id:'delivery',label:'Delivery areas',icon:'pin',special:true},
  {sep:true},
  {id:'brand',site:true,short:'Name, logo & colours',c:'#d7261e',label:'Branding & logo',icon:'palette',hint:'Business name, logo, colours, theme and search-engine text.',fields:[
    F('_logos','Logo library','logolib'),
@@ -110,7 +111,7 @@ const TABS=[
  ]},
  {id:'essentials',site:true,short:'New-in-store shelf',c:'#db2777',label:'Everyday essentials',icon:'sparkles',hint:'The 3D "New in store" shelf on the home page. Each card can link to a shop aisle.',fields:[F('essentials.eyebrow','Small label'),F('essentials.title','Title'),F('essentials.text','Intro','textarea'),F('essentials.items','Cards','list',{title:'title',item:[F('title','Title'),F('text','Short text'),F('icon','Icon','icon'),F('art','Illustration (when no photo)','art'),F('img','Photo','image'),F('color','Colour','color'),F('link','Link','text',{h:LINK_HELP})],make:()=>({title:'New card',text:'',icon:'star',art:'store',img:'',color:'#d7261e',link:'#/shop'})})]},
  {id:'shop',label:'Products',icon:'cart',hint:'Stationery, lottery, magazines, newspapers, confectionery, supermarket, wholesale… add as many as you like.',fields:[
-   {t:'group',l:'Online shop & checkout',fields:[F('shop.settings.enabled','Online shopping cart on','toggle'),F('shop.settings.orderEmail','Orders email (receives order emails)'),F('shop.settings.pickup','Click & collect','toggle'),F('shop.settings.pickupNote','Pickup note'),F('shop.settings.delivery','Local delivery','toggle'),F('shop.settings.deliveryFee','Delivery fee ($)'),F('shop.settings.freeOver','Free delivery over ($, 0 = never)'),F('shop.settings.postcodes','Delivery postcodes (comma separated)'),F('shop.settings.deliveryNote','Delivery note'),F('shop.settings.minOrder','Minimum order ($)'),F('shop.settings.payInStore','Payment: pay in store','toggle'),F('shop.settings.paypal','Payment: PayPal & cards','toggle'),F('shop.settings.paypalClientId','PayPal Client ID (Live)','text',{h:'From developer.paypal.com → Apps & Credentials → your Live app. Cards are accepted through PayPal.'}),F('shop.settings.bank','Payment: bank transfer','toggle'),F('shop.settings.bankDetails','Bank details shown after ordering','textarea'),F('shop.settings.terms','Checkout small print','textarea')]},
+   {t:'group',l:'Online shop & checkout',fields:[F('shop.settings.enabled','Online shopping cart on','toggle'),F('shop.settings.orderEmail','Orders email (receives order emails)'),F('shop.settings.pickup','Click & collect','toggle'),F('shop.settings.pickupNote','Pickup note'),F('shop.settings.delivery','Local delivery','toggle'),F('shop.settings.deliveryFee','Delivery fee ($)'),F('shop.settings.freeOver','Free delivery over ($, 0 = never)'),F('shop.settings.deliveryNote','Delivery note'),F('shop.settings.minOrder','Minimum order ($)'),F('shop.settings.payInStore','Payment: pay in store','toggle'),F('shop.settings.paypal','Payment: PayPal & cards','toggle'),F('shop.settings.paypalClientId','PayPal Client ID (Live)','text',{h:'From developer.paypal.com → Apps & Credentials → your Live app. Cards are accepted through PayPal.'}),F('shop.settings.bank','Payment: bank transfer','toggle'),F('shop.settings.bankDetails','Bank details shown after ordering','textarea'),F('shop.settings.terms','Checkout small print','textarea')]},
    F('shop.eyebrow','Small label'),F('shop.title','Title'),F('shop.subtitle','Intro','textarea'),
    F('shop.items','Categories (aisles)','list',{title:'title',item:[F('title','Name'),F('id','Page address','text',{h:'Used in the link: #/shop/this-address. Lowercase words with dashes.'}),F('desc','Description','textarea'),F('icon','Icon','icon'),F('art','Card icon','art'),F('color','Colour','color'),F('noCart','In store only (no online orders)','toggle'),F('img','Photo (optional)','image'),F('link','Send to another page instead (optional)','text',{h:'Leave empty to open this category\'s product page. Example: #/lotto'}),F('products','Products in this aisle','list',{title:'name',item:[F('name','Product name'),F('desc','Short description','textarea'),F('price','Price (e.g. $4.50) — items with a price can be bought online'),F('tag','Badge (optional, e.g. New, Popular)'),F('show','Product card shows','select',{o:[['icon','Icon'],['image','Image (photo)']]}),F('art','Icon','art'),F('img','Image (used when "Image" is chosen)','image')],make:()=>({name:'New product',desc:'',price:'',tag:'',show:'icon',art:'store',img:''})})],make:()=>({id:'new-aisle-'+Date.now().toString(36).slice(-4),icon:'star',title:'New aisle',desc:'',art:'store',img:'',color:'#d7261e',link:'',products:[]})})
  ]},
@@ -333,7 +334,7 @@ const Admin={
     addEventListener('keydown',kd);
     f.onsubmit=e=>{e.preventDefault();tryPin()};
   },
-  NAVG:[['Overview',[['overview','#7c3aed'],['activity','#0ea5e9']]],['Sales',[['orders','#f97316'],['payments','#16a34a'],['customers','#db2777'],['till','#0f766e'],['finance','#0d9488'],['docs','#475569']]],['Catalogue',[['suppliers','#0891b2'],['shop','#e11d2a'],['offers','#f59e0b'],['products','#2563eb']]],['Website',[['site','#6366f1'],['data','#475569']]]],
+  NAVG:[['Overview',[['overview','#7c3aed'],['activity','#0ea5e9']]],['Sales',[['orders','#f97316'],['delivery','#16a34a'],['payments','#16a34a'],['customers','#db2777'],['till','#0f766e'],['finance','#0d9488'],['docs','#475569']]],['Catalogue',[['suppliers','#0891b2'],['shop','#e11d2a'],['offers','#f59e0b'],['products','#2563eb']]],['Website',[['site','#6366f1'],['data','#475569']]]],
   renderPanel(d){
     d.classList.remove('mini');const P=Profile.get(),mini=ls.get(LS_AMINI)==='1';applyAdminTheme();
     d.innerHTML=`<div class="ax${mini?' sb-mini':''}">
@@ -354,7 +355,6 @@ const Admin={
        <button class="adm-ib" data-bell aria-label="Notifications" title="Notifications">${icon('bell')}<span class="adm-badge" data-badge></span></button>
        <button class="adm-ib" data-atheme aria-label="Admin theme" title="Admin colour theme">${icon('palette')}</button>
        <button type="button" class="ax-me" data-me aria-label="Profile menu">${Profile.avatar()}</button>
-       <button class="adm-back" data-x type="button" title="Back to the website">${icon('left')}<span>Back to website</span></button>
       </header>
       <div class="adm-body"><div class="adm-main"></div></div>
      </div></div>`;
@@ -484,6 +484,7 @@ const Admin={
     if(t.id==='docs')return this.docsTab(main);
     if(t.id==='till')return this.tillTab(main);
     if(t.id==='suppliers')return this.supTab(main);
+    if(t.id==='delivery')return this.delTab(main);
     if(t.id==='shop')return this.shopTab(main);
     main.innerHTML=`${t.site?`<button type="button" class="sa-back" data-tosite>${icon('left')} Site settings</button>`:''}<h3>${esc(t.label)}</h3>${t.hint?`<p class="hint">${esc(t.hint)}</p>`:''}`;
     if(t.site&&t.id!=='sections'){const V=tokVals(),TG=[['name','Shop name'],['phone','Phone'],['tel','Phone link'],['email','Email'],['address','Address'],['street','Street'],['suburb','Suburb'],['hours','Hours'],['days','Open days'],['since','Since'],['years','Years open']];
@@ -1193,6 +1194,48 @@ const Admin={
      <div class="sig"><div>Staff signature: ${esc(c.staff||'')}</div><div>Checked by: ${esc(c.checkedBy||'')}</div><div>Printed ${new Date().toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</div></div></body></html>`;
     const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);f.srcdoc=html;f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),60000)},250);
     this._lastCuHTML=html;Activity.add('cashup',`Printed shift sheet for ${c.date}`)},
+  /* ================= DELIVERY AREAS ================= */
+  dSt:{q:'',st:'',only:false,lim:60,km:5},
+  async delTab(main){const st=this.dSt,S=C.shop.settings,A=delAreas();
+    if(!AU.rows){main.innerHTML=`<div class="dash"><h3>Delivery areas</h3><div class="dc">${this.noData('<span class="ac-sp"></span> Loading every Australian suburb…')}</div></div>`;await AU.load();if(this.tab!=='delivery')return}
+    const R=AU.rows,key=(s,pc)=>(s+'|'+pc).toLowerCase(),allowed=new Set(A.filter(a=>a.s!=='*').map(a=>key(a.s,a.pc))),wholePc=new Set(A.filter(a=>a.s==='*').map(a=>a.pc)),isOn=r=>wholePc.has(r.pc)||allowed.has(r.k);
+    const q=st.q.trim().toLowerCase(),num4=/^\d+$/.test(q);
+    let L=R.filter(r=>(!st.st||r.st===st.st)&&(!q||(num4?r.pc.startsWith(q):r.s.toLowerCase().includes(q)))&&(!st.only||isOn(r)));
+    L.forEach(r=>r.d=AU.km(r));L.sort((a,b)=>a.d-b.d);const total=L.length;L=L.slice(0,st.lim);
+    const near=R.filter(r=>AU.km(r)<=st.km),nearNew=near.filter(r=>!isOn(r)).length;
+    const onRows=R.filter(isOn);const far=onRows.reduce((m,r)=>Math.max(m,AU.km(r)),0);const pcs=new Set(onRows.map(r=>r.pc));
+    const states=['NSW','ACT','VIC','QLD','SA','WA','TAS','NT'];
+    const groups={};A.forEach(a=>{(groups[a.pc]=groups[a.pc]||[]).push(a)});
+    main.innerHTML=`<div class="dash"><div class="dash-top"><div><h3>Delivery areas</h3><p class="hint">Choose exactly where you deliver. Every suburb in Australia is listed, nearest first. Customers outside these areas see “Sorry, we don't deliver there” at checkout and can choose click &amp; collect.</p></div>
+      <label class="adm-tog dz-on"><input type="checkbox" data-dz-en ${S.delivery?'checked':''}> Local delivery ${S.delivery?'<b class="ok">ON</b>':'<b>OFF</b>'}</label></div>
+     <div class="dks">${this.kc('pin',onRows.length,'Suburbs allowed','#16a34a')}${this.kc('grid',pcs.size,'Postcodes','#0891b2')}${this.kc('truck',Math.round(far),'Furthest away (km)','#7c3aed')}${this.kc('wallet',num(S.deliveryFee),'Standard delivery fee','#d97706','money')}</div>
+     <div class="dgrid"><div class="dc span2"><div class="dc-h"><b>${icon('search')} Find suburbs</b><small>${total.toLocaleString()} match${total===1?'':'es'}</small></div>
+       <div class="dz-tools"><label class="dz-s">${icon('search')}<input type="search" data-dzq placeholder="Suburb or postcode, e.g. Auburn or 2144" value="${escRaw(st.q)}"></label>
+        <div class="dz-chips"><button type="button" data-dzst="" class="${!st.st?'on':''}">All</button>${states.map(s=>`<button type="button" data-dzst="${s}" class="${st.st===s?'on':''}">${s}</button>`).join('')}</div>
+        <label class="adm-tog"><input type="checkbox" data-dzonly ${st.only?'checked':''}> Allowed only</label></div>
+       <div class="dz-list">${L.length?L.map(r=>{const on=isOn(r),wp=wholePc.has(r.pc),ar=A.find(a=>a.s!=='*'&&key(a.s,a.pc)===r.k);return `<div class="dz-r ${on?'on':''}"><label class="dz-ck"><input type="checkbox" data-dzt="${escRaw(r.k)}" ${on?'checked':''} ${wp?'disabled title="Whole postcode is allowed"':''}><i>${icon('check')}</i></label><div class="dz-n"><b>${escRaw(r.s)}</b><small>${r.st} ${r.pc}${wp?' · whole postcode':''}</small></div><span class="dz-km">${r.d<9000?r.d.toFixed(1)+' km':''}</span>${on&&ar?`<label class="dz-fee" title="Delivery fee for this suburb (blank = standard)">$<input type="number" min="0" step="0.5" data-dzfee="${escRaw(r.k)}" value="${escRaw(ar.fee??'')}" placeholder="${num(S.deliveryFee)}"></label>`:'<span class="dz-fee-x"></span>'}<button type="button" class="ib" data-dzpc="${r.pc}" title="${wp?'Remove':'Allow'} every suburb in ${r.pc}">${icon(wp?'minus':'plus')}<small>${r.pc}</small></button></div>`}).join(''):this.noData('No suburbs match.')}
+       ${total>L.length?`<button type="button" class="adm-btn sm dz-more" data-dzmore>Show more (${(total-L.length).toLocaleString()} left)</button>`:''}</div></div>
+      <div class="dc"><div class="dc-h"><b>${icon('zap')} Quick add by distance</b></div><p class="hint" style="margin-top:0">Allow every suburb within a distance of the shop (${escRaw(C.contact.address||'')}).</p>
+        <div class="dz-km-r"><input type="range" min="1" max="60" value="${st.km}" data-dzkm><b data-dzkmv>${st.km} km</b></div><p class="dz-prev"><b>${near.length}</b> suburbs within ${st.km} km · <b>${nearNew}</b> not yet allowed</p>
+        <button type="button" class="adm-btn pri" data-dzadd ${nearNew?'':'disabled'}>${icon('plus')} Allow these ${nearNew||''}</button>
+        <div class="dc-h" style="margin-top:18px"><b>${icon('list')} Allowed now</b><small>${A.length} entr${A.length===1?'y':'ies'}</small></div>
+        <div class="dz-al">${Object.keys(groups).length?Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0])).map(([pc,g])=>`<div class="dz-g"><b>${pc}</b><span>${g.map(a=>`<em>${a.s==='*'?'All suburbs':escRaw(a.s)}${a.fee!==''&&a.fee!=null&&!isNaN(parseFloat(a.fee))?` · ${money(num(a.fee))}`:''}<button type="button" data-dzrm="${escRaw(a.s+'|'+a.pc)}" aria-label="Remove">${icon('x')}</button></em>`).join('')}</span></div>`).join(''):`<p class="hint">Nothing allowed yet — delivery is open to <b>everywhere</b> until you add an area.</p>`}</div>
+        ${A.length?`<button type="button" class="adm-btn sm danger" data-dzclr style="margin-top:10px">${icon('trash')} Remove all</button>`:''}</div></div></div>`;
+    const save=(msg,full=true)=>{this.changed('Delivery areas');Activity.add('shop',msg);if(full){const y=main.scrollTop,ls2=$('.dz-list',main),y2=ls2?ls2.scrollTop:0;this.delTab(main).then(()=>{main.scrollTop=y;const n=$('.dz-list',main);n&&(n.scrollTop=y2)})}};
+    const rowOf=k=>R.find(r=>r.k===k);
+    $('[data-dz-en]',main).onchange=e=>{S.delivery=e.target.checked;save(`Local delivery turned ${S.delivery?'on':'off'}`)};
+    let tq;$('[data-dzq]',main).oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value;st.lim=60;this.delTab(main).then(()=>{const i=$('[data-dzq]',main);i.focus();i.setSelectionRange(i.value.length,i.value.length)})},220)};
+    $$('[data-dzst]',main).forEach(b=>b.onclick=()=>{st.st=b.dataset.dzst;st.lim=60;this.delTab(main)});
+    $('[data-dzonly]',main).onchange=e=>{st.only=e.target.checked;st.lim=60;this.delTab(main)};
+    const mr=$('[data-dzmore]',main);mr&&(mr.onclick=()=>{st.lim+=120;const n=$('.dz-list',main),y=n.scrollTop;this.delTab(main).then(()=>{$('.dz-list',main).scrollTop=y})});
+    $$('[data-dzt]',main).forEach(c=>c.onchange=()=>{const r=rowOf(c.dataset.dzt);if(!r)return;if(c.checked){A.push({s:r.s,pc:r.pc,st:r.st,fee:''})}else{const i=A.findIndex(a=>a.s!=='*'&&key(a.s,a.pc)===r.k);if(i>-1)A.splice(i,1)}save(`${c.checked?'Allowed':'Removed'} delivery to ${r.s} ${r.pc}`)});
+    $$('[data-dzfee]',main).forEach(i=>i.onchange=()=>{const a=A.find(x=>x.s!=='*'&&key(x.s,x.pc)===i.dataset.dzfee);if(a){a.fee=i.value;save(`Delivery fee for ${a.s} set to ${i.value?money(num(i.value)):'standard'}`,false)}});
+    $$('[data-dzpc]',main).forEach(b=>b.onclick=()=>{const pc=b.dataset.dzpc,i=A.findIndex(a=>a.s==='*'&&a.pc===pc);if(i>-1){A.splice(i,1);save(`Removed whole postcode ${pc}`)}else{for(let j=A.length-1;j>=0;j--)if(A[j].pc===pc)A.splice(j,1);A.push({s:'*',pc,st:(R.find(r=>r.pc===pc)||{}).st||'',fee:''});save(`Allowed every suburb in ${pc}`)}});
+    $$('[data-dzrm]',main).forEach(b=>b.onclick=()=>{const [s,pc]=b.dataset.dzrm.split('|'),i=A.findIndex(a=>a.s===s&&a.pc===pc);if(i>-1){A.splice(i,1);save(`Removed ${s==='*'?'postcode '+pc:s+' '+pc} from delivery`)}});
+    const clr=$('[data-dzclr]',main);clr&&(clr.onclick=()=>{if(!confirm('Remove every delivery area? Delivery will then be open to everywhere.'))return;A.splice(0);save('Cleared all delivery areas')});
+    const kmI=$('[data-dzkm]',main);kmI.oninput=()=>{st.km=+kmI.value;$('[data-dzkmv]',main).textContent=st.km+' km';const n=R.filter(r=>AU.km(r)<=st.km),nn=n.filter(r=>!isOn(r)).length;$('.dz-prev',main).innerHTML=`<b>${n.length}</b> suburbs within ${st.km} km · <b>${nn}</b> not yet allowed`;const ab=$('[data-dzadd]',main);ab.disabled=!nn;ab.innerHTML=`${icon('plus')} Allow these ${nn||''}`};
+    $('[data-dzadd]',main).onclick=()=>{const add=R.filter(r=>AU.km(r)<=st.km&&!isOn(r));add.forEach(r=>A.push({s:r.s,pc:r.pc,st:r.st,fee:''}));save(`Allowed ${add.length} suburbs within ${st.km} km`);this.savedPop(`${add.length} suburbs added`)};
+  },
   /* ================= SUPPLIER ORDERS ================= */
   sSt:{month:'',day:''},
   DOW:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
@@ -1539,30 +1582,42 @@ const Admin={
       <div class="adm-code">rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
+    function staff() { return request.auth != null; }
+
+    // Website content (everything in Site settings) — public can read, staff edit
     match /site/{doc} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if staff();
     }
-    match /activity/{id} {
-      allow read, write: if request.auth != null;
-    }
-    match /cashups/{id} {
-      allow read, write: if request.auth != null;
-    }
-    match /finance/{id} {
-      allow read, write: if request.auth != null;
-    }
+    // Online orders — customers can place one, only staff can see / change them
     match /orders/{id} {
-      allow create: if true;
-      allow read, update, delete: if request.auth != null;
+      allow create: if request.resource.data.keys().hasAll(['id','date','customer','items','total'])
+                    && request.resource.data.total is number
+                    && request.resource.data.items.size() > 0
+                    && request.resource.data.items.size() < 200;
+      allow read, update, delete: if staff();
     }
+    // Staff-only records
+    match /activity/{id}  { allow read, write: if staff(); }
+    match /finance/{id}   { allow read, write: if staff(); }
+    match /cashups/{id}   { allow read, write: if staff(); }
+    match /store/{doc}    { allow read, write: if staff(); }   // suppliers, reminders, order log, paperwork, doc numbers
+    match /staff/{uid}    { allow read: if staff(); allow write: if request.auth != null && request.auth.uid == uid; }
   }
 }</div>
+      ${FB.on&&FB.user?`<div class="fb-mig"><b>${icon('database')} Connected as ${esc(FB.user.email)}</b><p class="hint">Copy everything saved in this browser (finance, shift sheets, local orders, activity, suppliers, paperwork, website content) up to Firebase. Safe to run more than once — nothing is duplicated.</p><button type="button" class="adm-btn pri" data-fbmig>${icon('upload')} Copy this browser's data to Firebase</button><div data-fbmigst class="hint"></div></div>`:''}
       <div class="adm-f"><label>4. Paste the Firebase web config</label><textarea data-fbcfg placeholder='{"apiKey":"…","authDomain":"…","projectId":"…","appId":"…"}'>${cfg?esc(JSON.stringify(cfg,null,1)):''}</textarea></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="adm-btn dk" data-fbsave>${icon('database')} Connect Firebase</button>${cfg&&!FIREBASE_CONFIG?`<button type="button" class="adm-btn danger" data-fboff>Disconnect</button>`:''}</div>
       <small style="color:#8a837a;display:block;margin-bottom:12px">After connecting: sign in, make one change to upload the content, then download the website with Firebase included and upload that file to your hosting.</small>
     </fieldset>`;
     $('[data-dl]',w).onclick=()=>downloadSite(!!$('[data-bake]',w)?.checked);
+    const mg=$('[data-fbmig]',w);mg&&(mg.onclick=async()=>{const stt=$('[data-fbmigst]',w),db=FB.db;mg.disabled=true;let n=0;const say=t=>stt.textContent=t;
+      try{say('Uploading website content…');await fbSave(C);n++;
+        const put=async(col,list,idk='id')=>{for(const x of list){if(!x||!x[idk])continue;await db.collection(col).doc(String(x[idk])).set(x,{merge:true});n++;if(n%10===0)say(`Uploaded ${n} records…`)}};
+        await put('finance',ls.json('fsn_finance',[]));await put('cashups',ls.json('fsn_cashups',[]));await put('orders',ls.json('fsn_my_orders',[]));await put('activity',ls.json(LS_ACT,[]));
+        ['fsn_suppliers','fsn_supreminders','fsn_orderlog','fsn_docs','fsn_admin_profile'].forEach(k=>{const v=ls.get(k);if(v!=null){Cloud.push(k,v);n++}});
+        Object.keys(localStorage).filter(k=>k.startsWith('fsn_docno_')).forEach(k=>Cloud.push(k,ls.get(k)));
+        say(`✓ Done — ${n} records copied to Firebase.`);Activity.add('settings',`Copied ${n} records from this browser to Firebase`)}catch(e){say('Stopped: '+e.message+' — check the Firestore rules, then try again.')}mg.disabled=false});
     $('[data-exp]',w).onclick=()=>{dl(new Blob([JSON.stringify(C,null,2)],{type:'application/json'}),'firestation-content-'+todayIso()+'.json');Activity.add('settings','Exported a content backup')};
     $('[data-imp]',w).onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(!d.brand||!d.hero)throw 0;C=withDefaults(merge(clone(BAKED),d));this.structural('import',`Imported content from ${file.name}`);this.renderTab()}catch(x){toast('That file is not a valid content export.')}};
     $('[data-reset]',w).onclick=()=>{if(!confirm('Reset ALL content to the original version? This saves straight away.'))return;C=withDefaults(clone(BAKED));this.structural('reset','Reset all content to the original version');this.renderTab()};

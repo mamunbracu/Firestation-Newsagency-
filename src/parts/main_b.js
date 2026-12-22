@@ -411,6 +411,7 @@ const Cart={
   close(){$('#cart').classList.remove('open');$('#cart-ov').classList.remove('open');if(!document.body.classList.contains('sb-open'))document.body.classList.remove('lock')},
   drawer(){
     const L=this.lines(),sub=this.subtotal(),s=SS(),free=num(s.freeOver),el=$('#cart');
+    const _ol=$('.cart-lines',el),_sy=_ol?_ol.scrollTop:0,_sel=el.scrollTop,_fa=document.activeElement&&el.contains(document.activeElement)&&document.activeElement.dataset.q?[document.activeElement.dataset.q,document.activeElement.dataset.d]:null;
     el.innerHTML=`<div class="cart-head"><b>${icon('shopbag')} Your cart <small>${this.count()} item${this.count()===1?'':'s'}</small></b><button type="button" class="hbtn" data-cart-close aria-label="Close cart">${icon('x')}</button></div>
     ${L.length?`${s.delivery&&free?`<div class="cart-free"><span>${sub>=free?`${icon('truck')} You've unlocked <b>free local delivery</b>!`:`${icon('truck')} Add <b>${money(free-sub)}</b> more for free local delivery`}</span><i><i style="width:${Math.min(100,sub/free*100)}%"></i></i></div>`:''}
     <div class="cart-lines">${L.map(l=>`<div class="cl" style="--c:${esc(l.c.color)}"><a class="cl-art" href="${esc(prodHref(l.c,l.p))}" data-cart-close>${pvis(l.c,l.p)}</a><div class="cl-info"><a href="${esc(prodHref(l.c,l.p))}" data-cart-close><b>${esc(l.p.name)}</b></a><small>${esc(l.c.title)} · ${money(l.price)}</small><div class="qty"><button type="button" data-q="${esc(l.key)}" data-d="-1" aria-label="Decrease">−</button><span>${l.qty}</span><button type="button" data-q="${esc(l.key)}" data-d="1" aria-label="Increase">+</button></div></div><div class="cl-r"><b>${money(l.qty*l.price)}</b><button type="button" class="cl-rm" data-rm="${esc(l.key)}" aria-label="Remove">${icon('trash')}</button></div></div>`).join('')}</div>
@@ -418,6 +419,7 @@ const Cart={
     :`<div class="cart-empty">${art('cart2','big')}<b>Your cart is empty</b><p>Browse the aisles and tap <b>Add</b> on anything you'd like.</p><a class="btn btn-red" href="#/shop" data-cart-close>${icon('cart')} Start shopping</a></div>`}`;
     $$('[data-cart-close]',el).forEach(b=>b.addEventListener('click',()=>this.close()));
     $$('[data-q]',el).forEach(b=>b.onclick=()=>this.set(b.dataset.q,this.qtyOf(b.dataset.q)+ +b.dataset.d));
+    {const nl=$('.cart-lines',el);if(nl)nl.scrollTop=_sy;el.scrollTop=_sel;if(_fa){const fb=$$('[data-q]',el).find(x=>x.dataset.q===_fa[0]&&x.dataset.d===_fa[1]);fb&&fb.focus({preventScroll:true})}}
     $$('[data-rm]',el).forEach(b=>b.onclick=()=>this.set(b.dataset.rm,0));
   }
 };
@@ -528,8 +530,8 @@ function rCheckout(){
   return `<section id="checkout" class="sec"><div class="wrap"><div class="co-head rv"><span class="eyebrow">${icon('lock')}Secure checkout</span><h2 class="h2">Checkout</h2></div>
   <div class="co-grid"><form class="co-form rv" id="co-form" novalidate>
    <fieldset><legend><i>1</i> Your details</legend><div class="co-row"><label>Full name<input name="name" required autocomplete="name"></label><label>Mobile<input name="phone" type="tel" required autocomplete="tel" placeholder="04xx xxx xxx"></label></div><label>Email<input name="email" type="email" required autocomplete="email"></label></fieldset>
-   <fieldset><legend><i>2</i> Pickup or delivery</legend><div class="co-opts">${s.pickup!==false?`<label class="co-opt"><input type="radio" name="ful" value="pickup" checked><span>${icon('home')}<b>Click &amp; collect</b><small>Free · ${esc(s.pickupNote||'')}</small></span></label>`:''}${s.delivery?`<label class="co-opt"><input type="radio" name="ful" value="delivery" ${s.pickup===false?'checked':''}><span>${icon('truck')}<b>Local delivery</b><small>${money(num(s.deliveryFee))}${num(s.freeOver)?` · free over ${money(num(s.freeOver))}`:''} · ${esc(s.postcodes||'')}</small></span></label>`:''}</div>
-    <div class="co-addr" hidden><label>Delivery address<input name="addr" autocomplete="off" placeholder="Start typing, e.g. 37 Normanby Road"></label><div class="co-row"><label>Suburb<input name="suburb" autocomplete="address-level2"></label><label>Postcode<input name="postcode" inputmode="numeric" maxlength="4" autocomplete="postal-code"></label></div><small class="co-note">${esc(s.deliveryNote||'')}</small></div>
+   <fieldset><legend><i>2</i> Pickup or delivery</legend><div class="co-opts">${s.pickup!==false?`<label class="co-opt"><input type="radio" name="ful" value="pickup" checked><span>${icon('home')}<b>Click &amp; collect</b><small>Free · ${esc(s.pickupNote||'')}</small></span></label>`:''}${s.delivery?`<label class="co-opt"><input type="radio" name="ful" value="delivery" ${s.pickup===false?'checked':''}><span>${icon('truck')}<b>Local delivery</b><small>${money(num(s.deliveryFee))}${num(s.freeOver)?` · free over ${money(num(s.freeOver))}`:''} · ${esc(delSummary())}</small></span></label>`:''}</div>
+    <div class="co-addr" hidden><label>Delivery address<input name="addr" autocomplete="off" placeholder="Start typing, e.g. 37 Normanby Road"></label><div class="co-row"><label>Suburb<input name="suburb" autocomplete="address-level2"></label><label>Postcode<input name="postcode" inputmode="numeric" maxlength="4" autocomplete="postal-code"></label></div><div class="co-dz" data-dz hidden></div><small class="co-note">${esc(s.deliveryNote||'')}</small></div>
     <label>Order notes (optional)<textarea name="notes" rows="2" placeholder="e.g. pickup time, substitutions"></textarea></label></fieldset>
    <fieldset><legend><i>3</i> Payment</legend>${pays.length?`<div class="co-opts">${pays.map((p,i)=>`<label class="co-opt"><input type="radio" name="pay" value="${p[0]}" ${i===0?'checked':''}><span>${icon(p[3])}<b>${p[1]}</b><small>${p[2]}</small></span></label>`).join('')}</div>`:'<p class="co-note">Online payment isn\'t set up yet — your order will be confirmed by phone.</p>'}
     <div id="pp-box" hidden></div><div class="co-err" role="alert"></div>
@@ -538,19 +540,22 @@ function rCheckout(){
   <aside class="co-sum rv d2"><h3>Order summary</h3>${L.map(l=>`<div class="cs-line"><span class="cs-art">${media(l.p.img,l.p.art||l.c.art,l.p.name)}<em>${l.qty}</em></span><span class="cs-n"><b>${esc(l.p.name)}</b><small>${money(l.price)} each</small></span><b>${money(l.qty*l.price)}</b></div>`).join('')}
    <div class="cs-tot"><div><span>Subtotal</span><b>${money(Cart.subtotal())}</b></div><div><span>Delivery</span><b data-co-del>Free</b></div><div class="grand"><span>Total</span><b data-co-total></b></div><small>Includes GST of <span data-co-gst></span></small></div><a href="#" class="cs-edit" data-open-cart>${icon('edit')} Edit cart</a></aside></div></div></section>`;
 }
-function coTotals(){const s=SS(),f=$('#co-form'),sub=Cart.subtotal(),del=f&&f.ful&&f.ful.value==='delivery'&&!(num(s.freeOver)&&sub>=num(s.freeOver))?num(s.deliveryFee):0;return {sub,del,total:sub+del,gst:(sub+del)/11}}
+function coTotals(){const s=SS(),f=$('#co-form'),sub=Cart.subtotal(),dm=f&&f.suburb?delMatch(f.suburb.value,f.postcode.value):{},fee=dm.area&&dm.area.fee!==''&&dm.area.fee!=null&&!isNaN(parseFloat(dm.area.fee))?num(dm.area.fee):num(s.deliveryFee),del=f&&f.ful&&f.ful.value==='delivery'&&!(num(s.freeOver)&&sub>=num(s.freeOver))?fee:0;return {sub,del,total:sub+del,gst:(sub+del)/11}}
 function initCheckout(){
   const f=$('#co-form');if(!f)return;const s=SS(),err=$('.co-err',f);
   const upd=()=>{const t=coTotals();$$('[data-co-total]').forEach(e=>e.textContent=money(t.total));$('[data-co-del]').textContent=t.del?money(t.del):(f.ful&&f.ful.value==='delivery'?'Free':'Free (pickup)');$('[data-co-gst]').textContent=money(t.gst);$('.co-addr',f).hidden=!(f.ful&&f.ful.value==='delivery');const pp=f.pay&&f.pay.value==='paypal';$('#pp-box').hidden=!pp;$('.co-place',f).hidden=pp;if(pp)loadPayPal()};
   f.addEventListener('change',upd);upd();
   AddrAC.attach(f.addr,{suburb:f.suburb,postcode:f.postcode});AddrAC.attach(f.suburb,{mode:'suburb',postcode:f.postcode});
+  AU.load();const dz=$('[data-dz]',f),dzc=()=>{if(!dz)return;const sb=f.suburb.value.trim(),pc=f.postcode.value.trim();if(!sb||!/^\d{4}$/.test(pc)){dz.hidden=true;return}const m=delMatch(sb,pc);dz.hidden=false;dz.className='co-dz '+(m.ok?'ok':'no');
+    dz.innerHTML=m.ok?`${icon('check')} We deliver to <b>${esc(sb)} ${esc(pc)}</b>${m.area&&m.area.fee!==''&&m.area.fee!=null&&!isNaN(parseFloat(m.area.fee))?` · delivery ${money(num(m.area.fee))}`:''}`:`${icon('x')} Sorry, we don't deliver to <b>${esc(sb)} ${esc(pc)}</b> yet — choose click &amp; collect, or call us.`;upd()};
+  ['input','change'].forEach(ev=>{f.suburb.addEventListener(ev,dzc);f.postcode.addEventListener(ev,dzc)});
   $$('[data-open-cart]').forEach(a=>a.onclick=e=>{e.preventDefault();Cart.open()});
   f.onsubmit=e=>{e.preventDefault();const v=validateCo();if(v)return;placeOrder(f.pay?f.pay.value:'phone','unpaid','')};
 }
 function validateCo(){
   const f=$('#co-form'),s=SS(),err=$('.co-err',f),d=Object.fromEntries(new FormData(f));let m='';
   if(!d.name||d.name.trim().length<2)m='Please enter your name.';else if(!/^[0-9+()\s-]{8,}$/.test(d.phone||''))m='Please enter a valid phone number.';else if(!/^\S+@\S+\.\S+$/.test(d.email||''))m='Please enter a valid email.';
-  else if(d.ful==='delivery'){const pcs=String(s.postcodes||'').split(/[,\s]+/).filter(Boolean);if(!d.addr||!d.suburb||!/^\d{4}$/.test(d.postcode||''))m='Please complete your delivery address.';else if(pcs.length&&!pcs.includes(d.postcode))m=`Sorry — we only deliver to postcodes ${pcs.join(', ')}. Choose click & collect instead.`}
+  else if(d.ful==='delivery'){if(!d.addr||!d.suburb||!/^\d{4}$/.test(d.postcode||''))m='Please complete your delivery address.';else if(!delMatch(d.suburb,d.postcode).ok)m=`Sorry — we don't deliver to ${d.suburb} ${d.postcode} yet. Choose click & collect instead.`}
   if(!m&&num(s.minOrder)&&Cart.subtotal()<num(s.minOrder))m=`Minimum online order is ${money(num(s.minOrder))}.`;
   err.textContent=m;if(m){err.scrollIntoView({block:'center',behavior:'smooth'})}return m;
 }
@@ -652,7 +657,7 @@ function initGlance(){const st=$('[data-glance]');if(!st)return;const items=$$('
 function specialsList(){const L=[];C.shop.items.forEach(c=>(c.products||[]).forEach(p=>{if(canBuy(c,p)&&offerOn(p))L.push([c,p])}));return L}
 function rSpecials(){const L=specialsList(),s=C.specials||{};if(!L.length)return '';
   return `<section class="sec specials" id="specials"><div class="wrap"><div class="spc-head rv"><div><span class="spc-eb">${icon('flame')} ${esc(s.eyebrow||'')}</span><h2 class="h2">${esc(s.title||'')}</h2>${s.text?`<p>${esc(s.text)}</p>`:''}</div><a class="btn btn-red" href="#/shop/all?sale=1">${icon('tag')} See all specials</a></div>
-   <div class="spc-row">${L.map(([c,p],i)=>scard(c,p,i)).join('')}</div></div></section>`}
+   <div class="spc-row">${L.slice(0,8).map(([c,p],i)=>scard(c,p,i)).join('')}</div>${L.length>8?`<p class="spc-more"><a class="btn btn-outline btn-sm" href="#/shop/all?sale=1">See all ${L.length} specials ${icon('right')}</a></p>`:''}</div></section>`}
 function initSpecials(){const r=$('.spc-row');if(!r)return;r.addEventListener('click',e=>{if(e.target.closest('[data-add],[data-sq]'))return;const c=e.target.closest('.sc');if(c)QV.open(c.dataset.open)})}
 function rVisit(){
   const c=C.contact,v=C.visit||{},dir='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(c.mapQuery||c.address);
@@ -1010,9 +1015,23 @@ async function fbInit(){
 async function fbLoad(){try{if(!await fbInit())return;const s=await FB.db.collection('site').doc('content').get();if(s.exists&&s.data().json){C=withDefaults(merge(clone(BAKED),JSON.parse(s.data().json)));renderAll()}
   FB.db.collection('site').doc('content').onSnapshot(d=>{if(!d.exists||d.metadata.hasPendingWrites)return;const v=d.data();if(!v.json)return;const me=Admin.root&&$('.adm-drawer',Admin.root);if(me&&v.by===(FB.user&&FB.user.email))return;LiveSite.apply(()=>withDefaults(merge(clone(BAKED),JSON.parse(v.json))),'remote')},()=>{})}catch(e){console.warn('Firebase load failed:',e.message)}}
 async function fbSave(data){const json=JSON.stringify(data);if(json.length>1000000)throw new Error('Content is larger than 1 MB — use image links instead of uploads.');await FB.db.collection('site').doc('content').set({json,updatedAt:Date.now(),by:(FB.user&&FB.user.email)||''})}
+/* Cloud: keeps the admin's working data (suppliers, reminders, order log, paperwork, document numbers,
+   staff profile) in Firestore when live mode is on, so every staff device sees the same thing. */
+const Cloud={KEYS:{fsn_suppliers:'suppliers',fsn_supreminders:'supplierReminders',fsn_orderlog:'supplierOrderLog',fsn_docs:'paperwork',fsn_docno:'docNumbers'},
+  t:{},quiet:0,
+  col(k){if(this.KEYS[k])return ['store',this.KEYS[k]];if(k.startsWith('fsn_docno_'))return ['store','docNumbers'];if(k==='fsn_admin_profile'&&FB.user)return ['staff',FB.user.uid];return null},
+  push(k,v){if(this.quiet||!FB.on||!FB.user)return;const c=this.col(k);if(!c)return;clearTimeout(this.t[k]);this.t[k]=setTimeout(()=>{
+    const by=FB.user.email,at=Date.now();let data;if(c[1]==='docNumbers'){data={[k.slice(10)]:v,updatedAt:at,by};FB.db.collection(c[0]).doc(c[1]).set(data,{merge:true}).catch(e=>console.warn('sync',k,e.message));return}
+    data={json:v,updatedAt:at,by};FB.db.collection(c[0]).doc(c[1]).set(data).catch(e=>console.warn('sync',k,e.message))},500)},
+  start(){if(!FB.on||!FB.user)return;const map=Object.entries(this.KEYS).filter(([k])=>k!=='fsn_docno');
+    map.forEach(([k,name])=>FB.subs.push(FB.db.collection('store').doc(name).onSnapshot(s=>{if(s.metadata.hasPendingWrites)return;
+      if(!s.exists){const v=ls.get(k);if(v!=null)this.push(k,v);return}const d=s.data();if(d.json==null||d.json===ls.get(k))return;this.quiet++;try{localStorage.setItem(k,d.json)}finally{this.quiet--}Admin.rerender&&Admin.rerender()},()=>{})));
+    FB.subs.push(FB.db.collection('store').doc('docNumbers').onSnapshot(s=>{if(!s.exists||s.metadata.hasPendingWrites)return;const d=s.data();Object.keys(d).forEach(t=>{if(t==='updatedAt'||t==='by')return;const k='fsn_docno_'+t;if(+d[t]>+(ls.get(k)||0))localStorage.setItem(k,String(d[t]))})},()=>{}));
+    FB.subs.push(FB.db.collection('staff').doc(FB.user.uid).onSnapshot(s=>{if(!s.exists){const v=ls.get('fsn_admin_profile');if(v)this.push('fsn_admin_profile',v);return}const d=s.data();if(d.json&&d.json!==ls.get('fsn_admin_profile')){localStorage.setItem('fsn_admin_profile',d.json)}},()=>{}))}
+};
 const Live={
   started:0,
-  start(){if(this.started||!FB.on)return;this.started=Date.now();
+  start(){if(this.started||!FB.on)return;this.started=Date.now();Cloud.start();
     FB.subs.push(FB.db.collection('site').doc('content').onSnapshot(s=>{if(!s.exists)return;const d=s.data();if(d.updatedAt>this.started&&d.by!==(FB.user&&FB.user.email)){Notify.push({id:'r'+d.updatedAt,t:d.updatedAt,type:'remote',who:d.by||'Another staff member',msg:`${d.by||'Another staff member'} published new changes to the website`});if(!Admin.dirty){C=withDefaults(merge(clone(BAKED),JSON.parse(d.json)));renderAll();Admin.snapshot=clone(C);Admin.rerender()}}},()=>{}));
     FB.subs.push(FB.db.collection('orders').where('date','>',Date.now()).onSnapshot(qs=>{qs.docChanges().forEach(ch=>{if(ch.type==='added'){const o=ch.doc.data();Notify.push({id:'o'+o.id,t:o.date,type:'order',who:o.customer.name,msg:`🛒 New order ${o.id} from ${o.customer.name} — ${money(o.total)}`});Admin.rerender(['orders'])}})},()=>{}));
     FB.subs.push(FB.db.collection('activity').orderBy('t','desc').limit(150).onSnapshot(qs=>{const local=Activity.list(),ids=new Set(local.map(x=>x.id));let added=false;

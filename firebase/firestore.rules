@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function staff() { return request.auth != null; }
+
+    // Website content (everything in Site settings) — public can read, staff edit
+    match /site/{doc} {
+      allow read: if true;
+      allow write: if staff();
+    }
+    // Online orders — customers can place one, only staff can see / change them
+    match /orders/{id} {
+      allow create: if request.resource.data.keys().hasAll(['id','date','customer','items','total'])
+                    && request.resource.data.total is number
+                    && request.resource.data.items.size() > 0
+                    && request.resource.data.items.size() < 200;
+      allow read, update, delete: if staff();
+    }
+    // Staff-only records
+    match /activity/{id}  { allow read, write: if staff(); }
+    match /finance/{id}   { allow read, write: if staff(); }
+    match /cashups/{id}   { allow read, write: if staff(); }
+    match /store/{doc}    { allow read, write: if staff(); }   // suppliers, reminders, order log, paperwork, doc numbers
+    match /staff/{uid}    { allow read: if staff(); allow write: if request.auth != null && request.auth.uid == uid; }
+  }
+}
