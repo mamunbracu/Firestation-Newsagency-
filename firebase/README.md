@@ -31,23 +31,31 @@ After step 1 is finished:
 If Firebase can't be reached (no internet, or setup not finished) the website still works from its built-in content,
 and online orders are kept in the customer's browser.
 
-## 3. Database ("tables")
+## 3. Database (tables)
 
-Firestore stores **collections** (tables) of **documents** (rows).
+The first time staff sign in, the website creates every table from its current content automatically.
+After that the website **always loads from the database** (with a loading screen), and every change in the admin
+is saved straight to the database and appears for everyone at once.
 
-| Collection | Document id | Who can read / write | What's in it |
-|---|---|---|---|
-| `site` | `content` | everyone reads · staff write | The whole website: branding, menu, hero, shop aisles & products, offers, specials, lotto, services, contact, opening hours, **delivery areas**, footer. Stored as `{ json, updatedAt, by }`. Keep under 1 MB (use image links). |
-| `orders` | order number, e.g. `FS-K3J9Q2` | customers create · staff read/update | One online order each (see fields below). |
-| `finance` | entry id | staff | Income & expenses for the finance tracker. |
-| `cashups` | `CU…` | staff | Till & cash-up shift sheets. |
-| `activity` | auto id | staff | Activity log (who did what, when). |
-| `store` | `suppliers` | staff | Supplier list `{ json, updatedAt, by }`. |
-| `store` | `supplierReminders` | staff | One-off / repeating supplier orders. |
-| `store` | `supplierOrderLog` | staff | Which supplier orders were ticked "Ordered", by whom, when. |
-| `store` | `paperwork` | staff | Receipts, invoices, quotes, delivery dockets, letters… |
-| `store` | `docNumbers` | staff | Next number for each document type `{ invoice: 12, receipt: 40, … }`. |
-| `staff` | Firebase user id | staff read · owner writes | Each staff member's profile (name, role, photo, colour). |
+| Table (collection) | One row per | Who can read / write |
+|---|---|---|
+| `settings` | website section — `brand`, `meta`, `topbar`, `nav`, `hero`, `ticker`, `contact`, `hours`, `footer`, `lotto`, `services`, `about`, `news`, `gallery`, `glance`, `specials`, `shop` (shop titles & checkout settings)… | everyone reads · staff write |
+| `categories` | shop aisle (title, icon, colour, order) | everyone reads · staff write |
+| `products` | product (`category`, `order`, name, price, offer, image…) | everyone reads · staff write |
+| `deliveryAreas` | suburb or whole postcode you deliver to (`s`, `pc`, `st`, `fee`) | everyone reads · staff write |
+| `orders` | online order | customers create · staff read/update |
+| `finance` | income / expense entry | staff |
+| `cashups` | till shift sheet | staff |
+| `activity` | activity-log entry | staff |
+| `suppliers` | supplier | staff |
+| `supplierOrders` | one-off / repeating supplier order | staff |
+| `supplierOrderLog` | "Ordered" tick for a supplier on a date | staff |
+| `paperwork` | receipt, invoice, quote, docket… | staff |
+| `counters` | `docNumbers` — next number per document type | staff |
+| `staff` | staff profile (by Firebase user id) | staff read · owner writes |
+
+The admin top bar shows a **database badge** (green *Live*, amber *Syncing*, red *Error/Offline*). Click it to see
+the connection, the signed-in staff member and how many rows each table has.
 
 ### Field reference
 
@@ -72,15 +80,15 @@ Firestore stores **collections** (tables) of **documents** (rows).
 
 **activity/{id}** — `id, t (ms), type, msg, who`
 
-**store/suppliers → json** — array of `{ id, name, items, days [0-6], time "HH:MM", freq ("weekly"|"fortnightly"|"monthly"), start, delivery, contact, phone, email, color, notes, active }`
+**suppliers/{id}** — `{ id, name, items, days [0-6], time "HH:MM", freq ("weekly"|"fortnightly"|"monthly"), start, delivery, contact, phone, email, color, notes, active }`
 
-**store/supplierReminders → json** — array of `{ id, sid (supplier id), title, note, date, time, repeat ("once"|"weekly"|"fortnightly"|"monthly"), until }`
+**supplierOrders/{id}** — `{ id, sid (supplier id), title, note, date, time, repeat ("once"|"weekly"|"fortnightly"|"monthly"), until }`
 
-**store/supplierOrderLog → json** — map `"YYYY-MM-DD|supplierId": { by, at }`
+**supplierOrderLog/{YYYY-MM-DD|supplierId}** — `{ key, by, at }`
 
-**store/paperwork → json** — array of `{ id, type, no, date, to { name, company, address, email, phone }, items [{ d, q, p }], notes, ref, created, … }`
+**paperwork/{id}** — `{ id, type, no, date, to { name, company, address, email, phone }, items [{ d, q, p }], notes, ref, created, … }`
 
-**site/content → json → shop.settings.areas** — delivery areas `[{ s: "Auburn" | "*", pc: "2144", st: "NSW", fee: "" | "10" }]`
+**deliveryAreas/{id}** — `{ s: "Auburn" | "*", pc: "2144", st: "NSW", fee: "" | "10", order }`
 (`s: "*"` = every suburb in that postcode; blank fee = standard delivery fee).
 
 ## 4. Security notes

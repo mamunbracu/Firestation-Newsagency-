@@ -2429,11 +2429,21 @@ html[data-theme*=dark] .pg-face,html[data-mode=dark] .pg-face{background:linear-
 .dz-r .ib{height:30px}
 @media (max-width:700px){.dz-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px}.dz-n b{font-size:.86rem}.dz-fee{grid-column:2/4;width:auto}.dz-fee-x{display:none}.dz-r .ib{grid-column:3;grid-row:1}.dz-list{max-height:460px}}
 .fb-mig{padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,#16a34a 40%,var(--a-line));background:color-mix(in srgb,#16a34a 6%,var(--a-bg));margin-bottom:14px}.fb-mig b{display:flex;align-items:center;gap:6px}.fb-mig b svg{width:16px;height:16px;color:#16a34a}
+#loader{grid-template-rows:auto auto;align-content:center;gap:18px}#loader .lmsg{color:rgba(255,255,255,.75);font-size:.9rem;font-weight:600;letter-spacing:.02em;min-height:1.2em;text-align:center;margin:0}
+.ax-db{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--a-line);background:var(--a-bg);color:var(--a-text);font:inherit;font-size:.76rem;font-weight:800;cursor:pointer;white-space:nowrap}
+.ax-db i,.dbi-s i{width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:none}
+.s-live i{background:#16a34a;box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:dbp 2s infinite}.s-connecting i{background:#f59e0b;animation:dbp 1s infinite}.s-error i,.s-offline i{background:#dc2626}.s-empty i{background:#f59e0b}.s-local i{background:#64748b}
+.ax-db.s-error,.ax-db.s-offline{border-color:#fca5a5;color:#b91c1c}
+@keyframes dbp{70%{box-shadow:0 0 0 7px rgba(0,0,0,0)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}
+.dbi-s{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--a-soft)}
+.dbi-tb{width:100%;border-collapse:collapse;margin-top:10px;font-size:.86rem}.dbi-tb th,.dbi-tb td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--a-line)}.dbi-tb td:last-child,.dbi-tb th:last-child{text-align:right;font-weight:800}
+.l3d [data-step].err{color:#fca5a5}
+@media (max-width:700px){.ax-db span{display:none}.ax-db{padding:0 10px}}
 </style>
 </head>
 <body>
 <div id="progress"></div>
-<div id="loader" aria-hidden="true"><div class="lmark"></div></div>
+<div id="loader" aria-hidden="true"><div class="lmark"></div><p class="lmsg"></p></div>
 <aside id="sidebar" aria-label="Site navigation"></aside>
 <div id="sb-overlay"></div>
 <div id="app">

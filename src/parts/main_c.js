@@ -222,20 +222,16 @@ const Login3D={
       if(mail.toLowerCase()===Admin.loginEmail().toLowerCase()&&pw===String(Admin.pin()).trim()){sessionStorage.setItem(SS_AUTH,'1');if(f.rem.checked)ls.set(LS_REMEMBER,'1');this.success()}
       else fail('That password is not right. Please try again.')};
   },
-  success(){
-    this.loading=true;const el=this.el,secs=this.secs();Admin.authed=true;
-    Activity.add('login',`${Admin.who()} signed in`);
-    $('.l3d-login',el).hidden=true;const L=$('.l3d-load',el);L.hidden=false;el.classList.add('loading');
-    this.three&&this.three.unlock();
+  async success(){
+    this.loading=true;const el=this.el;Admin.authed=true;
+    $('.l3d-login',el).hidden=true;const L=$('.l3d-load',el);L.hidden=false;el.classList.add('loading');this.three&&this.three.unlock();
     const fg=$('.fg',L),pct=$('[data-pct]',L),left=$('[data-left]',L),step=$('[data-step]',L),items=$$('.l3d-steps li',L),bar=$('.l3d-bar i',L);
-    const names=['Verifying credentials…','Loading website content…','Syncing orders & activity…','Opening your dashboard…'];
-    const t0=performance.now(),dur=Math.max(.6,secs)*1000;
-    const loop=t=>{if(!this.el)return;const p=Math.min(1,(t-t0)/dur),e=p,v=Math.round(e*100);
-      fg.style.strokeDashoffset=100-v;pct.textContent=v+'%';bar.style.width=v+'%';left.textContent=p<1?Math.ceil((dur-(t-t0))/1000)+'s left':'Ready';
-      const si=Math.min(3,Math.floor(e*4));step.textContent=names[si];items.forEach((li,i)=>{li.classList.toggle('done',i<si||p>=1);li.classList.toggle('now',i===si&&p<1)});
-      this.three&&this.three.progress(e);
-      if(p<1)requestAnimationFrame(loop);else setTimeout(()=>this.finish(),150)};
-    requestAnimationFrame(loop);
+    const show=(i,t,p)=>{const v=Math.round(p*100);fg.style.strokeDashoffset=100-v;pct.textContent=v+'%';bar.style.width=v+'%';step.textContent=t;left.textContent=p<1?'Working…':'Ready';items.forEach((li,k)=>{li.classList.toggle('done',k<i||p>=1);li.classList.toggle('now',k===i&&p<1)});this.three&&this.three.progress(p)};
+    show(0,'Signed in ✓',.25);
+    if(FB.on){try{show(1,DB.seeded===false?'Setting up your database…':'Loading website from the database…',.45);
+        await DB.afterLogin(t=>show(1,t,.6));show(2,'Syncing orders & activity…',.85)}
+      catch(e){left.textContent='';step.textContent='Database problem: '+DB.why(e);step.classList.add('err');await new Promise(r=>setTimeout(r,2600))}}
+    Activity.add('login',`${Admin.who()} signed in`);show(3,'Opening your dashboard…',1);setTimeout(()=>this.finish(),120);
   },
   finish(){this.loading=false;const el=this.el;el.classList.add('done');setTimeout(()=>{this.close(true);Admin.mount();renderPage()},250)},
   close(keep){if(!keep&&this._prevTitle)document.title=this._prevTitle;
@@ -306,7 +302,7 @@ const Admin={
   fab(){$$('.adm-fab').forEach(f=>f.remove())},
   async mount(){
     this.root=$('#admin-root');this.root.innerHTML='';applyAdminTheme(this.root);
-    try{await fbInit()}catch(e){console.warn(e)}
+    try{await fbInit();if(FB.authReady)await FB.authReady}catch(e){console.warn(e)}
     if(!this.isAuthed()){this.root.innerHTML='';Login3D.open();return}
     const ov=document.createElement('div');ov.className='adm-overlay';ov.onclick=()=>this.close();
     const d=document.createElement('aside');d.className='adm-drawer';d.setAttribute('role','dialog');d.setAttribute('aria-label','Website admin');
@@ -351,6 +347,7 @@ const Admin={
        <button class="adm-ib adm-menu" data-menu aria-label="Menu" aria-expanded="false" title="Collapse / expand menu">${icon('menu')}</button>
        <div class="ax-crumb"><button type="button" data-home>Admin</button>${icon('right')}<span class="ax-pi" data-pi></span><b data-title></b><span class="tag">${FB.on?'LIVE':'LOCAL'}</span></div>
        <label class="ax-search">${icon('search')}<input type="search" placeholder="Search orders, products, pages…" data-gs aria-label="Search admin"><kbd>/</kbd><div class="ax-sr" data-sr hidden></div></label>
+       <button type="button" class="ax-db" data-dbb title="Database status"></button>
        <span class="ax-clock" data-clock></span>
        <button class="adm-ib" data-bell aria-label="Notifications" title="Notifications">${icon('bell')}<span class="adm-badge" data-badge></span></button>
        <button class="adm-ib" data-atheme aria-label="Admin theme" title="Admin colour theme">${icon('palette')}</button>
@@ -376,13 +373,19 @@ const Admin={
     $('[data-menu]',d).onclick=()=>{if(innerWidth<=900)menu(!ax.classList.contains('menu-open'));else{const m=!ax.classList.contains('sb-mini');ax.classList.toggle('sb-mini',m);ls.set(LS_AMINI,m?'1':'0')}};
     $('.ax-scrim',d).onclick=()=>menu(false);
     $('.adm-tabs',d).onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab==='shop')this.shopCat=null;menu(false);this.go(b.dataset.tab)};
-    this.bindSearch(d);this.tickClock();clearInterval(this._clk);this._clk=setInterval(()=>this.tickClock(),15000);
+    this.bindSearch(d);this.tickClock();this.dbBadge();clearInterval(this._clk);this._clk=setInterval(()=>this.tickClock(),15000);
     const mo=new MutationObserver(()=>this.decorate());mo.observe($('.adm-main',d),{childList:true});
     this.renderTab();this.status();this.updateBadge();this.refreshBadges();
   },
   decorate(){const m=$('.adm-main',this.root);if(!m)return;const h=$('h3',m),t=TABS.find(x=>x.id===this.tab);if(!h||!t||h.querySelector('.ph-ic')||h.closest('.sa-m,.dc'))return;
     const c=(this.NAVG.flatMap(g=>g[1]).find(x=>x[0]===this.navKey(this.tab))||[0,t.c||'#7c3aed'])[1];
     h.classList.add('ph');h.insertAdjacentHTML('afterbegin',`<span class="ph-ic" style="--c:${t.c||c}"><span class="ph-cube">${icon(t.icon)}</span></span>`)},
+  dbBadge(){const b=this.root&&$('[data-dbb]',this.root);if(!b)return;const s=DB.state,M={live:['Live','Database connected'],connecting:['Syncing…','Talking to the database'],error:['Error',DB.err],offline:['Offline',DB.err||'No connection — changes are kept on this device'],empty:['Empty',DB.err],local:['This device','Firebase is not connected — saved in this browser only'],off:['…','']}[s]||['…',''];
+    b.className='ax-db s-'+s;b.innerHTML=`<i></i><span>${M[0]}</span>`;b.title=M[1];b.onclick=()=>this.dbInfo()},
+  async dbInfo(){const m=this.modal('Database',box=>{box.innerHTML=`<div class="dbi"><p class="dbi-s s-${DB.state}"><i></i><b>${{live:'Connected — everything is saved to the live database',connecting:'Syncing…',error:'Problem: '+esc(DB.err),offline:'Offline: '+esc(DB.err),empty:'Connected, but the database is empty',local:'Not connected — this browser only'}[DB.state]||DB.state}</b></p>
+      ${FB.on?`<p class="hint">Project <b>${esc(fbConfig().projectId)}</b> · signed in as <b>${esc(FB.user?FB.user.email:'—')}</b>${DB.savedAt?` · last saved ${new Date(DB.savedAt).toLocaleTimeString('en-AU')}`:''}</p><div class="dbi-t" data-dbt><span class="ac-sp"></span> Counting rows…</div>`:''}</div>`},null,'');
+    if(!FB.on||!FB.user)return;const T=['settings','categories','products','deliveryAreas','orders','finance','cashups','activity','suppliers','supplierOrders','supplierOrderLog','paperwork','counters','staff'];
+    try{const n=await Promise.all(T.map(t=>FB.db.collection(t).get().then(q=>q.size).catch(()=>'—')));const el=$('[data-dbt]',m.ov);if(el)el.innerHTML=`<table class="dbi-tb"><thead><tr><th>Table</th><th>Rows</th></tr></thead><tbody>${T.map((t,i)=>`<tr><td><code>${t}</code></td><td>${n[i]}</td></tr>`).join('')}</tbody></table>`}catch(e){}},
   tickClock(){const c=$('[data-clock]',this.root);if(!c)return;const p=sydParts();c.innerHTML=`${icon('clock')}<span>${new Date().toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit',timeZone:'Australia/Sydney'})}</span>`},
   async refreshBadges(){let all=[];try{all=await this.loadOrders()}catch(e){return}if(!this.root)return;
     const nb=(id,n,warn)=>{const e=$(`[data-nb="${id}"]`,this.root);if(e){e.textContent=n?n:'';e.classList.toggle('hot',!!warn)}};
@@ -464,7 +467,7 @@ const Admin={
   async save(silent,msg){
     this.flushEdits();const changes=diffTabs(this.snapshot||{},C);C._ts=Date.now();
     clearTimeout(this._rt);renderAll();const okLS=ls.set(LS_KEY,JSON.stringify(C));LiveSite.ping();if(!okLS){const m='Browser storage is full — remove some uploaded photos or use image links.';silent?this.savedPop(m,false):toast(m,5000);if(!FB.on)return}
-    if(FB.on){try{await fbSave(C)}catch(e){silent?this.savedPop('Save failed: '+e.message,false):toast('Save failed: '+e.message,6000);return}}
+    if(FB.on){try{await DB.save(C)}catch(e){silent?this.savedPop('Save failed: '+e.message,false):toast('Save failed: '+e.message,6000);return}}
     this.snapshot=clone(C);this.dirty=false;this.status();setMeta({savedAt:Date.now(),...(FB.on?{publishedAt:Date.now()}:{})});
     if(silent){this.savedPop(msg||'All changes saved');return}
     Activity.add(FB.on?'publish':'save',`${FB.on?'Published':'Saved'} ${changes.length?'changes to '+changes.join(', '):'(no content changes)'}${FB.on?' — live for all visitors':''}`);
@@ -1575,7 +1578,7 @@ const Admin={
       <p class="hint" style="margin-top:0">Content size: ${(size/1024).toFixed(0)} KB</p><div class="adm-meter"><i style="width:${pct}%;background:${pct>80?'#dc2626':'#16a34a'}"></i></div><small style="color:#8a837a">Keep under 1 MB for live mode — image links keep it small.</small>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button type="button" class="adm-btn" data-exp>${icon('download')} Export content (.json)</button><label class="adm-btn">${icon('upload')} Import content<input type="file" accept="application/json,.json" hidden data-imp></label><button type="button" class="adm-btn danger" data-reset>Reset to original content</button></div>
     </fieldset>
-    ${FB.on?'':`<fieldset class="adm-group"><legend>Staff login</legend><div class="adm-grid2"><div class="adm-f" style="grid-column:1/-1"><label>Login email</label><input type="email" data-lem value="${esc(this.loginEmail())}"></div><div class="adm-f"><label>New password (at least 4 characters)</label><input type="password" data-pin autocomplete="new-password"></div><div class="adm-f"><label>Repeat new password</label><input type="password" data-pin2 autocomplete="new-password"></div></div><button type="button" class="adm-btn" data-setpin>${icon('lock')} Update login</button><div class="adm-f" style="margin-top:14px"><label>Login loading screen (seconds)</label><input type="number" min="1" max="10" step="0.5" data-loadsecs value="${Login3D.secs()}"><small>How long the 3D loader shows after signing in. Default 2.</small></div><small style="color:#8a837a;display:block;margin:8px 0 12px">This login protects the editor in this browser. For individual staff accounts on every device, use live mode (Firebase) below.</small></fieldset>`}
+    ${FB.on?'':`<fieldset class="adm-group"><legend>Staff login</legend><div class="adm-grid2"><div class="adm-f" style="grid-column:1/-1"><label>Login email</label><input type="email" data-lem value="${esc(this.loginEmail())}"></div><div class="adm-f"><label>New password (at least 4 characters)</label><input type="password" data-pin autocomplete="new-password"></div><div class="adm-f"><label>Repeat new password</label><input type="password" data-pin2 autocomplete="new-password"></div></div><button type="button" class="adm-btn" data-setpin>${icon('lock')} Update login</button><small style="color:#8a837a;display:block;margin:8px 0 12px">This login protects the editor in this browser. For individual staff accounts on every device, use live mode (Firebase) below.</small></fieldset>`}
     <fieldset class="adm-group"><legend>Live mode (Firebase)</legend>
       <p class="hint" style="margin-top:0">Optional. With a free Firebase project, edits go live instantly, staff sign in with email + password, and the activity log and notifications are shared between all staff.</p>
       <ol style="font-size:.86rem;padding-left:18px;margin:0 0 10px"><li>Create a project at console.firebase.google.com and add a Web app.</li><li>Turn on <b>Authentication → Email/Password</b> and add each staff member.</li><li>Create a <b>Firestore database</b> and paste these rules:</li></ol>
@@ -1584,12 +1587,13 @@ service cloud.firestore {
   match /databases/{db}/documents {
     function staff() { return request.auth != null; }
 
-    // Website content (everything in Site settings) — public can read, staff edit
-    match /site/{doc} {
-      allow read: if true;
-      allow write: if staff();
-    }
-    // Online orders — customers can place one, only staff can see / change them
+    // Website — everyone can read, only signed-in staff can change
+    match /settings/{id}      { allow read: if true; allow write: if staff(); }
+    match /categories/{id}    { allow read: if true; allow write: if staff(); }
+    match /products/{id}      { allow read: if true; allow write: if staff(); }
+    match /deliveryAreas/{id} { allow read: if true; allow write: if staff(); }
+
+    // Online orders — customers can place one; only staff can see or change them
     match /orders/{id} {
       allow create: if request.resource.data.keys().hasAll(['id','date','customer','items','total'])
                     && request.resource.data.total is number
@@ -1597,12 +1601,17 @@ service cloud.firestore {
                     && request.resource.data.items.size() < 200;
       allow read, update, delete: if staff();
     }
-    // Staff-only records
-    match /activity/{id}  { allow read, write: if staff(); }
-    match /finance/{id}   { allow read, write: if staff(); }
-    match /cashups/{id}   { allow read, write: if staff(); }
-    match /store/{doc}    { allow read, write: if staff(); }   // suppliers, reminders, order log, paperwork, doc numbers
-    match /staff/{uid}    { allow read: if staff(); allow write: if request.auth != null && request.auth.uid == uid; }
+
+    // Staff only
+    match /finance/{id}          { allow read, write: if staff(); }
+    match /cashups/{id}          { allow read, write: if staff(); }
+    match /activity/{id}         { allow read, write: if staff(); }
+    match /suppliers/{id}        { allow read, write: if staff(); }
+    match /supplierOrders/{id}   { allow read, write: if staff(); }
+    match /supplierOrderLog/{id} { allow read, write: if staff(); }
+    match /paperwork/{id}        { allow read, write: if staff(); }
+    match /counters/{id}         { allow read, write: if staff(); }
+    match /staff/{uid}           { allow read: if staff(); allow write: if request.auth != null && request.auth.uid == uid; }
   }
 }</div>
       ${FB.on&&FB.user?`<div class="fb-mig"><b>${icon('database')} Connected as ${esc(FB.user.email)}</b><p class="hint">Copy everything saved in this browser (finance, shift sheets, local orders, activity, suppliers, paperwork, website content) up to Firebase. Safe to run more than once — nothing is duplicated.</p><button type="button" class="adm-btn pri" data-fbmig>${icon('upload')} Copy this browser's data to Firebase</button><div data-fbmigst class="hint"></div></div>`:''}
@@ -1611,13 +1620,8 @@ service cloud.firestore {
       <small style="color:#8a837a;display:block;margin-bottom:12px">After connecting: sign in, make one change to upload the content, then download the website with Firebase included and upload that file to your hosting.</small>
     </fieldset>`;
     $('[data-dl]',w).onclick=()=>downloadSite(!!$('[data-bake]',w)?.checked);
-    const mg=$('[data-fbmig]',w);mg&&(mg.onclick=async()=>{const stt=$('[data-fbmigst]',w),db=FB.db;mg.disabled=true;let n=0;const say=t=>stt.textContent=t;
-      try{say('Uploading website content…');await fbSave(C);n++;
-        const put=async(col,list,idk='id')=>{for(const x of list){if(!x||!x[idk])continue;await db.collection(col).doc(String(x[idk])).set(x,{merge:true});n++;if(n%10===0)say(`Uploaded ${n} records…`)}};
-        await put('finance',ls.json('fsn_finance',[]));await put('cashups',ls.json('fsn_cashups',[]));await put('orders',ls.json('fsn_my_orders',[]));await put('activity',ls.json(LS_ACT,[]));
-        ['fsn_suppliers','fsn_supreminders','fsn_orderlog','fsn_docs','fsn_admin_profile'].forEach(k=>{const v=ls.get(k);if(v!=null){Cloud.push(k,v);n++}});
-        Object.keys(localStorage).filter(k=>k.startsWith('fsn_docno_')).forEach(k=>Cloud.push(k,ls.get(k)));
-        say(`✓ Done — ${n} records copied to Firebase.`);Activity.add('settings',`Copied ${n} records from this browser to Firebase`)}catch(e){say('Stopped: '+e.message+' — check the Firestore rules, then try again.')}mg.disabled=false});
+    const mg=$('[data-fbmig]',w);mg&&(mg.onclick=async()=>{const stt=$('[data-fbmigst]',w);mg.disabled=true;
+      try{DB.last={};Cloud.last={};const n=await DB.seed(t=>stt.textContent=t);stt.textContent=`✓ Done — ${n} rows saved to the database.`;Activity.add('settings',`Uploaded ${n} rows from this browser to the database`)}catch(e){stt.textContent='Stopped: '+DB.why(e)}mg.disabled=false});
     $('[data-exp]',w).onclick=()=>{dl(new Blob([JSON.stringify(C,null,2)],{type:'application/json'}),'firestation-content-'+todayIso()+'.json');Activity.add('settings','Exported a content backup')};
     $('[data-imp]',w).onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(!d.brand||!d.hero)throw 0;C=withDefaults(merge(clone(BAKED),d));this.structural('import',`Imported content from ${file.name}`);this.renderTab()}catch(x){toast('That file is not a valid content export.')}};
     $('[data-reset]',w).onclick=()=>{if(!confirm('Reset ALL content to the original version? This saves straight away.'))return;C=withDefaults(clone(BAKED));this.structural('reset','Reset all content to the original version');this.renderTab()};
@@ -1659,13 +1663,15 @@ function downloadSite(bake){
 
 /* ---------------- boot ---------------- */
 bindGlobal();
-renderAll();
-if(!location.hash.startsWith('#admin'))scrollTo(0,0);
-fbLoad();
-const hideLoader=()=>$('#loader').classList.add('done');
-if(document.readyState==='complete')setTimeout(hideLoader,500);else addEventListener('load',()=>setTimeout(hideLoader,350));
-setTimeout(hideLoader,2500);
+const hideLoader=()=>$('#loader').classList.add('done'),lmsg=t=>{const m=$('#loader .lmsg');if(m)m.textContent=t};
 Admin.root=$('#admin-root');
-if(location.hash.startsWith('#admin'))setTimeout(()=>Admin.open(location.hash.split('/')[1],true),300);
+(async()=>{
+  if(fbConfig()){lmsg('Loading…');const slow=setTimeout(()=>lmsg('Still connecting to the database…'),3500);
+    let ok=false,err='';try{ok=await Promise.race([DB.start(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('The database took too long to answer.')),15000))])}catch(e){err=DB.why(e)}
+    clearTimeout(slow);renderAll();if(!location.hash.startsWith('#admin'))scrollTo(0,0);hideLoader();
+    if(err){DB.set(DB.state==='connecting'?'offline':DB.state,err);toast('⚠ '+err+' Showing the last saved copy.',7000)}
+  }else{renderAll();if(!location.hash.startsWith('#admin'))scrollTo(0,0);if(document.readyState==='complete')setTimeout(hideLoader,300);else addEventListener('load',()=>setTimeout(hideLoader,250));setTimeout(hideLoader,2500)}
+  if(location.hash.startsWith('#admin'))Admin.open(location.hash.split('/')[1],true);
+})();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>initCans());
 })();

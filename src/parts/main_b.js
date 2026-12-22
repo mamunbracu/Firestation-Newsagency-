@@ -999,44 +999,121 @@ const LiveSite={bc:null,pend:null,
   ping(){try{this.bc&&this.bc.postMessage('content')}catch(e){}}
 };
 
-/* ---------------- Firebase (optional) ---------------- */
-const FB={on:false,auth:null,db:null,user:null,subs:[]};
+/* ---------------- Firebase ---------------- */
+const FB={on:false,auth:null,db:null,user:null,subs:[],authReady:null};
 function fbConfig(){if(FIREBASE_CONFIG)return FIREBASE_CONFIG;return ls.json(LS_FB,null)}
 function loadScript(s){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=s;e.onload=res;e.onerror=()=>rej(new Error('Could not load '+s));document.head.appendChild(e)})}
 async function fbInit(){
   if(FB.on)return true;const cfg=fbConfig();if(!cfg)return false;
   const b='https://www.gstatic.com/firebasejs/10.12.2/';
-  await loadScript(b+'firebase-app-compat.js');await loadScript(b+'firebase-auth-compat.js');await loadScript(b+'firebase-firestore-compat.js');
+  await loadScript(b+'firebase-app-compat.js');await Promise.all([loadScript(b+'firebase-auth-compat.js'),loadScript(b+'firebase-firestore-compat.js')]);
   if(!firebase.apps.length)firebase.initializeApp(cfg);
   FB.auth=firebase.auth();FB.db=firebase.firestore();FB.on=true;
-  FB.auth.onAuthStateChanged(u=>{FB.user=u;Admin.authChanged();if(u)Live.start();else Live.stop()});
+  let first=true;FB.authReady=new Promise(res=>FB.auth.onAuthStateChanged(async u=>{FB.user=u;if(first){first=false;res(u)}
+    if(u){try{await DB.afterLogin()}catch(e){console.warn(e)}Live.start()}else Live.stop();Admin.authChanged()}));
   return true;
 }
-async function fbLoad(){try{if(!await fbInit())return;const s=await FB.db.collection('site').doc('content').get();if(s.exists&&s.data().json){C=withDefaults(merge(clone(BAKED),JSON.parse(s.data().json)));renderAll()}
-  FB.db.collection('site').doc('content').onSnapshot(d=>{if(!d.exists||d.metadata.hasPendingWrites)return;const v=d.data();if(!v.json)return;const me=Admin.root&&$('.adm-drawer',Admin.root);if(me&&v.by===(FB.user&&FB.user.email))return;LiveSite.apply(()=>withDefaults(merge(clone(BAKED),JSON.parse(v.json))),'remote')},()=>{})}catch(e){console.warn('Firebase load failed:',e.message)}}
-async function fbSave(data){const json=JSON.stringify(data);if(json.length>1000000)throw new Error('Content is larger than 1 MB — use image links instead of uploads.');await FB.db.collection('site').doc('content').set({json,updatedAt:Date.now(),by:(FB.user&&FB.user.email)||''})}
-/* Cloud: keeps the admin's working data (suppliers, reminders, order log, paperwork, document numbers,
-   staff profile) in Firestore when live mode is on, so every staff device sees the same thing. */
-const Cloud={KEYS:{fsn_suppliers:'suppliers',fsn_supreminders:'supplierReminders',fsn_orderlog:'supplierOrderLog',fsn_docs:'paperwork',fsn_docno:'docNumbers'},
-  t:{},quiet:0,
-  col(k){if(this.KEYS[k])return ['store',this.KEYS[k]];if(k.startsWith('fsn_docno_'))return ['store','docNumbers'];if(k==='fsn_admin_profile'&&FB.user)return ['staff',FB.user.uid];return null},
-  push(k,v){if(this.quiet||!FB.on||!FB.user)return;const c=this.col(k);if(!c)return;clearTimeout(this.t[k]);this.t[k]=setTimeout(()=>{
-    const by=FB.user.email,at=Date.now();let data;if(c[1]==='docNumbers'){data={[k.slice(10)]:v,updatedAt:at,by};FB.db.collection(c[0]).doc(c[1]).set(data,{merge:true}).catch(e=>console.warn('sync',k,e.message));return}
-    data={json:v,updatedAt:at,by};FB.db.collection(c[0]).doc(c[1]).set(data).catch(e=>console.warn('sync',k,e.message))},500)},
-  start(){if(!FB.on||!FB.user)return;const map=Object.entries(this.KEYS).filter(([k])=>k!=='fsn_docno');
-    map.forEach(([k,name])=>FB.subs.push(FB.db.collection('store').doc(name).onSnapshot(s=>{if(s.metadata.hasPendingWrites)return;
-      if(!s.exists){const v=ls.get(k);if(v!=null)this.push(k,v);return}const d=s.data();if(d.json==null||d.json===ls.get(k))return;this.quiet++;try{localStorage.setItem(k,d.json)}finally{this.quiet--}Admin.rerender&&Admin.rerender()},()=>{})));
-    FB.subs.push(FB.db.collection('store').doc('docNumbers').onSnapshot(s=>{if(!s.exists||s.metadata.hasPendingWrites)return;const d=s.data();Object.keys(d).forEach(t=>{if(t==='updatedAt'||t==='by')return;const k='fsn_docno_'+t;if(+d[t]>+(ls.get(k)||0))localStorage.setItem(k,String(d[t]))})},()=>{}));
-    FB.subs.push(FB.db.collection('staff').doc(FB.user.uid).onSnapshot(s=>{if(!s.exists){const v=ls.get('fsn_admin_profile');if(v)this.push('fsn_admin_profile',v);return}const d=s.data();if(d.json&&d.json!==ls.get('fsn_admin_profile')){localStorage.setItem('fsn_admin_profile',d.json)}},()=>{}))}
+/* ---------------- Database ----------------
+   Every part of the website lives in its own Firestore table (collection):
+     settings/{section}  one row per website section — brand, topbar, nav, hero, contact, hours, footer, lotto, services…
+     categories/{id}     shop aisles            products/{id}   every product (category + order)
+     deliveryAreas/{id}  suburbs/postcodes you deliver to
+     orders · finance · cashups · activity       sales & money
+     suppliers · supplierOrders · supplierOrderLog · paperwork · counters · staff   back office
+   The website shows a loading screen until these arrive, then keeps listening for live changes. */
+const DB={state:'off',err:'',last:{},rows:null,seeded:null,loadedAt:0,savedAt:0,_t:0,
+  TABLES:['settings','categories','products','deliveryAreas'],
+  set(s,err=''){this.state=s;this.err=err;document.documentElement.dataset.db=s;try{Admin.dbBadge()}catch(e){}},
+  slug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)},
+  sid(s){return String(s).replace(/\//g,'_').replace(/^\.+$/,'_').replace(/^__(.*)__$/,'_$1_').slice(0,140)||'_'},
+  clean(o){return JSON.parse(JSON.stringify(o))},
+  stable(o){return JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v)},
+  strip(d){const o={};for(const k in d)if(k!=='_at'&&k!=='_by')o[k]=d[k];return o},
+  split(c){const R={settings:{},categories:{},products:{},deliveryAreas:{}};
+    for(const k of Object.keys(c)){if(k==='_ts')continue;const v=c[k];
+      if(k==='shop'){const {items,settings,...rest}=v||{},st={...(settings||{})},areas=Array.isArray(st.areas)?st.areas:String(st.postcodes||'').split(/[,\s]+/).filter(x=>/^\d{4}$/.test(x)).map(pc=>({s:'*',pc,st:'',fee:''}));delete st.areas;R.settings.shop={...rest,settings:st};
+        (items||[]).forEach((cat,ci)=>{const {products,...cd}=cat,cid=this.sid(cd.id||this.slug(cd.title)||'aisle-'+ci);R.categories[cid]={...cd,id:cd.id||cid,order:ci};
+          (products||[]).forEach((p,pi)=>{const pid=this.sid(p.pid||(cid+'--'+(this.slug(p.name)||'item')+'-'+pi));R.products[pid]={...p,pid,category:cid,order:pi}})});
+        areas.forEach((a,i)=>{R.deliveryAreas[this.sid(a.pc+'-'+(a.s==='*'?'all':this.slug(a.s)))]={...a,order:i}});continue}
+      R.settings[this.sid(k)]=Array.isArray(v)?{isList:true,items:v}:(v&&typeof v==='object'?v:{value:v})}
+    for(const t in R)for(const id in R[t])R[t][id]=this.clean(R[t][id]);return R},
+  join(R){const c={},by=(a,b)=>(a.order??0)-(b.order??0);
+    for(const [k,v] of Object.entries(R.settings||{})){if(k==='shop')continue;c[k]=v&&v.isList?(v.items||[]):(v&&'value' in v&&Object.keys(v).length===1?v.value:v)}
+    const sh=(R.settings||{}).shop||{},cats=Object.entries(R.categories||{}).map(([id,x])=>({...x,_k:id})).sort(by),map={};
+    const items=cats.map(x=>{const {order,_k,...r}=x,o={...r,products:[]};map[_k]=o;return o});
+    Object.values(R.products||{}).sort(by).forEach(p=>{const {category,order,...r}=p;(map[category]||items[0]||{products:[]}).products.push(r)});
+    c.shop={...sh,items,settings:{...(sh.settings||{}),areas:Object.values(R.deliveryAreas||{}).sort(by).map(({order,...a})=>a)}};return c},
+  remember(R){this.last={};for(const t in R){this.last[t]={};for(const id in R[t])this.last[t][id]=this.stable(R[t][id])}},
+  async read(){const snaps=await Promise.all(this.TABLES.map(n=>FB.db.collection(n).get())),R={};
+    this.TABLES.forEach((n,i)=>{R[n]={};snaps[i].forEach(d=>R[n][d.id]=this.strip(d.data()))});return R},
+  fromRows(R){return withDefaults(merge(clone(BAKED),this.join(R)))},
+  /* first load for everyone */
+  async start(){if(!fbConfig()){this.set('local');return false}this.set('connecting');
+    try{await fbInit()}catch(e){this.set('offline','Could not load Firebase — check the internet connection.');throw e}
+    let R;try{R=await this.read()}catch(e){this.set('error',this.why(e));throw e}
+    if(!Object.keys(R.settings).length){this.seeded=false;this.set('empty','The database is empty — sign in once to upload the website.');return false}
+    this.seeded=true;this.rows=R;this.remember(R);C=this.fromRows(R);try{localStorage.setItem(LS_KEY,JSON.stringify(C))}catch(e){}
+    this.loadedAt=Date.now();this.set('live');this.listen();return true},
+  listen(){if(this._ls)return;this._ls=1;
+    this.TABLES.forEach(n=>FB.db.collection(n).onSnapshot(qs=>{if(qs.metadata.hasPendingWrites||!this.rows)return;let ch=0,mine=true;const me=FB.user&&FB.user.email;
+      qs.docChanges().forEach(x=>{ch++;const d=x.doc.data();if(!me||d._by!==me)mine=false;if(x.type==='removed')delete this.rows[n][x.doc.id];else this.rows[n][x.doc.id]=this.strip(d)});
+      if(!ch)return;this.remember(this.rows);this.set('live');if(mine&&Admin.root&&$('.adm-drawer',Admin.root))return;
+      clearTimeout(this._t);this._t=setTimeout(()=>LiveSite.apply(()=>this.fromRows(this.rows),'remote'),250)},e=>this.set('error',this.why(e))))},
+  /* save only what changed, in batches */
+  async save(c,prog){if(!FB.on||!FB.user)throw new Error('Not signed in to the database.');const R=this.split(c),ops=[];
+    for(const t of this.TABLES){const prev=this.last[t]||{},cur=R[t]||{};
+      for(const id in cur){const s=this.stable(cur[id]);if(s.length>950000)throw new Error(`“${id}” is too big for the database (over 1 MB) — use an image link instead of an uploaded photo.`);if(prev[id]!==s)ops.push([t,id,cur[id]])}
+      for(const id in prev)if(!(id in cur))ops.push([t,id,null])}
+    if(!ops.length)return 0;const by=FB.user.email,at=Date.now();
+    for(let i=0;i<ops.length;i+=400){const b=FB.db.batch();ops.slice(i,i+400).forEach(([t,id,d])=>{const r=FB.db.collection(t).doc(id);d?b.set(r,{...d,_at:at,_by:by}):b.delete(r)});
+      try{await b.commit()}catch(e){this.set('error',this.why(e));throw new Error(this.why(e))}prog&&prog(Math.min(ops.length,i+400),ops.length)}
+    this.rows=R;this.remember(R);this.savedAt=Date.now();this.set('live');return ops.length},
+  why(e){const c=(e&&e.code)||'';if(c==='permission-denied')return 'The database refused this — publish the Firestore rules (Firestore → Rules) and make sure you are signed in.';
+    if(c==='unavailable')return 'Can\'t reach the database — check the internet connection.';if(c==='not-found')return 'Firestore database not found — create it in Firebase → Firestore Database.';
+    if(/^Could not load/.test((e&&e.message)||''))return 'Can\'t reach the database — check the internet connection.';if(c==='resource-exhausted')return 'Firebase free daily limit reached — try again tomorrow or upgrade the plan.';return (e&&e.message)||String(e)},
+  /* after a staff login: create the tables from the current website if the database is empty */
+  async afterLogin(prog){if(this.seeded===null){try{await this.start()}catch(e){}}
+    if(this.seeded===false){await this.seed(prog);return true}if(!this._ls&&this.rows)this.listen();return false},
+  async seed(prog){const say=(t)=>prog&&prog(t);let n=0;this.set('connecting');
+    say('Creating website tables…');this.last={};n+=await this.save(C,(a,b)=>say(`Uploading website: ${a} of ${b} rows`));this.seeded=true;this.listen();
+    const up=async(col,list,key='id')=>{list=(list||[]).filter(x=>x&&x[key]);for(let i=0;i<list.length;i+=400){const b=FB.db.batch();list.slice(i,i+400).forEach(x=>b.set(FB.db.collection(col).doc(this.sid(x[key])),this.clean(x),{merge:true}));await b.commit()}n+=list.length};
+    say('Uploading orders…');await up('orders',ls.json('fsn_my_orders',[]));say('Uploading finance…');await up('finance',ls.json('fsn_finance',[]));
+    say('Uploading shift sheets…');await up('cashups',ls.json('fsn_cashups',[]));say('Uploading activity…');await up('activity',ls.json(LS_ACT,[]).slice(0,300));
+    say('Uploading suppliers & paperwork…');n+=await Cloud.seed();this.set('live');say(`Done — ${n} rows saved`);return n}
+};
+/* Cloud: back-office data as real tables, shared by every staff device. */
+const Cloud={KEYS:{fsn_suppliers:['suppliers','list'],fsn_supreminders:['supplierOrders','list'],fsn_docs:['paperwork','list'],fsn_orderlog:['supplierOrderLog','map']},
+  last:{},t:{},quiet:0,started:0,
+  rowsOf(k,v){const [,type]=this.KEYS[k];let x;try{x=JSON.parse(v)}catch(e){return {}}const R={};
+    if(type==='list')(Array.isArray(x)?x:[]).forEach((it,i)=>{if(it&&it.id)R[DB.sid(it.id)]={...DB.clean(it),_o:i}});else Object.entries(x||{}).forEach(([key,it])=>R[DB.sid(key)]={key,...DB.clean(it||{})});return R},
+  valOf(k,docs){const [,type]=this.KEYS[k];if(type==='list')return JSON.stringify(docs.sort((a,b)=>(a._o??0)-(b._o??0)).map(({_o,...r})=>r));const o={};docs.forEach(({key,...r})=>o[key]=r);return JSON.stringify(o)},
+  async write(k,v){const col=this.KEYS[k][0],R=this.rowsOf(k,v),prev=this.last[k]||{},ops=[];
+    for(const id in R){const s=DB.stable(R[id]);if(prev[id]!==s)ops.push([id,R[id]])}for(const id in prev)if(!(id in R))ops.push([id,null]);if(!ops.length)return 0;
+    for(let i=0;i<ops.length;i+=400){const b=FB.db.batch();ops.slice(i,i+400).forEach(([id,d])=>{const r=FB.db.collection(col).doc(id);d?b.set(r,{...d,_at:Date.now(),_by:FB.user.email}):b.delete(r)});await b.commit()}
+    this.last[k]={};for(const id in R)this.last[k][id]=DB.stable(R[id]);return ops.length},
+  push(k,v){if(this.quiet||!FB.on||!FB.user)return;
+    if(k.startsWith('fsn_docno_')){FB.db.collection('counters').doc('docNumbers').set({[k.slice(10)]:+v||0,_at:Date.now(),_by:FB.user.email},{merge:true}).catch(e=>DB.set('error',DB.why(e)));return}
+    if(k==='fsn_admin_profile'){let p={};try{p=JSON.parse(v)}catch(e){}FB.db.collection('staff').doc(FB.user.uid).set({...p,email:FB.user.email,_at:Date.now()},{merge:true}).catch(()=>{});return}
+    if(!this.KEYS[k]||!this.started)return;clearTimeout(this.t[k]);this.t[k]=setTimeout(()=>this.write(k,v).then(()=>DB.set('live')).catch(e=>{DB.set('error',DB.why(e));toast('Not saved to the database: '+DB.why(e),6000)}),400)},
+  async seed(){let n=0;for(const k in this.KEYS){const v=ls.get(k);if(v!=null){this.last[k]={};n+=await this.write(k,v)}}
+    const nums={};Object.keys(localStorage).filter(k=>k.startsWith('fsn_docno_')).forEach(k=>nums[k.slice(10)]=+ls.get(k)||0);if(Object.keys(nums).length){await FB.db.collection('counters').doc('docNumbers').set(nums,{merge:true});n++}
+    const p=ls.get('fsn_admin_profile');if(p)this.push('fsn_admin_profile',p);return n},
+  start(){if(!FB.on||!FB.user||this.started)return;this.started=1;
+    for(const k in this.KEYS){let first=true;FB.subs.push(FB.db.collection(this.KEYS[k][0]).onSnapshot(qs=>{if(qs.metadata.hasPendingWrites)return;const docs=[];qs.forEach(d=>docs.push(DB.strip(d.data())));
+      this.last[k]={};qs.forEach(d=>this.last[k][d.id]=DB.stable(DB.strip(d.data())));
+      if(first&&!docs.length&&ls.get(k)){first=false;this.write(k,ls.get(k)).catch(()=>{});return}first=false;
+      const v=this.valOf(k,docs);if(v!==ls.get(k)){this.quiet++;try{localStorage.setItem(k,v)}finally{this.quiet--}try{Admin.rerender()}catch(e){}}},e=>DB.set('error',DB.why(e))))}
+    FB.subs.push(FB.db.collection('counters').doc('docNumbers').onSnapshot(s=>{if(!s.exists)return;const d=s.data();for(const t in d){if(t[0]==='_')continue;const k='fsn_docno_'+t;if(+d[t]>+(ls.get(k)||0))localStorage.setItem(k,String(d[t]))}},()=>{}));
+    FB.subs.push(FB.db.collection('staff').doc(FB.user.uid).onSnapshot(s=>{if(!s.exists)return;const {_at,email,...p}=s.data();const j=JSON.stringify(p);if(Object.keys(p).length&&j!==ls.get('fsn_admin_profile')){this.quiet++;try{localStorage.setItem('fsn_admin_profile',j)}finally{this.quiet--}}},()=>{}))},
+  stop(){this.started=0;this.last={}}
 };
 const Live={
   started:0,
   start(){if(this.started||!FB.on)return;this.started=Date.now();Cloud.start();
-    FB.subs.push(FB.db.collection('site').doc('content').onSnapshot(s=>{if(!s.exists)return;const d=s.data();if(d.updatedAt>this.started&&d.by!==(FB.user&&FB.user.email)){Notify.push({id:'r'+d.updatedAt,t:d.updatedAt,type:'remote',who:d.by||'Another staff member',msg:`${d.by||'Another staff member'} published new changes to the website`});if(!Admin.dirty){C=withDefaults(merge(clone(BAKED),JSON.parse(d.json)));renderAll();Admin.snapshot=clone(C);Admin.rerender()}}},()=>{}));
     FB.subs.push(FB.db.collection('orders').where('date','>',Date.now()).onSnapshot(qs=>{qs.docChanges().forEach(ch=>{if(ch.type==='added'){const o=ch.doc.data();Notify.push({id:'o'+o.id,t:o.date,type:'order',who:o.customer.name,msg:`🛒 New order ${o.id} from ${o.customer.name} — ${money(o.total)}`});Admin.rerender(['orders'])}})},()=>{}));
     FB.subs.push(FB.db.collection('activity').orderBy('t','desc').limit(150).onSnapshot(qs=>{const local=Activity.list(),ids=new Set(local.map(x=>x.id));let added=false;
       qs.docChanges().forEach(ch=>{if(ch.type!=='added')return;const e=ch.doc.data();if(ids.has(e.id))return;local.push(e);added=true;if(e.t>this.started&&e.who!==Admin.who()&&e.type!=='edit')Notify.push({...e,type:e.type,msg:`${e.who}: ${e.msg}`})});
       if(added){local.sort((a,b)=>b.t-a.t);ls.set(LS_ACT,JSON.stringify(local.slice(0,500)));Admin.rerender(['overview','activity'])}},()=>{}));
   },
-  stop(){FB.subs.forEach(u=>{try{u()}catch(e){}});FB.subs=[];this.started=0}
+  stop(){FB.subs.forEach(u=>{try{u()}catch(e){}});FB.subs=[];this.started=0;Cloud.stop()}
 };

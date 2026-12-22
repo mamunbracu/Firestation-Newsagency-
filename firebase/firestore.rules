@@ -3,12 +3,13 @@ service cloud.firestore {
   match /databases/{db}/documents {
     function staff() { return request.auth != null; }
 
-    // Website content (everything in Site settings) — public can read, staff edit
-    match /site/{doc} {
-      allow read: if true;
-      allow write: if staff();
-    }
-    // Online orders — customers can place one, only staff can see / change them
+    // Website — everyone can read, only signed-in staff can change
+    match /settings/{id}      { allow read: if true; allow write: if staff(); }
+    match /categories/{id}    { allow read: if true; allow write: if staff(); }
+    match /products/{id}      { allow read: if true; allow write: if staff(); }
+    match /deliveryAreas/{id} { allow read: if true; allow write: if staff(); }
+
+    // Online orders — customers can place one; only staff can see or change them
     match /orders/{id} {
       allow create: if request.resource.data.keys().hasAll(['id','date','customer','items','total'])
                     && request.resource.data.total is number
@@ -16,11 +17,16 @@ service cloud.firestore {
                     && request.resource.data.items.size() < 200;
       allow read, update, delete: if staff();
     }
-    // Staff-only records
-    match /activity/{id}  { allow read, write: if staff(); }
-    match /finance/{id}   { allow read, write: if staff(); }
-    match /cashups/{id}   { allow read, write: if staff(); }
-    match /store/{doc}    { allow read, write: if staff(); }   // suppliers, reminders, order log, paperwork, doc numbers
-    match /staff/{uid}    { allow read: if staff(); allow write: if request.auth != null && request.auth.uid == uid; }
+
+    // Staff only
+    match /finance/{id}          { allow read, write: if staff(); }
+    match /cashups/{id}          { allow read, write: if staff(); }
+    match /activity/{id}         { allow read, write: if staff(); }
+    match /suppliers/{id}        { allow read, write: if staff(); }
+    match /supplierOrders/{id}   { allow read, write: if staff(); }
+    match /supplierOrderLog/{id} { allow read, write: if staff(); }
+    match /paperwork/{id}        { allow read, write: if staff(); }
+    match /counters/{id}         { allow read, write: if staff(); }
+    match /staff/{uid}           { allow read: if staff(); allow write: if request.auth != null && request.auth.uid == uid; }
   }
 }
