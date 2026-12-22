@@ -140,6 +140,7 @@ const Ask={q:Promise.resolve(),
 function cfx(){return true} /* old browser confirms — replaced by Ask */
 /* Back-office lists saved in the browser / database: ask before writing */
 const Guard={KEYS:{fsn_suppliers:['supplier','name'],fsn_supreminders:['supplier order','title'],fsn_orderlog:['supplier order tick',''],fsn_docs:['document','no']},busy:0,cap:null,
+  need:{fsn_suppliers:['suppliers','edit','change suppliers'],fsn_supreminders:['suppliers','edit','change supplier orders'],fsn_orderlog:['suppliers','view','tick supplier orders'],fsn_docs:['docs','edit','change paperwork']},
   wants(k,v){if(this.busy||!this.KEYS[k])return false;try{return !!(Admin.root&&$('.adm-drawer',Admin.root))&&ls.get(k)!==v}catch(e){return false}},
   describe(k,a,b){const [what,nf]=this.KEYS[k];let A,B;try{A=JSON.parse(a||'null')}catch(e){}try{B=JSON.parse(b||'null')}catch(e){}
     const nm=x=>x&&(x[nf]||x.name||x.title||x.no||x.id)||'',L=[];
@@ -148,7 +149,7 @@ const Guard={KEYS:{fsn_suppliers:['supplier','name'],fsn_supreminders:['supplier
     else{A=A||{};B=B||{};Object.keys(B).forEach(x=>{if(!(x in A))L.push(['add',`Mark ordered: ${x.replace('|',' · ')}`])});Object.keys(A).forEach(x=>{if(!(x in B))L.push(['del',`Undo ordered: ${x.replace('|',' · ')}`])})}
     const kind=L.some(x=>x[0]==='del')?'del':L.every(x=>x[0]==='add')&&L.length?'add':'upd';
     return {kind,title:L.length===1?L[0][1]+'?':`Save ${L.length||1} change${L.length===1?'':'s'} to ${what}s?`,lines:L.length>1?L.map(x=>x[1]):[]}},
-  hold(k,v){const d=this.describe(k,ls.get(k),v);const cap=this.cap=[];setTimeout(()=>{if(this.cap===cap)this.cap=null},0);
+  hold(k,v){const nd=this.need[k];if(FB.on&&nd&&(nd[1]==='edit'?!Role.can(nd[0]):!Role.see(nd[0]))){setTimeout(()=>{Role.deny(`You don't have access to ${nd[2]}.`);Admin.rerender()},0);const cap=this.cap=[];setTimeout(()=>{if(this.cap===cap)this.cap=null},0);return true}const d=this.describe(k,ls.get(k),v);const cap=this.cap=[];setTimeout(()=>{if(this.cap===cap)this.cap=null},0);
     Ask.yes(d.title,d.lines,d.kind).then(ok=>{if(ok){this.busy++;try{ls.set(k,v)}finally{this.busy--}cap.forEach(([t,m,x])=>Activity.add(t,m,x));Admin.savedPop(d.title.replace(/\?$/,''))}else Admin.savedPop('Cancelled — nothing was changed',false);Admin.rerender()});return true}
 };
 

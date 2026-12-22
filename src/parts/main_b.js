@@ -999,6 +999,52 @@ const LiveSite={bc:null,pend:null,
   ping(){try{this.bc&&this.bc.postMessage('content')}catch(e){}}
 };
 
+/* ---------------- Busy: real "Saving… / Loading…" indicator for every database call ---------------- */
+const Busy={n:{save:0,load:0},t:null,el:null,
+  show(){if(!this.el){this.el=document.createElement('div');this.el.className='busy';document.body.appendChild(this.el)}const s=this.n.save,l=this.n.load;
+    if(!s&&!l){clearTimeout(this.t);this.t=null;this.el.classList.remove('on');return}
+    this.el.innerHTML=`<span class="ac-sp"></span>${s?'Saving to the database…':'Loading from the database…'}`;if(!this.t&&!this.el.classList.contains('on'))this.t=setTimeout(()=>{this.t=null;if(this.n.save||this.n.load)this.el.classList.add('on')},260)},
+  track(p,k){if(!p||typeof p.then!=='function')return p;this.n[k]++;this.show();const end=()=>{this.n[k]=Math.max(0,this.n[k]-1);this.show()};p.then(end,end);return p}};
+function trackDB(o){if(!o||typeof o!=='object')return o;return new Proxy(o,{get(t,k){if(k==='__t')return t;const v=t[k];if(typeof v!=='function')return v;
+  return (...a)=>{const r=v.apply(t,a.map(x=>x&&x.__t?x.__t:x));
+    if(['collection','doc','where','orderBy','limit','batch','startAfter'].includes(k))return trackDB(r);
+    if(['set','update','delete','commit','add'].includes(k))return Busy.track(r,'save');
+    if(k==='get')return Busy.track(r,'load');return r}}})}
+/* ---------------- Roles: super admin · manager · staff ----------------
+   super admin — everything (website settings, users, data)
+   manager     — shop: products, aisles, offers, delivery areas, suppliers, finance, checking shift sheets
+   staff       — sees everything; can update orders, close the till, do paperwork and tick supplier orders */
+const OWNER_EMAIL='niloy.fall16@gmail.com';
+/* Areas the super admin can switch Off / View / Edit for each user */
+const AREAS=[['dashboard','Dashboard & activity','overview,activity'],['orders','Orders, payments & customers','orders,payments,customers'],['till','Till & cash-up','till'],
+  ['docs','Paperwork','docs'],['suppliers','Supplier orders','suppliers'],['delivery','Delivery areas','delivery'],['shop','Shop, products & offers','shop,offers,products'],
+  ['finance','Finance tracker','finance'],['website','Website settings','site']];
+const ROLE_DEFAULTS={staff:{dashboard:'view',orders:'edit',till:'edit',docs:'edit',suppliers:'view',delivery:'view',shop:'view',finance:'view',website:'view'},
+  manager:{dashboard:'view',orders:'edit',till:'edit',docs:'edit',suppliers:'edit',delivery:'edit',shop:'edit',finance:'edit',website:'view'}};
+const Role={cur:'superadmin',name:'',uid:'',username:'',perms:{},
+  L:{superadmin:'Super admin',manager:'Manager',staff:'Staff'},
+  defaults(r){return {...(ROLE_DEFAULTS[r]||ROLE_DEFAULTS.staff)}},
+  apply(d){this.cur=d.role;this.name=d.name||'';this.username=d.username||'';this.perms={...this.defaults(d.role),...(d.perms||{})}},
+  async load(u){if(!FB.on){this.cur='superadmin';return}if(!u){this.cur='';return}this.uid=u.uid;
+    if((u.email||'').toLowerCase()===OWNER_EMAIL){this.cur='superadmin';this.perms={};try{const s=await FB.db.collection('users').doc(u.uid).get();if(s.exists)this.name=s.data().name||''}catch(e){}return}
+    const s=await FB.db.collection('users').doc(u.uid).get();const d=s.exists?s.data():null;
+    if(!d||d.active===false){this.cur='';const e=new Error(!d?'This account has no access — ask the admin to add you.':'This account has been turned off — ask the admin.');e.code='fsn/no-access';throw e}
+    this.apply(d)},
+  is(...r){return r.includes(this.cur)},boss(){return this.cur==='superadmin'},mgr(){return this.is('superadmin','manager')},
+  label(){return this.L[this.cur]||'—'},
+  area(tab){if(tab==='users'||tab==='data')return 'boss';if(tab==='profile')return 'me';const t=TABS.find(x=>x.id===tab)||{};if(t.site||tab==='site')return 'website';const a=AREAS.find(x=>x[2].split(',').includes(tab));return a?a[0]:'dashboard'},
+  p(area){if(!FB.on||this.boss())return 'edit';if(area==='boss')return 'off';if(area==='me')return 'edit';return this.perms[area]||'off'},
+  can(area){return this.p(area)==='edit'},see(area){return this.p(area)!=='off'},
+  viewTab(id){return this.see(this.area(id))},editTab(id){return this.can(this.area(id))},
+  roMsg(id){if(this.editTab(id))return '';const a=this.area(id);if(a==='suppliers'&&this.see(a))return 'You can tick supplier orders as ordered. Adding or changing suppliers needs Edit access.';return 'View only — the super admin can give you Edit access to '+((AREAS.find(x=>x[0]===a)||[0,'this'])[1])+'.'},
+  /* content (website + shop) changes */
+  contentBlock(){if(!FB.on||this.boss())return '';const R=DB.split(C),why=new Set();
+    for(const t of DB.TABLES){const prev=DB.last[t]||{},cur=R[t]||{};const ids=new Set([...Object.keys(prev),...Object.keys(cur)]);for(const id of ids){if(prev[id]===(cur[id]?DB.stable(cur[id]):undefined))continue;
+      const ok=t==='settings'?(this.can('website')||(id==='specials'&&this.can('shop'))||(id==='shop'&&(this.can('shop')||this.can('delivery')))):t==='deliveryAreas'?this.can('delivery'):this.can('shop');
+      if(!ok)why.add(t==='settings'?(id==='shop'?'Shop':'Website settings'):t==='deliveryAreas'?'Delivery areas':'Shop, products & offers')}}
+    return why.size?`You don't have Edit access to ${[...why].join(', ')}. Ask the super admin.`:''},
+  deny(msg){Admin.savedPop(msg,false);toast('🔒 '+msg,4500);return false}
+};
 /* ---------------- Firebase ---------------- */
 const FB={on:false,auth:null,db:null,user:null,subs:[],authReady:null};
 function fbConfig(){if(FIREBASE_CONFIG)return FIREBASE_CONFIG;return ls.json(LS_FB,null)}
@@ -1008,9 +1054,11 @@ async function fbInit(){
   const b='https://www.gstatic.com/firebasejs/10.12.2/';
   await loadScript(b+'firebase-app-compat.js');await Promise.all([loadScript(b+'firebase-auth-compat.js'),loadScript(b+'firebase-firestore-compat.js')]);
   if(!firebase.apps.length)firebase.initializeApp(cfg);
-  FB.auth=firebase.auth();FB.db=firebase.firestore();FB.on=true;
-  let first=true;FB.authReady=new Promise(res=>FB.auth.onAuthStateChanged(async u=>{FB.user=u;if(first){first=false;res(u)}
-    if(u){try{await DB.afterLogin()}catch(e){console.warn(e)}Live.start()}else Live.stop();Admin.authChanged()}));
+  FB.auth=firebase.auth();FB.db=trackDB(firebase.firestore());FB.on=true;
+  let first=true;FB.authReady=new Promise(res=>FB.auth.onAuthStateChanged(async u=>{
+    if(u){try{await Role.load(u)}catch(e){FB.loginErr=e.message;FB.user=null;Role.cur='';try{await FB.auth.signOut()}catch(x){}if(first){first=false;res(null)}Admin.authChanged();return}}
+    FB.user=u;if(first){first=false;res(u)}
+    if(u){try{await DB.afterLogin()}catch(e){console.warn(e)}Live.start()}else{Role.cur='';Live.stop()}Admin.authChanged()}));
   return true;
 }
 /* ---------------- Database ----------------
@@ -1073,7 +1121,7 @@ const DB={state:'off',err:'',last:{},rows:null,seeded:null,loadedAt:0,savedAt:0,
     if(/^Could not load/.test((e&&e.message)||''))return 'Can\'t reach the database — check the internet connection.';if(c==='resource-exhausted')return 'Firebase free daily limit reached — try again tomorrow or upgrade the plan.';return (e&&e.message)||String(e)},
   /* after a staff login: create the tables from the current website if the database is empty */
   async afterLogin(prog){if(this.seeded===null){try{await this.start()}catch(e){}}
-    if(this.seeded===false){await this.seed(prog);return true}if(!this._ls&&this.rows)this.listen();return false},
+    if(this.seeded===false){if(!Role.boss())throw new Error('The database is empty — the super admin needs to sign in once to set it up.');await this.seed(prog);return true}if(!this._ls&&this.rows)this.listen();return false},
   async seed(prog){const say=(t)=>prog&&prog(t);let n=0;this.set('connecting');
     say('Creating website tables…');this.last={};n+=await this.save(C,(a,b)=>say(`Uploading website: ${a} of ${b} rows`));this.seeded=true;this.listen();
     const up=async(col,list,key='id')=>{list=(list||[]).filter(x=>x&&x[key]);for(let i=0;i<list.length;i+=400){const b=FB.db.batch();list.slice(i,i+400).forEach(x=>b.set(FB.db.collection(col).doc(this.sid(x[key])),this.clean(x),{merge:true}));await b.commit()}n+=list.length};
@@ -1101,7 +1149,7 @@ const Cloud={KEYS:{fsn_suppliers:['suppliers','list'],fsn_supreminders:['supplie
   start(){if(!FB.on||!FB.user||this.started)return;this.started=1;
     for(const k in this.KEYS){let first=true;FB.subs.push(FB.db.collection(this.KEYS[k][0]).onSnapshot(qs=>{if(qs.metadata.hasPendingWrites)return;const docs=[];qs.forEach(d=>docs.push(DB.strip(d.data())));
       this.last[k]={};qs.forEach(d=>this.last[k][d.id]=DB.stable(DB.strip(d.data())));
-      if(first&&!docs.length&&ls.get(k)){first=false;this.write(k,ls.get(k)).catch(()=>{});return}first=false;
+      if(first&&!docs.length&&ls.get(k)&&Role.boss()){first=false;this.write(k,ls.get(k)).catch(()=>{});return}first=false;
       const v=this.valOf(k,docs);if(v!==ls.get(k)){this.quiet++;try{localStorage.setItem(k,v)}finally{this.quiet--}try{Admin.rerender()}catch(e){}}},e=>DB.set('error',DB.why(e))))}
     FB.subs.push(FB.db.collection('counters').doc('docNumbers').onSnapshot(s=>{if(!s.exists)return;const d=s.data();for(const t in d){if(t[0]==='_')continue;const k='fsn_docno_'+t;if(+d[t]>+(ls.get(k)||0))localStorage.setItem(k,String(d[t]))}},()=>{}));
     FB.subs.push(FB.db.collection('staff').doc(FB.user.uid).onSnapshot(s=>{if(!s.exists)return;const {_at,email,...p}=s.data();const j=JSON.stringify(p);if(Object.keys(p).length&&j!==ls.get('fsn_admin_profile')){this.quiet++;try{localStorage.setItem('fsn_admin_profile',j)}finally{this.quiet--}}},()=>{}))},
@@ -1110,6 +1158,7 @@ const Cloud={KEYS:{fsn_suppliers:['suppliers','list'],fsn_supreminders:['supplie
 const Live={
   started:0,
   start(){if(this.started||!FB.on)return;this.started=Date.now();Cloud.start();
+    if(!Role.boss()&&FB.user)FB.subs.push(FB.db.collection('users').doc(FB.user.uid).onSnapshot(s=>{const d=s.exists?s.data():null;if(!d||d.active===false){toast('Your access was turned off.',5000);Admin.signOut();return}const before=JSON.stringify([Role.cur,Role.perms]);Role.apply(d);if(JSON.stringify([Role.cur,Role.perms])!==before){toast('🔑 Your access was updated by the admin.',4000);const dr=Admin.root&&$('.adm-drawer',Admin.root);dr&&Admin.renderPanel(dr)}},()=>{}));
     FB.subs.push(FB.db.collection('orders').where('date','>',Date.now()).onSnapshot(qs=>{qs.docChanges().forEach(ch=>{if(ch.type==='added'){const o=ch.doc.data();Notify.push({id:'o'+o.id,t:o.date,type:'order',who:o.customer.name,msg:`🛒 New order ${o.id} from ${o.customer.name} — ${money(o.total)}`});Admin.rerender(['orders'])}})},()=>{}));
     FB.subs.push(FB.db.collection('activity').orderBy('t','desc').limit(150).onSnapshot(qs=>{const local=Activity.list(),ids=new Set(local.map(x=>x.id));let added=false;
       qs.docChanges().forEach(ch=>{if(ch.type!=='added')return;const e=ch.doc.data();if(ids.has(e.id))return;local.push(e);added=true;if(e.t>this.started&&e.who!==Admin.who()&&e.type!=='edit')Notify.push({...e,type:e.type,msg:`${e.who}: ${e.msg}`})});

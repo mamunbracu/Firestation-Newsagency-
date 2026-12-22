@@ -54,7 +54,7 @@ const ATHEMES={
 const LS_ATHEME='fsn_admin_theme',LS_PROFILE='fsn_admin_profile',LS_AMINI='fsn_admin_mini';
 function aTheme(){const k=ls.get(LS_ATHEME,'aurora');return ATHEMES[k]?k:'aurora'}
 function applyAdminTheme(root){root=root||$('#admin-root');if(!root)return;const T=ATHEMES[aTheme()];Object.entries(T.v).forEach(([k,v])=>root.style.setProperty('--a-'+k,v));root.style.setProperty('--ac',T.v.ac);root.style.setProperty('--ac2',T.v.ac2);root.dataset.adark=T.d?'1':'0'}
-const Profile={get(){return {name:'Store Manager',role:'Fire Station Newsagency',avatar:'',color:'#7c3aed',...ls.json(LS_PROFILE,{})}},set(p){ls.set(LS_PROFILE,JSON.stringify({...this.get(),...p}))},
+const Profile={get(){const p={name:'Store Manager',role:'Fire Station Newsagency',avatar:'',color:'#7c3aed',...ls.json(LS_PROFILE,{})};if(FB.on&&Role.cur){p.role=Role.label();if(Role.name)p.name=Role.name}return p},set(p){ls.set(LS_PROFILE,JSON.stringify({...this.get(),...p}))},
   initials(n){return String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()},
   avatar(cls=''){const p=this.get();return `<span class="av ${cls}" style="--avc:${esc(p.color)}">${p.avatar?`<img src="${esc(p.avatar)}" alt="">`:`<b>${esc(this.initials(p.name))}</b>`}</span>`}};
 const Transit={
@@ -87,6 +87,7 @@ const TABS=[
  {id:'till',label:'Till & cash-up',icon:'wallet',special:true},
  {id:'suppliers',label:'Supplier orders',icon:'truck',special:true},
  {id:'delivery',label:'Delivery areas',icon:'pin',special:true},
+ {id:'users',label:'Users & roles',icon:'users',special:true},
  {sep:true},
  {id:'brand',site:true,short:'Name, logo & colours',c:'#d7261e',label:'Branding & logo',icon:'palette',hint:'Business name, logo, colours, theme and search-engine text.',fields:[
    F('_logos','Logo library','logolib'),
@@ -186,7 +187,7 @@ const Login3D={
           <div class="l3d-lockic">${icon('lock')}</div>
           <h2>Sign in</h2><p class="l3d-sub">Staff access to ${esc(C.brand.name)}</p>
           <form class="l3d-form" autocomplete="on" novalidate>
-            <label class="l3d-f"><span>Email address</span><span class="l3d-in">${icon('mail')}${fbMode?`<input type="email" name="email" required autocomplete="username" placeholder="you@example.com" value="${esc(ls.get(LS_LOGIN_EMAIL)||'niloy.fall16@gmail.com')}">`:`<input type="text" name="email" value="${esc(em)}" readonly tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-label="Staff email (fixed)" class="l3d-fixed"><span class="l3d-lockchip" title="Fixed staff email">${icon('check')}</span>`}</span></label>
+            <label class="l3d-f"><span>${fbMode?'Email or user ID':'Email address'}</span><span class="l3d-in">${icon('mail')}${fbMode?`<input type="text" name="email" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Email or user ID">`:`<input type="text" name="email" value="${esc(em)}" readonly tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-label="Staff email (fixed)" class="l3d-fixed"><span class="l3d-lockchip" title="Fixed staff email">${icon('check')}</span>`}</span></label>
             <label class="l3d-f"><span>Password</span><span class="l3d-in">${icon('lock')}<input type="password" name="pw" required autocomplete="${fbMode?'current-password':'off'}" data-lpignore="true" placeholder="••••••••"><button type="button" class="l3d-eye" aria-label="Show password">${icon('eye')}</button></span><small class="l3d-caps" hidden>${icon('info')} Caps Lock is on</small></label>
             <div class="l3d-row"><label class="l3d-rem"><input type="checkbox" name="rem"><i></i>Keep me signed in</label><button type="button" class="l3d-forgot">Forgot password?</button></div>
             <div class="l3d-err" role="alert"></div>
@@ -210,6 +211,7 @@ const Login3D={
     // interactive 3D tilt
     const tilt=e=>{if(this.loading||innerWidth<700)return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform=`perspective(1200px) rotateY(${x*7}deg) rotateX(${-y*7}deg)`;card.style.setProperty('--gx',(x+.5)*100+'%');card.style.setProperty('--gy',(y+.5)*100+'%')};
     card.addEventListener('pointermove',tilt);card.addEventListener('pointerleave',()=>card.style.transform='');
+    if(FB.loginErr){const m=FB.loginErr;FB.loginErr='';setTimeout(()=>{err.textContent=m},400)}
     const fail=msg=>{err.textContent=msg;card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');this.three&&this.three.pulse('#ef4444');go.classList.remove('busy')};
     $('.l3d-eye',el).onclick=()=>{const p=f.pw,s=p.type==='password';p.type=s?'text':'password';$('.l3d-eye',el).innerHTML=icon(s?'x':'eye');$('.l3d-eye',el).setAttribute('aria-label',s?'Hide password':'Show password');p.focus()};
     const caps=$('.l3d-caps',el);f.pw.addEventListener('keyup',e=>{caps.hidden=!(e.getModifierState&&e.getModifierState('CapsLock'))});
@@ -217,9 +219,11 @@ const Login3D={
     $('.l3d-forgot',el).onclick=()=>{err.textContent='';err.classList.add('info');err.textContent=fbMode?'Ask the store owner to reset your staff account in Firebase.':'Ask the store owner — the password can be changed in Admin → Data & publish.';setTimeout(()=>err.classList.remove('info'),5000)};
     if(!fbMode)[0,300,900,1800].forEach(t=>setTimeout(()=>{if(f.email.value!==Admin.loginEmail())f.email.value=Admin.loginEmail()},t));setTimeout(()=>(f.email.value?f.pw:f.email).focus(),450);if(f.email.value)f.email.closest('.l3d-f').classList.add('on');
     f.onsubmit=async e=>{e.preventDefault();err.textContent='';if(!fbMode)f.email.value=Admin.loginEmail();const mail=f.email.value.trim(),pw=f.pw.value.trim();
-      if(!/^\S+@\S+\.\S+$/.test(mail))return fail('Enter a valid email address.');if(!pw)return fail('Enter your password.');
+      if(fbMode&&!mail)return fail('Enter your email or user ID.');if(!fbMode&&!/^\S+@\S+\.\S+$/.test(mail))return fail('Enter a valid email address.');if(!pw)return fail('Enter your password.');
       go.classList.add('busy');
-      if(fbMode){try{await FB.auth.signInWithEmailAndPassword(mail,pw);ls.set(LS_LOGIN_EMAIL,mail);this.success()}catch(x){fail(fbErr(x))}return}
+      if(fbMode){try{let em=mail;if(!em.includes('@')){const s=await FB.db.collection('logins').doc(em.toLowerCase()).get();if(!s.exists)return fail('No user with that user ID.');em=s.data().email}
+          if(!/^\S+@\S+\.\S+$/.test(em))return fail('Enter a valid email or user ID.');
+          const cr=await FB.auth.signInWithEmailAndPassword(em,pw);try{await Role.load(cr.user)}catch(x){await FB.auth.signOut().catch(()=>{});return fail(x.message)}FB.user=cr.user;this.success()}catch(x){fail(fbErr(x))}return}
       await new Promise(r=>setTimeout(r,450));
       if(mail.toLowerCase()===Admin.loginEmail().toLowerCase()&&pw===String(Admin.pin()).trim()){sessionStorage.setItem(SS_AUTH,'1');if(f.rem.checked)ls.set(LS_REMEMBER,'1');this.success()}
       else fail('That password is not right. Please try again.')};
@@ -293,8 +297,8 @@ const Login3D={
 
 const Admin={
   root:null,tab:'overview',dirty:false,pending:{},snapshot:null,actFilter:'all',actQuery:'',
-  who(){const n=Profile.get().name;return FB.on&&FB.user?`${n} (${FB.user.email})`:n},
-  isAuthed(){return FB.on?!!FB.user:(sessionStorage.getItem(SS_AUTH)==='1'||ls.get(LS_REMEMBER)==='1')},
+  who(){const n=(FB.on&&Role.name)||Profile.get().name;return FB.on&&FB.user?`${n} (${FB.user.email})`:n},
+  isAuthed(){return FB.on?!!(FB.user&&Role.cur):(sessionStorage.getItem(SS_AUTH)==='1'||ls.get(LS_REMEMBER)==='1')},
   loginEmail(){return ls.get(LS_LOGIN_EMAIL)||'f@gmail.com'},
   pin(){return ls.get(LS_PIN)||DEFAULT_PIN},
   open(tab,direct){if(tab&&TABS.some(t=>t.id===tab))this.tab=tab;if(this.root&&$('.adm-drawer',this.root))return;if(this.isAuthed()&&!FB.on&&!direct)Transit.run('Opening admin centre',()=>this.mount());else this.mount()},
@@ -332,14 +336,14 @@ const Admin={
     addEventListener('keydown',kd);
     f.onsubmit=e=>{e.preventDefault();tryPin()};
   },
-  NAVG:[['Overview',[['overview','#7c3aed'],['activity','#0ea5e9']]],['Sales',[['orders','#f97316'],['delivery','#16a34a'],['payments','#16a34a'],['customers','#db2777'],['till','#0f766e'],['finance','#0d9488'],['docs','#475569']]],['Catalogue',[['suppliers','#0891b2'],['shop','#e11d2a'],['offers','#f59e0b'],['products','#2563eb']]],['Website',[['site','#6366f1'],['data','#475569']]]],
+  NAVG:[['Overview',[['overview','#7c3aed'],['activity','#0ea5e9']]],['Sales',[['orders','#f97316'],['delivery','#16a34a'],['payments','#16a34a'],['customers','#db2777'],['till','#0f766e'],['finance','#0d9488'],['docs','#475569']]],['Catalogue',[['suppliers','#0891b2'],['shop','#e11d2a'],['offers','#f59e0b'],['products','#2563eb']]],['Website',[['site','#6366f1'],['users','#9333ea'],['data','#475569']]]],
   renderPanel(d){
     d.classList.remove('mini');const P=Profile.get(),mini=ls.get(LS_AMINI)==='1';applyAdminTheme();
     d.innerHTML=`<div class="ax${mini?' sb-mini':''}">
      <aside class="ax-sb">
       <div class="ax-brand"><span class="ax-logo">${logoHTML(C.brand).inner}</span><span class="ax-bt"><b>${esc(C.brand.logoLine1||C.brand.name)}</b><small>Admin centre</small></span><button type="button" class="ax-col" data-col aria-label="Collapse sidebar" title="Collapse sidebar">${icon('left')}</button></div>
       <button type="button" class="ax-prof" data-prof title="Your profile">${Profile.avatar('lg')}<span class="ax-pn"><b>${esc(P.name)}</b><small>${esc(P.role)}</small></span><i class="ax-on"></i></button>
-      <nav class="adm-tabs">${this.NAVG.map(([g,items])=>`<div class="ax-g"><span>${g}</span></div>${items.map(([id,c])=>{const t=TABS.find(x=>x.id===id);return `<button type="button" data-tab="${id}" style="--c:${c}" class="${id===this.navKey(this.tab)?'on':''}" title="${esc(t.label)}"><span class="ni">${icon(t.icon)}</span><span class="nl">${esc(t.label)}</span><em class="nb" data-nb="${id}"></em></button>`}).join('')}`).join('')}</nav>
+      <nav class="adm-tabs">${this.NAVG.map(([g,items])=>[g,items.filter(([id])=>Role.viewTab(id))]).filter(([g,items])=>items.length).map(([g,items])=>`<div class="ax-g"><span>${g}</span></div>${items.map(([id,c])=>{const t=TABS.find(x=>x.id===id);return `<button type="button" data-tab="${id}" style="--c:${c}" class="${id===this.navKey(this.tab)?'on':''}" title="${esc(t.label)}"><span class="ni">${icon(t.icon)}</span><span class="nl">${esc(t.label)}</span><em class="nb" data-nb="${id}"></em></button>`}).join('')}`).join('')}</nav>
       <div class="ax-today"><small>${icon('zap')} Today online</small><b data-today>—</b><span data-today2></span><svg viewBox="0 0 100 26" class="ax-spark" preserveAspectRatio="none"><path data-spark d=""/></svg></div>
       <div class="ax-sbf"><button type="button" class="ax-site" data-x>${icon('globe')}<span>View website</span></button><button type="button" class="ax-out" data-out title="Sign out">${icon('logout')}</button></div>
      </aside>
@@ -471,7 +475,9 @@ const Admin={
   rerender(ids){if(!this.root||!$('.adm-main',this.root))return;if(!ids||ids.includes(this.tab)){const m=$('.adm-main',this.root),y=m.scrollTop;this.renderTab();m.scrollTop=y}},
   async save(silent,msg){
     this.flushEdits();const changes=diffTabs(this.snapshot||{},C);
-    if(!this._asking&&JSON.stringify({...C,_ts:0})!==JSON.stringify({...(this.snapshot||{}),_ts:0})){this._asking=1;let acts=(this._acts||[]).map(a=>a[1]);if(acts.some(a=>!/^Edited /.test(a)))acts=acts.filter(a=>!/^Edited /.test(a));let ok;
+    if(!this._asking&&JSON.stringify({...C,_ts:0})!==JSON.stringify({...(this.snapshot||{}),_ts:0})){
+      const blk=Role.contentBlock();if(blk){this._acts=null;C=clone(this.snapshot);this.dirty=false;this.status();renderAll();this.rerender();Role.deny(blk);return}
+      this._asking=1;let acts=(this._acts||[]).map(a=>a[1]);if(acts.some(a=>!/^Edited /.test(a)))acts=acts.filter(a=>!/^Edited /.test(a));let ok;
       const ed=acts.map(a=>{const m=a.match(/^Edited (.+?) — (.+)$/);return m?{t:m[1],l:m[2]}:null});let ttl,lines;
       if(acts.length===1&&ed[0]){ttl=`Save changes to ${ed[0].t}?`;lines=[ed[0].l]}else if(acts.length===1){ttl=acts[0]+'?';lines=[]}else if(acts.length){ttl=`Save ${acts.length} changes?`;lines=acts.map((a,i)=>ed[i]?`${ed[i].t}: ${ed[i].l}`:a)}else{ttl=(changes.length?`Save changes to ${changes.join(', ')}`:(msg||'Save changes'))+'?';lines=[]}
       try{ok=await Ask.yes(ttl,lines)}finally{this._asking=0}
@@ -486,7 +492,10 @@ const Admin={
     if(silent){this.savedPop(msg||'All changes saved');return}
     Activity.add(FB.on?'publish':'save',`${FB.on?'Published':'Saved'} ${changes.length?'changes to '+changes.join(', '):'(no content changes)'}${FB.on?' — live for all visitors':''}`);
   },
-  renderTab(){
+  renderTab(){const main=$('.adm-main',this.root);if(!main)return;if(!Role.viewTab(this.tab))this.tab='overview';
+    const ro=FB.on?Role.roMsg(this.tab):'';if(ro)main.dataset.ro=ro;else delete main.dataset.ro;main.classList.toggle('is-ro',!!ro&&!Role.editTab(this.tab));
+    const r=this._renderTab();if(ro&&r&&r.then)r.then(()=>{});return r},
+  _renderTab(){
     const main=$('.adm-main',this.root),t=TABS.find(x=>x.id===this.tab);if(!main||!t)return;const tt=$('[data-title]',this.root);if(tt){tt.textContent=t.label;const pi=$('[data-pi]',this.root);pi&&(pi.innerHTML=t.site?`<button type="button" data-tosite2>Site settings</button>${icon('right')}`:'');const b2=$('[data-tosite2]',this.root);b2&&(b2.onclick=()=>this.go('site'))}
     if(t.id==='overview')return this.overview(main);
     if(t.id==='activity')return this.activityTab(main);
@@ -502,6 +511,7 @@ const Admin={
     if(t.id==='till')return this.tillTab(main);
     if(t.id==='suppliers')return this.supTab(main);
     if(t.id==='delivery')return this.delTab(main);
+    if(t.id==='users')return this.usersTab(main);
     if(t.id==='shop')return this.shopTab(main);
     main.innerHTML=`${t.site?`<button type="button" class="sa-back" data-tosite>${icon('left')} Site settings</button>`:''}<h3>${esc(t.label)}</h3>${t.hint?`<p class="hint">${esc(t.hint)}</p>`:''}`;
     if(t.site&&t.id!=='sections'){const V=tokVals(),TG=[['name','Shop name'],['phone','Phone'],['tel','Phone link'],['email','Email'],['address','Address'],['street','Street'],['suburb','Suburb'],['hours','Hours'],['days','Open days'],['since','Since'],['years','Years open']];
@@ -687,7 +697,7 @@ const Admin={
     $$('[data-st]',main).forEach(b=>{b.onclick=()=>this.go(b.dataset.st);if(matchMedia('(hover:hover)').matches){b.onmousemove=e=>{const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.setProperty('--rx',(-y*10).toFixed(2)+'deg');b.style.setProperty('--ry',(x*12).toFixed(2)+'deg');b.style.setProperty('--mx',(x+.5)*100+'%');b.style.setProperty('--my',(y+.5)*100+'%')};b.onmouseleave=()=>{b.style.setProperty('--rx','0deg');b.style.setProperty('--ry','0deg')}}});
   },
   /* ================= data helpers ================= */
-  async updOrder(id,patch,msg){if(!await Ask.yes((msg||'Update order '+id)+'?',[],/cancel/i.test(JSON.stringify(patch))?'del':'upd'))throw new Error('Cancelled');const ty=patch.status?'status':Object.keys(patch).some(k=>k.startsWith('payment'))?'payment':'order',he={s:patch.status||(patch['payment.status']==='paid'?'paid':patch['payment.status']?'unpaid':'edit'),t:Date.now(),who:Profile.get().name};
+  async updOrder(id,patch,msg){if(FB.on&&!Role.can('orders')){Role.deny('You don\'t have Edit access to Orders.');throw new Error('Cancelled')}if(!await Ask.yes((msg||'Update order '+id)+'?',[],/cancel/i.test(JSON.stringify(patch))?'del':'upd'))throw new Error('Cancelled');const ty=patch.status?'status':Object.keys(patch).some(k=>k.startsWith('payment'))?'payment':'order',he={s:patch.status||(patch['payment.status']==='paid'?'paid':patch['payment.status']?'unpaid':'edit'),t:Date.now(),who:Profile.get().name};
     if(FB.on&&FB.user){await FB.db.collection('orders').doc(id).update({...patch,history:firebase.firestore.FieldValue.arrayUnion(he)})}else{const l=ls.json(LS_ORDERS,[]),o=l.find(x=>x.id===id);if(o){(o.history=o.history||[]).push(he)}if(o){Object.keys(patch).forEach(k=>{const ks=k.split('.');let t=o;while(ks.length>1)t=t[ks.shift()];t[ks[0]]=patch[k]});ls.set(LS_ORDERS,JSON.stringify(l))}}if(msg)Activity.add(ty,msg);this.refreshBadges();return he},
   csv(rows,name){Activity.add('export',`Exported ${name} (${rows.length-1} rows) to CSV`);dl(new Blob([rows.map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}),name+'-'+todayIso()+'.csv')},
   kc(ic,v,l,c,fm='int',sub=''){return `<div class="dk" style="--k:${c}"><span class="dk-i">${icon(ic)}</span><div><small>${l}</small><b data-cnt="${v}" data-fmt="${fm}">${fm==='money'?money(v):v}</b>${sub}</div></div>`},
@@ -1078,7 +1088,7 @@ const Admin={
   DEN:[['n100',100,'$100'],['n50',50,'$50'],['n20',20,'$20'],['n10',10,'$10'],['n5',5,'$5'],['c2',2,'$2'],['c1',1,'$1'],['c50',.5,'$0.50'],['c20',.2,'$0.20'],['c10',.1,'$0.10']],
   tSt:{month:'',day:''},
   async cuLoad(){if(FB.on&&FB.user){const qs=await FB.db.collection('cashups').get();return qs.docs.map(d=>d.data())}return ls.json('fsn_cashups',[])},
-  async cuSave(cu,del){if(!await Ask.yes(del?`Delete ${cu.staff}'s shift sheet for ${cu.date}?`:cu.status==='submitted'?`Submit ${cu.staff}'s ${String(cu.shift||'').toLowerCase()} shift sheet?`:cu.status==='checked'?'Mark this shift sheet as checked?':'Save this shift sheet?',[cu.date+' · '+(cu.shift||'')],del?'del':undefined))throw new Error('Cancelled');if(FB.on&&FB.user){const r=FB.db.collection('cashups').doc(cu.id);del?await r.delete():await r.set(cu)}else{let l=ls.json('fsn_cashups',[]);l=l.filter(x=>x.id!==cu.id);if(!del)l.push(cu);ls.set('fsn_cashups',JSON.stringify(l))}},
+  async cuSave(cu,del){if(FB.on&&!Role.can('till')){Role.deny('You don\'t have Edit access to the Till.');throw new Error('Cancelled')}if(FB.on&&(del||cu.status==='checked')&&!Role.can('finance')){Role.deny(del?'Deleting shift sheets needs Edit access to Finance.':'Checking shift sheets needs Edit access to Finance.');throw new Error('Cancelled')}if(!await Ask.yes(del?`Delete ${cu.staff}'s shift sheet for ${cu.date}?`:cu.status==='submitted'?`Submit ${cu.staff}'s ${String(cu.shift||'').toLowerCase()} shift sheet?`:cu.status==='checked'?'Mark this shift sheet as checked?':'Save this shift sheet?',[cu.date+' · '+(cu.shift||'')],del?'del':undefined))throw new Error('Cancelled');if(FB.on&&FB.user){const r=FB.db.collection('cashups').doc(cu.id);del?await r.delete():await r.set(cu)}else{let l=ls.json('fsn_cashups',[]);l=l.filter(x=>x.id!==cu.id);if(!del)l.push(cu);ls.set('fsn_cashups',JSON.stringify(l))}},
   cuCalc(cu){const N=v=>num(v),den=cu.den||{},E=cu.eft||{},r2=v=>Math.round(v*100)/100;
     const cash=r2(this.DEN.reduce((n,[k,v])=>n+(+den[k]||0)*v,0));
     const paid=r2((cu.paidOuts||[]).reduce((n,x)=>n+N(x.a),0));
@@ -1211,6 +1221,69 @@ const Admin={
      <div class="sig"><div>Staff signature: ${esc(c.staff||'')}</div><div>Checked by: ${esc(c.checkedBy||'')}</div><div>Printed ${new Date().toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</div></div></body></html>`;
     const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);f.srcdoc=html;f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),60000)},250);
     this._lastCuHTML=html;Activity.add('cashup',`Printed shift sheet for ${c.date}`)},
+  /* ================= USERS & ROLES ================= */
+  ROLEINFO:{superadmin:['Super admin','#9333ea','Everything — website settings, users, data, plus all manager and staff jobs.'],
+    manager:['Manager','#2563eb','Starts with Edit for orders, till, paperwork, suppliers, delivery, shop and finance; website settings view only. Change any of it with the access ticks.'],
+    staff:['Staff','#16a34a','Starts with Edit for orders, till and paperwork; ticks supplier orders; everything else view only. Change any of it with the access ticks.']},
+  async usersTab(main){if(!Role.boss()){main.innerHTML=this.noData('Only the super admin can manage users.');return}
+    if(!FB.on){main.innerHTML=`<div class="dash"><h3>Users & roles</h3><div class="dc">${this.noData('Connect the database (Firebase) to add staff and managers.')}</div></div>`;return}
+    main.innerHTML=`<div class="dash"><h3>Users & roles</h3><div class="dc">${this.noData('<span class="ac-sp"></span> Loading users…')}</div></div>`;
+    let U=[];try{const qs=await FB.db.collection('users').get();qs.forEach(d=>U.push({uid:d.id,...d.data()}))}catch(e){main.innerHTML=`<div class="dash"><h3>Users & roles</h3><div class="dc">${this.noData('Could not load users: '+esc(DB.why(e)))}</div></div>`;return}
+    if(this.tab!=='users')return;U.sort((a,b)=>(a.role===b.role?0:a.role==='manager'?-1:1)||String(a.name).localeCompare(b.name));
+    const me=FB.user,RI=this.ROLEINFO,cnt=r=>U.filter(u=>u.role===r&&u.active!==false).length;
+    const row=(u,owner)=>{const [rl,rc]=RI[owner?'superadmin':u.role]||['?','#64748b'];return `<div class="us ${u.active===false?'off':''}" style="--c:${rc}"><span class="us-av">${esc(Profile.initials(u.name||u.username||u.email||'?'))}</span>
+      <div class="us-b"><b>${esc(u.name||'—')}${owner?' <em>(you)</em>':''}</b><small>${icon('user')} ${esc(u.username?u.username:u.email)}${u.username&&!/@staff\./.test(u.email||'')?' · '+esc(u.email):''}</small></div>
+      <span class="us-r">${rl}</span>${u.active===false?'<span class="us-off">Turned off</span>':''}${owner?'<div class="us-p"><em class="e">Full access</em></div>':`<div class="us-p">${AREAS.map(([k,l])=>{const v={...Role.defaults(u.role),...(u.perms||{})}[k];return v==='off'?'':`<em class="${v==='edit'?'e':'v'}" title="${v==='edit'?'Can edit':'View only'}">${esc(l.split(/[,&]/)[0].trim())}</em>`}).join('')}</div>`}
+      ${owner?'':`<div class="us-a"><button type="button" class="adm-btn sm" data-ued="${esc(u.uid)}">${icon('edit')} Edit</button><button type="button" class="adm-btn sm" data-upw="${esc(u.uid)}">${icon('lock')} New password</button><button type="button" class="ib del" data-udel="${esc(u.uid)}" title="Remove user">${icon('trash')}</button></div>`}</div>`};
+    main.innerHTML=`<div class="dash"><div class="dash-top"><div><h3>Users & roles</h3><p class="hint">Add your team, give each person a <b>user ID and password</b>, and choose what they can do. They sign in with the user icon on the website.</p></div><button type="button" class="adm-btn pri" data-uadd>${icon('plus')} Add user</button></div>
+      <div class="dks">${this.kc('users',U.filter(u=>u.active!==false).length+1,'Active users','#9333ea')}${this.kc('user',cnt('manager'),'Managers','#2563eb')}${this.kc('user',cnt('staff'),'Staff','#16a34a')}</div>
+      <div class="dgrid"><div class="dc span2"><div class="dc-h"><b>${icon('users')} Team</b></div><div class="us-l">${row({name:Role.name||Profile.get().name,email:me.email},true)}${U.filter(u=>u.uid!==me.uid).map(u=>row(u)).join('')||''}</div>${U.filter(u=>u.uid!==me.uid).length?'':`<p class="hint" style="margin:12px 2px 0">No staff yet — tap <b>Add user</b>.</p>`}</div>
+       <div class="dc"><div class="dc-h"><b>${icon('lock')} What each role can do</b></div>${Object.entries(RI).map(([k,[l,c,d]])=>`<div class="ri" style="--c:${c}"><b>${l}</b><p>${d}</p></div>`).join('')}</div></div></div>`;
+    $('[data-uadd]',main).onclick=()=>this.userEdit(null,U);
+    $$('[data-ued]',main).forEach(b=>b.onclick=()=>this.userEdit(U.find(u=>u.uid===b.dataset.ued),U));
+    $$('[data-upw]',main).forEach(b=>b.onclick=()=>this.userPw(U.find(u=>u.uid===b.dataset.upw)));
+    $$('[data-udel]',main).forEach(b=>b.onclick=async()=>{const u=U.find(x=>x.uid===b.dataset.udel);if(!await Ask.yes(`Remove ${u.name||u.username}?`,['They will not be able to sign in any more.'],'del'))return;
+      try{const bt=FB.db.batch();bt.delete(FB.db.collection('users').doc(u.uid));if(u.username)bt.delete(FB.db.collection('logins').doc(u.username));await bt.commit();Activity.add('settings',`Removed user ${u.name||u.username}`);this.savedPop(`${u.name||u.username} removed`);this.usersTab(main)}catch(e){this.savedPop(DB.why(e),false)}});
+  },
+  secAuth(){const a=firebase.apps.find(x=>x.name==='fsnUsers')||firebase.initializeApp(fbConfig(),'fsnUsers');return a.auth()},
+  async makeLogin(username,email,pw){const em=email||`${username}-${Date.now().toString(36)}@staff.firestation-newsagency.web.app`,au=this.secAuth();
+    const cr=await Busy.track(au.createUserWithEmailAndPassword(em,pw),'save');const uid=cr.user.uid;await au.signOut().catch(()=>{});return {uid,email:em}},
+  userEdit(u,U){const isNew=!u,x=u?{...u,perms:{...Role.defaults(u.role),...(u.perms||{})}}:{name:'',username:'',role:'staff',active:true,perms:Role.defaults('staff')};
+    const m=this.modal(isNew?'Add user':'Edit '+(u.name||u.username),box=>{box.innerHTML=`<div class="adm-grid2"><div class="adm-f"><label>Full name</label><input type="text" data-uk="name" value="${escRaw(x.name)}" placeholder="e.g. Akash Rahman"></div>
+      <div class="adm-f"><label>User ID (for signing in)</label><input type="text" data-uk="username" value="${escRaw(x.username||'')}" ${isNew?'':'disabled'} placeholder="e.g. akash — or an email address" autocapitalize="none" spellcheck="false"><small>${isNew?'Letters and numbers, or a real email address.':'The user ID can\'t be changed.'}</small></div>
+      ${isNew?`<div class="adm-f"><label>Password</label><input type="text" data-uk="pw" placeholder="At least 6 characters" autocomplete="new-password"><small>Write it down and give it to them.</small></div>`:''}
+      <div class="adm-f"><label>Role</label><div class="rpick">${['staff','manager'].map(r=>`<button type="button" data-ur="${r}" class="${x.role===r?'on':''}" style="--c:${this.ROLEINFO[r][1]}"><b>${this.ROLEINFO[r][0]}</b><small>${this.ROLEINFO[r][2]}</small></button>`).join('')}</div></div></div>
+      <div class="adm-f"><label>Access — choose what ${isNew?'they':esc(x.name||'they')} can use</label><div class="pm-h"><small>Off = hidden · View = can look · Edit = can add, change and delete</small><button type="button" class="adm-btn sm" data-pdef>${icon('refresh')} Reset to role defaults</button></div><div class="pm" data-pm></div><small class="pm-n">Users & roles and Data & publishing are always super-admin only.</small></div>
+      ${isNew?'':`<label class="adm-tog"><input type="checkbox" data-uact ${x.active!==false?'checked':''}> Account turned on (can sign in)</label>`}<div class="imp-st err" data-uerr hidden></div>`;
+      const pm=$('[data-pm]',box),drawP=()=>{pm.innerHTML=AREAS.map(([k,l])=>`<div class="pm-r"><span>${esc(l)}</span><div class="pm-s">${['off','view','edit'].map(v=>`<button type="button" data-pa="${k}" data-pv="${v}" class="${x.perms[k]===v?'on '+v:''}">${v==='off'?'Off':v==='view'?'View':'Edit'}</button>`).join('')}</div></div>`).join('');
+        $$('[data-pa]',pm).forEach(b=>b.onclick=()=>{x.perms[b.dataset.pa]=b.dataset.pv;drawP()})};drawP();
+      $('[data-pdef]',box).onclick=()=>{x.perms=Role.defaults(x.role);drawP()};
+      $$('[data-uk]',box).forEach(i=>i.oninput=()=>x[i.dataset.uk]=i.value);$$('[data-ur]',box).forEach(b=>b.onclick=()=>{const ch=x.role!==b.dataset.ur;x.role=b.dataset.ur;$$('[data-ur]',box).forEach(z=>z.classList.toggle('on',z===b));if(ch){x.perms=Role.defaults(x.role);$('[data-pdef]',box).click()}});
+      const a=$('[data-uact]',box);a&&(a.onchange=()=>x.active=a.checked)},null,`<button type="button" class="adm-btn pri" data-usave>${icon(isNew?'plus':'save')} ${isNew?'Create user':'Save'}</button>`);
+    const d=$('[data-mx].pri',m.ov);d&&d.remove();const er=t=>{const e=$('[data-uerr]',m.ov);e.hidden=false;e.textContent=t};
+    $('[data-usave]',m.ov).onclick=async()=>{const btn=$('[data-usave]',m.ov);x.name=String(x.name||'').trim();if(!x.name)return er('Enter their name.');
+      if(isNew){let id=String(x.username||'').trim().toLowerCase();const isEm=id.includes('@');if(!id)return er('Choose a user ID.');if(!isEm&&!/^[a-z0-9][a-z0-9._-]{2,30}$/.test(id))return er('User ID: 3–30 letters or numbers (no spaces).');if(isEm&&!/^\S+@\S+\.\S+$/.test(id))return er('That email doesn\'t look right.');
+        if(String(x.pw||'').length<6)return er('Password must be at least 6 characters.');if(U.some(u=>(u.username||'').toLowerCase()===id)||id===OWNER_EMAIL)return er('That user ID is already used.');
+        if(!isEm){const s=await FB.db.collection('logins').doc(id).get().catch(()=>null);if(s&&s.exists)return er('That user ID is already used.')}
+        if(!await Ask.yes(`Add ${x.name} as ${this.ROLEINFO[x.role][0].toLowerCase()}?`,[`User ID: ${id}`,`Password: ${x.pw}`,'Edit: '+(AREAS.filter(a=>x.perms[a[0]]==='edit').map(a=>a[1]).join(', ')||'nothing')],'add'))return;
+        btn.disabled=true;btn.innerHTML='<span class="ac-sp"></span> Creating…';
+        try{const {uid,email}=await this.makeLogin(isEm?'':id,isEm?id:'',x.pw);const bt=FB.db.batch();bt.set(FB.db.collection('users').doc(uid),{uid,name:x.name,username:isEm?'':id,email,role:x.role,perms:x.perms,active:true,created:Date.now(),by:FB.user.email});if(!isEm)bt.set(FB.db.collection('logins').doc(id),{email,uid});await bt.commit();
+          Activity.add('settings',`Added ${x.role} ${x.name}`);this.savedPop(`${x.name} can now sign in`);m.close();this.usersTab($('.adm-main',this.root))}
+        catch(e){btn.disabled=false;btn.innerHTML=`${icon('plus')} Create user`;er(e.code==='auth/email-already-in-use'?'That email already has an account.':e.code==='auth/weak-password'?'Password is too weak — use at least 6 characters.':fbErr(e))}return}
+      const pl=AREAS.map(([k,l])=>`${l}: ${x.perms[k]==='edit'?'Edit':x.perms[k]==='view'?'View':'Off'}`);
+      if(!await Ask.yes(`Save changes to ${x.name}?`,[`Role: ${this.ROLEINFO[x.role][0]}`,x.active!==false?'Can sign in':'Turned off — can\'t sign in',...pl]))return;
+      btn.disabled=true;try{await FB.db.collection('users').doc(u.uid).set({name:x.name,role:x.role,perms:x.perms,active:x.active!==false},{merge:true});Activity.add('settings',`Updated user ${x.name} (${x.role}${x.active===false?', turned off':''})`);this.savedPop(`${x.name} saved`);m.close();this.usersTab($('.adm-main',this.root))}catch(e){btn.disabled=false;er(DB.why(e))}};
+  },
+  userPw(u){const real=!u.username;const x={pw:''};
+    const m=this.modal('New password · '+(u.name||u.username),box=>{box.innerHTML=real?`<p class="hint">${esc(u.email)} signs in with a real email. Send them a link to choose a new password.</p><div class="imp-st" data-perr hidden></div>`:`<div class="adm-f"><label>New password for <b>${esc(u.username)}</b></label><input type="text" data-np placeholder="At least 6 characters"></div><div class="imp-st err" data-perr hidden></div>`;const i=$('[data-np]',box);i&&(i.oninput=()=>x.pw=i.value)},null,`<button type="button" class="adm-btn pri" data-pgo>${icon(real?'mail':'lock')} ${real?'Send reset email':'Set password'}</button>`);
+    const d=$('[data-mx].pri',m.ov);d&&d.remove();const er=(t,ok)=>{const e=$('[data-perr]',m.ov);e.hidden=false;e.className='imp-st '+(ok?'ok':'err');e.textContent=t};
+    $('[data-pgo]',m.ov).onclick=async()=>{const btn=$('[data-pgo]',m.ov);
+      if(real){btn.disabled=true;try{await FB.auth.sendPasswordResetEmail(u.email);er('✓ Email sent to '+u.email,true)}catch(e){btn.disabled=false;er(fbErr(e))}return}
+      if(String(x.pw).length<6)return er('Password must be at least 6 characters.');if(!await Ask.yes(`Set a new password for ${u.name||u.username}?`,[`User ID: ${u.username}`,`New password: ${x.pw}`]))return;
+      btn.disabled=true;btn.innerHTML='<span class="ac-sp"></span> Saving…';
+      try{const {uid,email}=await this.makeLogin(u.username,'',x.pw);const {uid:old,...rest}=u,bt=FB.db.batch();bt.set(FB.db.collection('users').doc(uid),{...rest,uid,email,pwChanged:Date.now()});bt.delete(FB.db.collection('users').doc(u.uid));bt.set(FB.db.collection('logins').doc(u.username),{email,uid});await bt.commit();
+        Activity.add('settings',`Set a new password for ${u.name||u.username}`);this.savedPop('New password saved');m.close();this.usersTab($('.adm-main',this.root))}catch(e){btn.disabled=false;btn.innerHTML=`${icon('lock')} Set password`;er(fbErr(e))}};
+  },
   /* ================= DELIVERY AREAS ================= */
   dSt:{q:'',st:'',only:false,lim:60,km:5},
   async delTab(main){const st=this.dSt,S=C.shop.settings,A=delAreas();
@@ -1387,7 +1460,7 @@ const Admin={
   fSt:{range:'month',type:'',q:'',sort:'date',dir:-1,n:50},
   FCAT:{income:['In-store sales','Lotto commission','Parcel & postage','Wholesale','Services','Other income'],expense:['Stock purchase','Rent','Wages','Utilities','Supplies','Marketing','Bank & card fees','Insurance','Repairs','Other expense']},
   async finLoad(){if(FB.on&&FB.user){const qs=await FB.db.collection('finance').get();return qs.docs.map(d=>d.data())}return ls.json('fsn_finance',[])},
-  async finSave(e,del){if(!await Ask.yes(del?`Delete this ${e.type}: ${e.category} ${money(+e.amount)}?`:`Save ${e.type}: ${e.category} ${money(+e.amount)}?`,[e.desc||'',e.date||''].filter(Boolean),del?'del':undefined))throw new Error('Cancelled');if(FB.on&&FB.user){const r=FB.db.collection('finance').doc(e.id);del?await r.delete():await r.set(e)}else{let l=ls.json('fsn_finance',[]);l=l.filter(x=>x.id!==e.id);if(!del)l.push(e);ls.set('fsn_finance',JSON.stringify(l))}},
+  async finSave(e,del){if(FB.on&&!Role.can('finance')){Role.deny('You don\'t have Edit access to Finance.');throw new Error('Cancelled')}if(!await Ask.yes(del?`Delete this ${e.type}: ${e.category} ${money(+e.amount)}?`:`Save ${e.type}: ${e.category} ${money(+e.amount)}?`,[e.desc||'',e.date||''].filter(Boolean),del?'del':undefined))throw new Error('Cancelled');if(FB.on&&FB.user){const r=FB.db.collection('finance').doc(e.id);del?await r.delete():await r.set(e)}else{let l=ls.json('fsn_finance',[]);l=l.filter(x=>x.id!==e.id);if(!del)l.push(e);ls.set('fsn_finance',JSON.stringify(l))}},
   async financeTab(main){main.innerHTML='<p class="hint">Loading finance…</p>';let o=[],f=[];try{let cu;[o,f,cu]=await Promise.all([this.loadOrders(),this.finLoad(),this.cuLoad()]);this._finCu=cu.filter(x=>x.status!=='draft')}catch(e){main.innerHTML=`<p class="adm-err">${esc(e.message)}</p>`;return}this._fin={o,f};this.drawFinance(main,true)},
   drawFinance(main,anim){
     const st=this.fSt,[a,b]=this.dateRange(st),{o,f}=this._fin,q=st.q.toLowerCase();
@@ -1599,33 +1672,47 @@ const Admin={
       <div class="adm-code">rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
-    function staff() { return request.auth != null; }
+    // ---- who is signed in, and what the super admin lets them do ----
+    function signedIn() { return request.auth != null; }
+    function owner()    { return signedIn() && request.auth.token.email == 'niloy.fall16@gmail.com'; }
+    function me()       { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function active()   { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && me().active == true; }
+    function staff()    { return owner() || active(); }
+    function can(a)     { return owner() || (active() && me().perms[a] == 'edit'); }
+    function see(a)     { return owner() || (active() && me().perms[a] in ['view','edit']); }
 
-    // Website — everyone can read, only signed-in staff can change
-    match /settings/{id}      { allow read: if true; allow write: if staff(); }
-    match /categories/{id}    { allow read: if true; allow write: if staff(); }
-    match /products/{id}      { allow read: if true; allow write: if staff(); }
-    match /deliveryAreas/{id} { allow read: if true; allow write: if staff(); }
+    // ---- website: everyone reads ----
+    match /settings/{id}      { allow read: if true;
+                                allow write: if can('website') || (id == 'specials' && can('shop')) || (id == 'shop' && (can('shop') || can('delivery'))); }
+    match /categories/{id}    { allow read: if true; allow write: if can('shop'); }
+    match /products/{id}      { allow read: if true; allow write: if can('shop'); }
+    match /deliveryAreas/{id} { allow read: if true; allow write: if can('delivery'); }
+    match /logins/{id}        { allow read: if true; allow write: if owner(); }
 
-    // Online orders — customers can place one; only staff can see or change them
+    // ---- orders: customers can place one ----
     match /orders/{id} {
       allow create: if request.resource.data.keys().hasAll(['id','date','customer','items','total'])
                     && request.resource.data.total is number
                     && request.resource.data.items.size() > 0
-                    && request.resource.data.items.size() < 200;
-      allow read, update, delete: if staff();
+                    && request.resource.data.items.size() &lt; 200;
+      allow read: if staff();
+      allow update: if can('orders');
+      allow delete: if owner();
     }
 
-    // Staff only
-    match /finance/{id}          { allow read, write: if staff(); }
-    match /cashups/{id}          { allow read, write: if staff(); }
-    match /activity/{id}         { allow read, write: if staff(); }
-    match /suppliers/{id}        { allow read, write: if staff(); }
-    match /supplierOrders/{id}   { allow read, write: if staff(); }
-    match /supplierOrderLog/{id} { allow read, write: if staff(); }
-    match /paperwork/{id}        { allow read, write: if staff(); }
+    // ---- team (super admin only) ----
+    match /users/{uid}  { allow read: if signedIn() && (request.auth.uid == uid || owner()); allow write: if owner(); }
+    match /staff/{uid}  { allow read: if staff(); allow write: if signedIn() && request.auth.uid == uid; }
+
+    // ---- everything else: read if active, change with Edit access ----
+    match /cashups/{id}          { allow read: if staff(); allow create, update: if can('till'); allow delete: if can('finance'); }
+    match /finance/{id}          { allow read: if staff(); allow write: if can('finance'); }
+    match /paperwork/{id}        { allow read: if staff(); allow write: if can('docs'); }
     match /counters/{id}         { allow read, write: if staff(); }
-    match /staff/{uid}           { allow read: if staff(); allow write: if request.auth != null && request.auth.uid == uid; }
+    match /suppliers/{id}        { allow read: if staff(); allow write: if can('suppliers'); }
+    match /supplierOrders/{id}   { allow read: if staff(); allow write: if can('suppliers'); }
+    match /supplierOrderLog/{id} { allow read: if staff(); allow write: if see('suppliers'); }
+    match /activity/{id}         { allow read, create: if staff(); allow update, delete: if owner(); }
   }
 }</div>
       ${FB.on&&FB.user?`<div class="fb-mig"><b>${icon('database')} Connected as ${esc(FB.user.email)}</b><p class="hint">Copy everything saved in this browser (finance, shift sheets, local orders, activity, suppliers, paperwork, website content) up to Firebase. Safe to run more than once — nothing is duplicated.</p><button type="button" class="adm-btn pri" data-fbmig>${icon('upload')} Copy this browser's data to Firebase</button><div data-fbmigst class="hint"></div></div>`:''}
