@@ -62,7 +62,7 @@ function themeVars(id){
     '--card-shadow':dark?'0 1px 0 rgba(255,255,255,.06),0 20px 44px -24px rgba(0,0,0,.8)':'0 1px 0 rgba(20,18,16,.09),0 18px 40px -24px rgba(20,18,16,.28)',
     '--shadow':dark?'0 24px 60px -24px rgba(0,0,0,.85)':'0 24px 60px -24px rgba(20,18,16,.38)'};
 }
-function applyColours(){document.title=pageTitle();$('meta[name=description]').content=C.meta.description||'';setFavicon()}
+function applyColours(){document.title=pageTitle();$('meta[name=description]').content=tok(C.meta.description||'');setFavicon()}
 function applyTheme(){
   const id=themeId(),T=THEMES[id],v=themeVars(id),root=document.documentElement;
   const css=Object.entries(v).map(([k,x])=>`${k}:${x}`).join(';');
@@ -104,10 +104,10 @@ function renderSidebar(){
   const s=C.sidebar, st=openStatus(), net=(C.footer.social||[]).filter(x=>x.url);
   $('#sidebar').innerHTML=`<div class="sb-top"><a class="brand" href="#/" aria-label="${esc(C.brand.name)} home">${brandHTML()}</a><button class="sb-collapse" type="button" aria-label="Collapse sidebar" title="Collapse sidebar">${icon('left')}</button></div>
   <a class="sb-today" href="#/hours"><span class="ring-prog" style="--p:${todayProgress()}">${icon('clock')}</span><div><b data-status-text>${esc(st.text)}</b><small>${esc(todayText())}</small></div></a>
-  <div class="sb-label">Menu</div>
+  <div class="sb-scroll"><div class="sb-label">Menu</div>
   <ul class="sb-nav">${navItems().map((n,i)=>{const isShop=normHref(n.href)==='#/shop';return `<li style="animation-delay:${.04*i}s" class="${isShop?'has-sub':''}"><a ${linkAttrs(n.href)} data-nav>${icon(n.icon||'star')}<span>${esc(n.label)}</span><i class="tip" style="font-style:normal">${esc(n.label)}</i></a>${isShop?`<button type="button" class="sb-sub-t" aria-label="Show shop categories" aria-expanded="${ls.get('fsn_sub')==='1'}">${icon('down')}</button><ul class="sb-sub" ${ls.get('fsn_sub')==='1'?'':'hidden'}><li><a href="#/shop/all" data-nav-sub>${icon('grid')}<span>All products</span></a></li>${C.shop.items.map(c=>`<li><a href="${esc(catHref(c))}" data-nav-sub>${icon(c.icon)}<span>${esc(c.title)}</span></a></li>`).join('')}</ul>`:''}</li>`}).join('')}</ul>
   ${s.cardTitle?`<div class="sb-card"><b>${esc(s.cardTitle)}</b><p>${esc(s.cardText)}</p>${s.cardBtn?`<a class="btn btn-yellow btn-sm" ${linkAttrs(s.cardHref)}>${icon('call')} ${esc(s.cardBtn)}</a>`:''}</div>`:''}
-  ${net.length?`<div class="sb-social">${net.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${esc(x.network)}">${icon(x.network)}</a>`).join('')}</div>`:''}`;
+  ${net.length?`<div class="sb-social">${net.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${esc(x.network)}">${icon(x.network)}</a>`).join('')}</div>`:''}</div>`;
   $$('.sb-sub-t').forEach(t=>t.onclick=()=>{const u=t.nextElementSibling,open=u.hidden;u.hidden=!open;t.setAttribute('aria-expanded',open);ls.set('fsn_sub',open?'1':'0')});
   $('.sb-collapse').onclick=()=>{document.body.classList.toggle('sb-mini');ls.set(LS_SB,document.body.classList.contains('sb-mini')?'1':'0');setTimeout(()=>hero3d&&hero3d.resize(),400)};
 }
@@ -529,7 +529,7 @@ function rCheckout(){
   <div class="co-grid"><form class="co-form rv" id="co-form" novalidate>
    <fieldset><legend><i>1</i> Your details</legend><div class="co-row"><label>Full name<input name="name" required autocomplete="name"></label><label>Mobile<input name="phone" type="tel" required autocomplete="tel" placeholder="04xx xxx xxx"></label></div><label>Email<input name="email" type="email" required autocomplete="email"></label></fieldset>
    <fieldset><legend><i>2</i> Pickup or delivery</legend><div class="co-opts">${s.pickup!==false?`<label class="co-opt"><input type="radio" name="ful" value="pickup" checked><span>${icon('home')}<b>Click &amp; collect</b><small>Free · ${esc(s.pickupNote||'')}</small></span></label>`:''}${s.delivery?`<label class="co-opt"><input type="radio" name="ful" value="delivery" ${s.pickup===false?'checked':''}><span>${icon('truck')}<b>Local delivery</b><small>${money(num(s.deliveryFee))}${num(s.freeOver)?` · free over ${money(num(s.freeOver))}`:''} · ${esc(s.postcodes||'')}</small></span></label>`:''}</div>
-    <div class="co-addr" hidden><label>Delivery address<input name="addr" autocomplete="street-address" placeholder="Street address"></label><div class="co-row"><label>Suburb<input name="suburb" autocomplete="address-level2"></label><label>Postcode<input name="postcode" inputmode="numeric" maxlength="4" autocomplete="postal-code"></label></div><small class="co-note">${esc(s.deliveryNote||'')}</small></div>
+    <div class="co-addr" hidden><label>Delivery address<input name="addr" autocomplete="off" placeholder="Start typing, e.g. 37 Normanby Road"></label><div class="co-row"><label>Suburb<input name="suburb" autocomplete="address-level2"></label><label>Postcode<input name="postcode" inputmode="numeric" maxlength="4" autocomplete="postal-code"></label></div><small class="co-note">${esc(s.deliveryNote||'')}</small></div>
     <label>Order notes (optional)<textarea name="notes" rows="2" placeholder="e.g. pickup time, substitutions"></textarea></label></fieldset>
    <fieldset><legend><i>3</i> Payment</legend>${pays.length?`<div class="co-opts">${pays.map((p,i)=>`<label class="co-opt"><input type="radio" name="pay" value="${p[0]}" ${i===0?'checked':''}><span>${icon(p[3])}<b>${p[1]}</b><small>${p[2]}</small></span></label>`).join('')}</div>`:'<p class="co-note">Online payment isn\'t set up yet — your order will be confirmed by phone.</p>'}
     <div id="pp-box" hidden></div><div class="co-err" role="alert"></div>
@@ -543,6 +543,7 @@ function initCheckout(){
   const f=$('#co-form');if(!f)return;const s=SS(),err=$('.co-err',f);
   const upd=()=>{const t=coTotals();$$('[data-co-total]').forEach(e=>e.textContent=money(t.total));$('[data-co-del]').textContent=t.del?money(t.del):(f.ful&&f.ful.value==='delivery'?'Free':'Free (pickup)');$('[data-co-gst]').textContent=money(t.gst);$('.co-addr',f).hidden=!(f.ful&&f.ful.value==='delivery');const pp=f.pay&&f.pay.value==='paypal';$('#pp-box').hidden=!pp;$('.co-place',f).hidden=pp;if(pp)loadPayPal()};
   f.addEventListener('change',upd);upd();
+  AddrAC.attach(f.addr,{suburb:f.suburb,postcode:f.postcode});AddrAC.attach(f.suburb,{mode:'suburb',postcode:f.postcode});
   $$('[data-open-cart]').forEach(a=>a.onclick=e=>{e.preventDefault();Cart.open()});
   f.onsubmit=e=>{e.preventDefault();const v=validateCo();if(v)return;placeOrder(f.pay?f.pay.value:'phone','unpaid','')};
 }
@@ -686,7 +687,7 @@ function resolve(){
   return {html:rNotFound(),crumbs:[{l:'Not found'}],title:'Not found'};
 }
 const Router={cur:'#/',stack:ls.json('__never__',null)||JSON.parse(sessionStorage.getItem('fsn_stack')||'[]'),pos:{},pending:null,back:false};
-function pageTitle(){const r=Router.res;return r&&r.title?`${r.title} | ${C.brand.name}`:(C.meta.title||C.brand.name)}
+function pageTitle(){const r=Router.res;return tok(r&&r.title?`${r.title} | ${C.brand.name}`:(C.meta.title||C.brand.name))}
 function crumbsHTML(r){
   const parent=r.parent||'#/';
   const [p0,p1]=routeParts(),cat=p0==='shop'&&p1?C.shop.items.find(x=>x.id===p1):null,nv=C.nav.find(x=>normHref(x.href)==='#/'+p0);

@@ -2,7 +2,7 @@
  "_ts": 9,
  "meta": {
   "title": "Fire Station Newsagency | Darlinghurst — Lotto, News, Stationery & Essentials",
-  "description": "Family-run Darlinghurst newsagency since 1987. NSW Lotteries outlet, scratchies, newspapers, magazines, stationery, confectionery, cold drinks, supermarket items, parcels and wholesale supply. Open 7 days, 7am–8pm."
+  "description": "Family-run Darlinghurst newsagency since {since}. NSW Lotteries outlet, scratchies, newspapers, magazines, stationery, confectionery, cold drinks, supermarket items, parcels and wholesale supply. Open 7 days, 7am–8pm."
  },
  "brand": {
   "name": "Fire Station Newsagency",
@@ -23,9 +23,9 @@
  },
  "topbar": {
   "show": true,
-  "text": "Open 7 days · 7am – 8pm · 114 Darlinghurst Road, Darlinghurst",
-  "linkText": "Call (02) 9360 1250",
-  "link": "tel:+61293601250"
+  "text": "{days} · {hours} · {street}",
+  "linkText": "Call {phone}",
+  "link": "tel:{tel}"
  },
  "nav": [
   {
@@ -97,7 +97,7 @@
    "href": "#/about",
    "icon": "info",
    "art": "store",
-   "desc": "Family-run since 1987",
+   "desc": "Family-run since {since}",
    "show": true
   },
   {
@@ -113,7 +113,7 @@
    "href": "#/hours",
    "icon": "clock",
    "art": "clock",
-   "desc": "Open 7 days, 7 till 8",
+   "desc": "{days}, {hoursTill}",
    "show": true
   },
   {
@@ -176,16 +176,16 @@
   }
  ],
  "hero": {
-  "eyebrow": "Family-run in Darlinghurst since 1987",
+  "eyebrow": "Family-run in Darlinghurst since {since}",
   "title": "The corner that keeps|the neighbourhood stocked.",
   "subtitle": "News, lotto and scratchies, stationery, snacks, ice-cold drinks, supermarket essentials and parcel services — all under one roof, seven days a week.",
   "btn1Label": "Explore the shop",
   "btn1Href": "#/shop",
   "btn2Label": "Call the store",
-  "btn2Href": "tel:+61293601250",
+  "btn2Href": "tel:{tel}",
   "badges": [
    "Official NSW Lotteries outlet",
-   "Open 7 days, 7am – 8pm",
+   "{days}, {hours}",
    "20 aisles · 18 services"
   ],
   "show3d": true
@@ -2290,7 +2290,7 @@
   ],
   "boxLabel": "FRAGILE",
   "btnLabel": "Ask about parcels",
-  "btnHref": "tel:+61293601250"
+  "btnHref": "tel:{tel}"
  },
  "services": {
   "eyebrow": "Products & services",
@@ -2587,7 +2587,7 @@
    "Ink & toner"
   ],
   "btnLabel": "Request a wholesale quote",
-  "btnHref": "mailto:info@firestationnewsagency.com.au?subject=Wholesale%20enquiry"
+  "btnHref": "mailto:{email}?subject=Wholesale%20enquiry"
  },
  "gallery": {
   "eyebrow": "Step inside",
@@ -2619,10 +2619,10 @@
  "about": {
   "eyebrow": "Our story",
   "title": "Family-run, neighbourhood-loved.",
-  "text": "Fire Station Newsagency has served Darlinghurst since 1987 — nearly four decades. What began as a traditional newsagency has grown into a local destination for residents, businesses and visitors alike.\n\nWe're independent and family-run, right in the heart of Darlinghurst with entrances on both Darlinghurst Road and Victoria Street. Our focus has always been simple: friendly service, fair prices and real value for our community.",
+  "text": "Fire Station Newsagency has served Darlinghurst since {since} — nearly four decades. What began as a traditional newsagency has grown into a local destination for residents, businesses and visitors alike.\n\nWe're independent and family-run, right in the heart of Darlinghurst with entrances on both Darlinghurst Road and Victoria Street. Our focus has always been simple: friendly service, fair prices and real value for our community.",
   "stats": [
    {
-    "value": "1987",
+    "value": "{since}",
     "label": "Serving since"
    },
    {
@@ -2729,7 +2729,7 @@
   "rear": "Rear entrance: 231A Victoria Street, beside Tropicana Restaurant",
   "phone": "(02) 9360 1250",
   "email": "info@firestationnewsagency.com.au",
-  "mapQuery": "Fire Station Newsagency, 114 Darlinghurst Road, Darlinghurst NSW 2010",
+  "mapQuery": "{name}, {address}",
   "schedule": [
    {
     "day": "Monday",
@@ -2780,8 +2780,8 @@
   "frontNote": "Front entrance — opposite Darlinghurst Medical Centre"
  },
  "footer": {
-  "text": "Darlinghurst's family-run newsagency since 1987. News, lotto, stationery, snacks, drinks, parcels and everyday essentials — open 7 days.",
-  "copyright": "© {year} Fire Station Newsagency. All rights reserved.",
+  "text": "Darlinghurst's family-run newsagency since {since}. News, lotto, stationery, snacks, drinks, parcels and everyday essentials — open 7 days.",
+  "copyright": "© {year} {name}. All rights reserved.",
   "social": [
    {
     "network": "facebook",
@@ -2795,7 +2795,7 @@
  },
  "hours": {
   "eyebrow": "Opening hours",
-  "title": "Open seven days, 7 till 8.",
+  "title": "Open {daysWord}, {hoursTill}.",
   "text": "Pop in any day of the week. Today is highlighted, and its bar shows how far through today's trading hours we are.",
   "special": [],
   "note": "Public holiday hours may vary — special hours are shown on the calendar when set."
@@ -2804,11 +2804,11 @@
   "cardTitle": "Need something?",
   "cardText": "Call ahead and we'll have it ready at the counter.",
   "cardBtn": "Call the store",
-  "cardHref": "tel:+61293601250"
+  "cardHref": "tel:{tel}"
  },
  "visit": {
   "title": "If we don't carry it, we'll order it in.",
-  "text": "114 Darlinghurst Road, Darlinghurst — open 7 days, 7am to 8pm."
+  "text": "{street} — {days}, {hours}."
  },
  "essentials": {
   "eyebrow": "New in store",
@@ -2885,7 +2885,7 @@
   "title": "Your corner store for everything.",
   "hint": "Drag to spin · tap to explore",
   "coin1": "SINCE",
-  "coin2": "1987",
+  "coin2": "{since}",
   "items": [
    {
     "label": "Lotto & Scratchies",
@@ -2962,7 +2962,7 @@
   ],
   "facts": [
    {
-    "n": "1987",
+    "n": "{since}",
     "s": "",
     "l": "Family-run since"
    },
@@ -2972,7 +2972,7 @@
     "l": "Open every week"
    },
    {
-    "n": "7am–8pm",
+    "n": "{hoursCompact}",
     "s": "",
     "l": "Every single day"
    },

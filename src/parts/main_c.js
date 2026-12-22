@@ -338,7 +338,7 @@ const Admin={
     d.classList.remove('mini');const P=Profile.get(),mini=ls.get(LS_AMINI)==='1';applyAdminTheme();
     d.innerHTML=`<div class="ax${mini?' sb-mini':''}">
      <aside class="ax-sb">
-      <div class="ax-brand"><span class="ax-logo">${logoHTML(C.brand).inner}</span><span class="ax-bt"><b>${esc(C.brand.logoLine1||C.brand.name)}</b><small>Admin centre</small></span></div>
+      <div class="ax-brand"><span class="ax-logo">${logoHTML(C.brand).inner}</span><span class="ax-bt"><b>${esc(C.brand.logoLine1||C.brand.name)}</b><small>Admin centre</small></span><button type="button" class="ax-col" data-col aria-label="Collapse sidebar" title="Collapse sidebar">${icon('left')}</button></div>
       <button type="button" class="ax-prof" data-prof title="Your profile">${Profile.avatar('lg')}<span class="ax-pn"><b>${esc(P.name)}</b><small>${esc(P.role)}</small></span><i class="ax-on"></i></button>
       <nav class="adm-tabs">${this.NAVG.map(([g,items])=>`<div class="ax-g"><span>${g}</span></div>${items.map(([id,c])=>{const t=TABS.find(x=>x.id===id);return `<button type="button" data-tab="${id}" style="--c:${c}" class="${id===this.navKey(this.tab)?'on':''}" title="${esc(t.label)}"><span class="ni">${icon(t.icon)}</span><span class="nl">${esc(t.label)}</span><em class="nb" data-nb="${id}"></em></button>`}).join('')}`).join('')}</nav>
       <div class="ax-today"><small>${icon('zap')} Today online</small><b data-today>—</b><span data-today2></span><svg viewBox="0 0 100 26" class="ax-spark" preserveAspectRatio="none"><path data-spark d=""/></svg></div>
@@ -367,6 +367,12 @@ const Admin={
     $('[data-home]',d).onclick=()=>this.go('overview');
     $('[data-out]',d).onclick=()=>this.signOut();
     const menu=open=>{ax.classList.toggle('menu-open',open);$('[data-menu]',d).setAttribute('aria-expanded',open)};
+    const colB=$('[data-col]',d),setMini=m=>{ax.classList.toggle('sb-mini',m);ls.set(LS_AMINI,m?'1':'0');colB.title=colB.ariaLabel=m?'Expand sidebar':'Collapse sidebar';const cb=$('[data-mini]',this.root);cb&&(cb.checked=m)};
+    colB.onclick=()=>{if(innerWidth<=900){menu(false);return}setMini(!ax.classList.contains('sb-mini'))};
+    { const tip=document.createElement('div');tip.className='ax-tip';d.appendChild(tip);
+      $('.ax-sb',d).addEventListener('mouseover',e=>{const b=e.target.closest('[data-tab],[data-prof],[data-x],[data-out],[data-col]');if(!b||!ax.classList.contains('sb-mini')||innerWidth<=900){tip.classList.remove('on');return}
+        const r=b.getBoundingClientRect(),lab=b.dataset.tab?(TABS.find(x=>x.id===b.dataset.tab)||{}).label:(b.title||b.ariaLabel||'');const nb=b.querySelector('.nb');tip.innerHTML=`${esc(lab)}${nb&&nb.textContent?`<em>${nb.textContent}</em>`:''}`;tip.style.top=(r.top+r.height/2)+'px';tip.style.left=(r.right+12)+'px';tip.classList.add('on')});
+      $('.ax-sb',d).addEventListener('mouseleave',()=>tip.classList.remove('on'));$('.adm-tabs',d).addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true})}
     $('[data-menu]',d).onclick=()=>{if(innerWidth<=900)menu(!ax.classList.contains('menu-open'));else{const m=!ax.classList.contains('sb-mini');ax.classList.toggle('sb-mini',m);ls.set(LS_AMINI,m?'1':'0')}};
     $('.ax-scrim',d).onclick=()=>menu(false);
     $('.adm-tabs',d).onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab==='shop')this.shopCat=null;menu(false);this.go(b.dataset.tab)};
@@ -480,6 +486,11 @@ const Admin={
     if(t.id==='suppliers')return this.supTab(main);
     if(t.id==='shop')return this.shopTab(main);
     main.innerHTML=`${t.site?`<button type="button" class="sa-back" data-tosite>${icon('left')} Site settings</button>`:''}<h3>${esc(t.label)}</h3>${t.hint?`<p class="hint">${esc(t.hint)}</p>`:''}`;
+    if(t.site&&t.id!=='sections'){const V=tokVals(),TG=[['name','Shop name'],['phone','Phone'],['tel','Phone link'],['email','Email'],['address','Address'],['street','Street'],['suburb','Suburb'],['hours','Hours'],['days','Open days'],['since','Since'],['years','Years open']];
+      main.insertAdjacentHTML('beforeend',`<div class="tags-bar"><div class="tg-h">${icon('zap')}<b>Smart tags</b><small>Type a tag (or tap one to insert it) — it fills in from Branding, Contact and Opening hours, so you only change those details in one place.</small></div><div class="tg-l">${TG.map(([k,l])=>`<button type="button" data-tg="{${k}}" title="${escRaw(String(V[k]))}"><code>{${k}}</code><span>${escRaw(String(V[k]).slice(0,28))}</span></button>`).join('')}</div></div>`);
+      let last=null;main.addEventListener('focusin',e=>{if(e.target.matches('input[type=text],input:not([type]),textarea'))last=e.target});
+      $$('[data-tg]',main).forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const tg=b.dataset.tg;if(!last||!document.body.contains(last)){navigator.clipboard&&navigator.clipboard.writeText(tg).catch(()=>{});toast(`Copied ${tg} — paste it into any text box`);return}
+        const s=last.selectionStart??last.value.length,en=last.selectionEnd??s;last.value=last.value.slice(0,s)+tg+last.value.slice(en);last.focus();last.setSelectionRange(s+tg.length,s+tg.length);last.dispatchEvent(new Event('input',{bubbles:true}))}})}
     const ts=$('[data-tosite]',main);ts&&(ts.onclick=()=>this.go('site'));
     if(t.id==='data'){main.appendChild(this.dataTab());return}
     const box=document.createElement('div');t.fields.forEach(f=>box.appendChild(this.field(f,C)));main.appendChild(box);
@@ -867,7 +878,7 @@ const Admin={
     this.countUp(main,true);
   },
   docEdit(d){const main=$('.adm-main',this.root),T=this.DOCT[d.type];if(!d.no)d.no=this.docNo(d.type);this._doc=d;
-    const inp=(k,l,t='text',o='')=>`<div class="adm-f"><label>${l}</label>${t==='textarea'?`<textarea data-k="${k}" ${o}>${esc(getP(d,k)??'')}</textarea>`:`<input type="${t}" data-k="${k}" value="${esc(getP(d,k)??'')}" ${o}>`}</div>`;
+    const inp=(k,l,t='text',o='')=>`<div class="adm-f"><label>${l}</label>${t==='textarea'?`<textarea data-k="${k}" ${o}>${escRaw(getP(d,k)??'')}</textarea>`:`<input type="${t}" data-k="${k}" value="${escRaw(getP(d,k)??'')}" ${o}>`}</div>`;
     const sel=(k,l,opts)=>`<div class="adm-f"><label>${l}</label><select data-k="${k}">${opts.map(o=>`<option ${o===getP(d,k)?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
     let form=`<div class="adm-grid2">${inp('no','Number')}${inp('date','Date','date')}`;
     if(['invoice','quote','po','voucher'].includes(d.type))form+=inp('due',d.type==='invoice'?'Due date':d.type==='quote'?'Valid until':d.type==='po'?'Delivery by':'Expires','date');
@@ -915,6 +926,7 @@ const Admin={
     const ap=$('[data-addp2]',main);if(ap)ap.onchange=()=>{let hit=null;C.shop.items.forEach(c=>(c.products||[]).forEach(p=>{if(p.name===ap.value)hit=p}));if(hit){const e=d.items.length===1&&!d.items[0].d&&!num(d.items[0].p);if(e)d.items=[];d.items.push({d:hit.name,q:1,p:String(priceOf(hit))});ap.value='';itemsUI();draw()}};
     const ar=$('[data-addrow]',main);if(ar)ar.onclick=()=>{d.items.push({d:'',q:1,p:''});itemsUI();const l=$$('input[data-f=d]',main);l[l.length-1].focus()};
     itemsUI();draw();
+    $$('[data-k="to.address"]',main).forEach(e=>AddrAC.attach(e,{single:true}));
     this.bindImport(main,d,()=>{const y=main.scrollTop;this.docEdit(d);main.scrollTop=y;});
     const save=(quiet)=>{const L=this.docList(),i=L.findIndex(x=>x.id===d.id);d.updated=Date.now();if(i>-1)L[i]=d;else L.unshift(d);this.docSaveList(L);if(!quiet){Activity.add('doc',`${i>-1?'Updated':'Created'} ${T.l} ${d.no}`);this.savedPop(`${T.l} ${d.no}`)}};
     $('[data-sv]',main).onclick=()=>save();
@@ -1424,15 +1436,16 @@ const Admin={
   field(f,obj){
     if(f.t==='group'){const fs=document.createElement('fieldset');fs.className='adm-group';fs.innerHTML=`<legend>${esc(f.l)}</legend>`;const g=document.createElement('div');g.className='adm-grid2';f.fields.forEach(x=>{const el=this.field(x,obj);if(['textarea','strings','image','list'].includes(x.t))el.style.gridColumn='1/-1';g.appendChild(el)});fs.appendChild(g);return fs}
     const wrap=document.createElement('div');wrap.className='adm-f';
+    if(f.k==='contact.address')setTimeout(()=>AddrAC.attach($('input',wrap),{single:true}),0);
     const lab=f.l?`<label>${esc(f.l)}</label>`:'',help=f.h?`<small>${esc(f.h)}</small>`:'',val=f.k?getP(obj,f.k):undefined;
     const set=v=>{setP(obj,f.k,v);this.changed(f.l)};
     switch(f.t){
-      case 'text':case 'date':case 'number':case 'time':{wrap.innerHTML=`${lab}<input type="${f.t}" value="${esc(val??'')}">${help}`;$('input',wrap).oninput=e=>set(e.target.value);break}
-      case 'textarea':{wrap.innerHTML=`${lab}<textarea>${esc(val??'')}</textarea>${help}`;$('textarea',wrap).oninput=e=>set(e.target.value);break}
+      case 'text':case 'date':case 'number':case 'time':{wrap.innerHTML=`${lab}<input type="${f.t}" value="${escRaw(val??'')}">${help}`;$('input',wrap).oninput=e=>set(e.target.value);break}
+      case 'textarea':{wrap.innerHTML=`${lab}<textarea>${escRaw(val??'')}</textarea>${help}`;$('textarea',wrap).oninput=e=>set(e.target.value);break}
       case 'strings':{wrap.innerHTML=`${lab}<textarea>${esc((val||[]).join('\n'))}</textarea><small>One item per line.</small>`;$('textarea',wrap).oninput=e=>set(e.target.value.split('\n').map(s=>s.trim()).filter(Boolean));break}
       case 'toggle':{wrap.innerHTML=`<label class="adm-tog"><input type="checkbox" ${f.k.endsWith('closed')?(val?'checked':''):(val!==false?'checked':'')}> ${esc(f.l)}</label>`;$('input',wrap).onchange=e=>set(e.target.checked);break}
-      case 'color':{wrap.innerHTML=`${lab}<div class="adm-color"><input type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(val)?val:'#d7261e')}"><input type="text" value="${esc(val||'')}"></div>`;const[c,t]=$$('input',wrap);c.oninput=()=>{t.value=c.value;set(c.value)};t.oninput=()=>{if(/^#[0-9a-f]{6}$/i.test(t.value)){c.value=t.value;set(t.value)}};break}
-      case 'select':{const OP=(f.opts||f.o).map(o=>Array.isArray(o)?o:[o,o]),cv=val==null||val===''?OP[0][0]:val;wrap.innerHTML=`${lab}<select>${OP.map(([v,l])=>`<option value="${esc(v)}" ${v===cv?'selected':''}>${esc(l)}</option>`).join('')}</select>`;$('select',wrap).onchange=e=>set(e.target.value);break}
+      case 'color':{wrap.innerHTML=`${lab}<div class="adm-color"><input type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(val)?val:'#d7261e')}"><input type="text" value="${escRaw(val||'')}"></div>`;const[c,t]=$$('input',wrap);c.oninput=()=>{t.value=c.value;set(c.value)};t.oninput=()=>{if(/^#[0-9a-f]{6}$/i.test(t.value)){c.value=t.value;set(t.value)}};break}
+      case 'select':{const OP=(f.opts||f.o).map(o=>Array.isArray(o)?o:[o,o]),cv=val==null||val===''?OP[0][0]:val;wrap.innerHTML=`${lab}<select>${OP.map(([v,l])=>`<option value="${escRaw(v)}" ${v===cv?'selected':''}>${esc(l)}</option>`).join('')}</select>`;$('select',wrap).onchange=e=>set(e.target.value);break}
       case 'art':case 'icon':{const isArt=f.t==='art';const draw=v=>{wrap.innerHTML=`${lab}<button type="button" class="adm-pickbtn"><span class="pv ${isArt?'':'ico-pv'}">${isArt?art(v):icon(v)}</span><span class="pn"><b>${esc(isArt?(ART[v]||{n:'Choose…'}).n:(v||'Choose…'))}</b><small>${isArt?'Illustration library':'Icon library'} · tap to search &amp; change</small></span>${icon('search')}</button>`;$('button',wrap).onclick=()=>Picker.open(isArt?'art':'icon',v,nv=>{set(nv);draw(nv)})};draw(val);break}
       case 'image':return this.imageField(lab,set,val);
       case 'list':return this.listField(f,obj,val);
