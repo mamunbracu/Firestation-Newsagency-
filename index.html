@@ -2439,6 +2439,17 @@ html[data-theme*=dark] .pg-face,html[data-mode=dark] .pg-face{background:linear-
 .dbi-tb{width:100%;border-collapse:collapse;margin-top:10px;font-size:.86rem}.dbi-tb th,.dbi-tb td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--a-line)}.dbi-tb td:last-child,.dbi-tb th:last-child{text-align:right;font-weight:800}
 .l3d [data-step].err{color:#fca5a5}
 @media (max-width:700px){.ax-db span{display:none}.ax-db{padding:0 10px}}
+.ask-ov{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.45);backdrop-filter:blur(3px);opacity:0;transition:opacity .18s}
+.ask-ov.on{opacity:1}
+.ask{width:min(440px,100%);background:var(--a-bg,#fff);color:var(--a-text,#0f172a);border-radius:22px;padding:24px 22px 18px;box-shadow:0 30px 70px -20px rgba(0,0,0,.5);border-top:5px solid var(--k);transform:translateY(12px) scale(.97);transition:transform .22s cubic-bezier(.2,.9,.3,1.2);text-align:center}
+.ask-ov.on .ask{transform:none}
+.ask-ic{width:54px;height:54px;margin:0 auto 10px;border-radius:16px;display:grid;place-items:center;color:#fff;background:var(--k);box-shadow:0 12px 24px -10px var(--k)}.ask-ic svg{width:26px;height:26px}
+.ask h3{margin:0 0 8px;font-size:1.08rem;line-height:1.35;word-break:break-word}
+.ask ul{text-align:left;margin:8px 0;padding:10px 12px 10px 28px;border-radius:12px;background:var(--a-soft,#f1f5f9);font-size:.84rem;max-height:180px;overflow:auto}.ask li{margin:2px 0}
+.ask p{margin:6px 0 16px;font-size:.78rem;color:var(--a-muted,#64748b)}
+.ask-b{display:flex;gap:8px;justify-content:center}.ask-b .adm-btn{flex:1;justify-content:center}
+.ask [data-yes]{background:var(--k)!important;border-color:var(--k)!important;color:#fff!important}
+.ask-b button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 14px;border-radius:13px;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer}.ask [data-no]{background:transparent!important;border:1.5px solid #cbd5e1!important;color:inherit!important}.ask [data-no]:hover{background:rgba(148,163,184,.12)!important}
 </style>
 </head>
 <body>
@@ -2512,7 +2523,7 @@ const esc=s=>escRaw(tok(s));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine=matchMedia('(pointer: fine)').matches;
-const ls={get(k,d=null){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v);if(typeof Cloud!=='undefined')Cloud.push(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}},json(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}};
+const ls={get(k,d=null){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){if(typeof Guard!=='undefined'&&Guard.wants(k,v))return Guard.hold(k,v);try{localStorage.setItem(k,v);if(typeof Cloud!=='undefined')Cloud.push(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}},json(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}};
 const BAKED=JSON.parse($('#site-data').textContent);
 const DEFAULTS={sidebar:{cardTitle:'Need something?',cardText:"Call ahead and we'll have it ready at the counter.",cardBtn:'Call the store',cardHref:'tel:+61293601250'},hours:{eyebrow:'Opening hours',title:'Open seven days.',text:'',special:[],note:''}};
 let C, gen=0;
@@ -2603,6 +2614,36 @@ function delAreas(){const s=C.shop.settings;if(!Array.isArray(s.areas)){s.areas=
 function delMatch(suburb,pc){suburb=String(suburb||'').trim().toLowerCase();pc=String(pc||'').trim();const A=delAreas();if(!A.length)return {ok:true,any:true};
   const a=A.find(x=>x.pc===pc&&(x.s==='*'||x.s.toLowerCase()===suburb))||null;return a?{ok:true,area:a}:{ok:false}}
 function delSummary(){const A=delAreas();if(!A.length)return 'all areas';const n=A.map(a=>a.s==='*'?a.pc:a.s);return n.slice(0,3).join(', ')+(n.length>3?` +${n.length-3} more`:'')}
+
+/* ---------------- Confirm every add / update / delete ---------------- */
+const Ask={q:Promise.resolve(),
+  kind(t){t=String(t||'');return /delet|remov|clear|reset|end all|cancel order/i.test(t)?'del':/\badd|new |creat|duplicat|import|allow/i.test(t)?'add':'upd'},
+  verb(t){return String(t||'').replace(/^(Deleted|Added|Updated|Removed|Allowed|Duplicated|Moved|Created|Cleared|Ended|Imported|Renamed|Edited|Changed|Turned|Set|Saved|Marked|Copied|Uploaded)\b/,m=>({Deleted:'Delete',Added:'Add',Updated:'Update',Removed:'Remove',Allowed:'Allow',Duplicated:'Duplicate',Moved:'Move',Created:'Create',Cleared:'Clear',Ended:'End',Imported:'Import',Renamed:'Rename',Edited:'Edit',Changed:'Change',Turned:'Turn',Set:'Set',Saved:'Save',Marked:'Mark',Copied:'Copy',Uploaded:'Upload'})[m])},
+  yes(title,lines=[],kind){title=this.verb(title);lines=lines.map(l=>this.verb(l));kind=kind||this.kind(title+' '+lines.join(' '));const run=()=>new Promise(res=>{
+      const K={add:['plus','#16a34a','Yes, add'],upd:['edit','#2563eb','Yes, save'],del:['trash','#dc2626','Yes, delete']}[kind];
+      const ov=document.createElement('div');ov.className='ask-ov';ov.innerHTML=`<div class="ask" role="alertdialog" aria-modal="true" style="--k:${K[1]}"><span class="ask-ic">${icon(K[0])}</span><h3>${esc(title)}</h3>${lines.length?`<ul>${lines.slice(0,8).map(l=>`<li>${esc(l)}</li>`).join('')}${lines.length>8?`<li>…and ${lines.length-8} more</li>`:''}</ul>`:''}<p>${FB.on?'This saves to the live database straight away.':'This saves on this device.'}</p><div class="ask-b"><button type="button" class="adm-btn" data-no>No, cancel</button><button type="button" class="adm-btn pri" data-yes>${K[2]}</button></div></div>`;
+      document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));const prev=document.activeElement;
+      const done=v=>{removeEventListener('keydown',kd,true);ov.classList.remove('on');setTimeout(()=>ov.remove(),200);try{prev&&prev.focus&&prev.focus({preventScroll:true})}catch(e){}res(v)};
+      const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}else if(e.key==='Enter'&&!e.target.matches('textarea')){e.preventDefault();e.stopPropagation();done(true)}};addEventListener('keydown',kd,true);
+      $('[data-yes]',ov).onclick=()=>done(true);$('[data-no]',ov).onclick=()=>done(false);ov.onclick=e=>{if(e.target===ov)done(false)};setTimeout(()=>$('[data-yes]',ov).focus(),60)});
+    const p=this.q.then(run);this.q=p.catch(()=>{});return p}
+};
+function cfx(){return true} /* old browser confirms — replaced by Ask */
+/* Back-office lists saved in the browser / database: ask before writing */
+const Guard={KEYS:{fsn_suppliers:['supplier','name'],fsn_supreminders:['supplier order','title'],fsn_orderlog:['supplier order tick',''],fsn_docs:['document','no']},busy:0,cap:null,
+  wants(k,v){if(this.busy||!this.KEYS[k])return false;try{return !!(Admin.root&&$('.adm-drawer',Admin.root))&&ls.get(k)!==v}catch(e){return false}},
+  describe(k,a,b){const [what,nf]=this.KEYS[k];let A,B;try{A=JSON.parse(a||'null')}catch(e){}try{B=JSON.parse(b||'null')}catch(e){}
+    const nm=x=>x&&(x[nf]||x.name||x.title||x.no||x.id)||'',L=[];
+    if(Array.isArray(B)||Array.isArray(A)){A=A||[];B=B||[];const ia=new Map(A.map(x=>[x.id,x])),ib=new Map(B.map(x=>[x.id,x]));
+      B.forEach(x=>{if(!ia.has(x.id))L.push(['add',`Add ${what}: ${nm(x)}`]);else if(JSON.stringify(ia.get(x.id))!==JSON.stringify(x))L.push(['upd',`Update ${what}: ${nm(x)}`])});A.forEach(x=>{if(!ib.has(x.id))L.push(['del',`Delete ${what}: ${nm(x)}`])})}
+    else{A=A||{};B=B||{};Object.keys(B).forEach(x=>{if(!(x in A))L.push(['add',`Mark ordered: ${x.replace('|',' · ')}`])});Object.keys(A).forEach(x=>{if(!(x in B))L.push(['del',`Undo ordered: ${x.replace('|',' · ')}`])})}
+    const kind=L.some(x=>x[0]==='del')?'del':L.every(x=>x[0]==='add')&&L.length?'add':'upd';
+    return {kind,title:L.length===1?L[0][1]+'?':`Save ${L.length||1} change${L.length===1?'':'s'} to ${what}s?`,lines:L.length>1?L.map(x=>x[1]):[]}},
+  hold(k,v){const d=this.describe(k,ls.get(k),v);const cap=this.cap=[];setTimeout(()=>{if(this.cap===cap)this.cap=null},0);
+    Ask.yes(d.title,d.lines,d.kind).then(ok=>{if(ok){this.busy++;try{ls.set(k,v)}finally{this.busy--}cap.forEach(([t,m,x])=>Activity.add(t,m,x));Admin.savedPop(d.title.replace(/\?$/,''))}else Admin.savedPop('Cancelled — nothing was changed',false);Admin.rerender()});return true}
+};
+
+addEventListener('unhandledrejection',e=>{if(e.reason&&e.reason.message==='Cancelled')e.preventDefault()});
 
 /* ---------------- icons ---------------- */
 const IC={
@@ -4075,6 +4116,8 @@ const FILTERS={all:['All',null,'activity'],orders:['Orders & payments',['order',
 const Activity={
   list(){return ls.json(LS_ACT,[])},
   add(type,msg,extra={}){
+    if(typeof Guard!=='undefined'&&Guard.cap&&type!=='login'){Guard.cap.push([type,msg,extra]);return}
+    if(Admin._acts&&!Admin._actFree&&['edit','add','delete','remove','move','reorder','product','offer','shop','settings','import','reset','publish','save'].includes(type)){Admin._acts.push([type,msg,extra]);return}
     const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),type,msg,who:Admin.who(),...extra};
     const l=this.list();l.unshift(e);ls.set(LS_ACT,JSON.stringify(l.slice(0,500)));
     if(FB.on&&FB.user)FB.db.collection('activity').add(e).catch(()=>{});
@@ -4514,21 +4557,33 @@ const Admin={
   },
   status(){const s=$('.adm-foot .status',this.root);if(!s)return;s.classList.toggle('dirty',this.dirty);$('span',s).textContent=this.dirty?'Unsaved changes — press Save':'All changes saved'},
   changed(label){
-    this.dirty=true;this.status();
+    this._editEl=document.activeElement;this.dirty=true;this.status();this._acts=this._acts||[];
     const t=(TABS.find(x=>x.id===this.tab)||{}).label||'Content';(this.pending[t]=this.pending[t]||new Set()).add(label||'content');
     clearTimeout(this._et);this._et=setTimeout(()=>this.flushEdits(),3500);
     clearTimeout(this._rt);this._rt=setTimeout(()=>renderAll(),220);
     this.autoSave(`Updated ${t}${label?' · '+label:''}`,900);
   },
-  structural(type,msg){this.flushEdits();this.dirty=true;this.status();clearTimeout(this._rt);this._rt=setTimeout(()=>renderAll(),220);Activity.add(type,msg);this.autoSave(msg,250)},
-  autoSave(msg,wait){this._asMsg=msg;clearTimeout(this._asT);this._asT=setTimeout(()=>{this._asT=null;this.save(true,this._asMsg)},wait||600)},
-  async flushSave(){if(this._asT){clearTimeout(this._asT);this._asT=null;await this.save(true,this._asMsg)}},
-  savedPop(msg,ok=true){const ax=$('.ax',this.root);if(!ax){toast((ok?'✓ ':'')+msg);return}let p=$('.svp',ax);if(!p){p=document.createElement('div');p.className='svp';ax.appendChild(p)}
+  structural(type,msg){this._acts=this._acts||[];this.flushEdits();this.dirty=true;this.status();clearTimeout(this._rt);this._rt=setTimeout(()=>renderAll(),220);Activity.add(type,msg);this.autoSave(msg,250)},
+  autoSave(msg,wait){this._asMsg=msg;clearTimeout(this._asT);
+    const typing=()=>{const a=document.activeElement;return a&&this.root&&this.root.contains(a)&&a.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color])')?a:null};
+    const go=()=>{const a=typing();if(a&&a===this._editEl){this._blurW=a;this._asT=setTimeout(go,300);return}this._blurW=null;this._editEl=null;this._asT=null;this.save(true,this._asMsg)};
+    this._blurW=null;this._asT=setTimeout(go,wait||600)},
+  async flushSave(){if(this._asT||this._blurW){this._blurW=null;clearTimeout(this._asT);this._asT=null;await this.save(true,this._asMsg)}},
+  savedPop(msg,ok=true){if(Guard.cap&&ok)return;if(/Cancelled/.test(msg||'')){msg='Cancelled — nothing was changed';ok=false}const ax=$('.ax',this.root);if(!ax){toast((ok?'✓ ':'')+msg);return}let p=$('.svp',ax);if(!p){p=document.createElement('div');p.className='svp';ax.appendChild(p)}
     p.className='svp'+(ok?'':' err');p.innerHTML=`<span class="svp-i">${icon(ok?'check':'x')}</span><span><b>${ok?(FB.on?'Saved & live':'Saved'):'Not saved'}</b><small>${esc(msg||'')}</small></span>`;void p.offsetWidth;p.classList.add('on');clearTimeout(this._svp);this._svp=setTimeout(()=>p.classList.remove('on'),2600)},
   flushEdits(){clearTimeout(this._et);const ks=Object.keys(this.pending);if(!ks.length)return;ks.forEach(t=>{const s=[...this.pending[t]];Activity.add('edit',`Edited ${t} — ${s.slice(0,4).join(', ')}${s.length>4?` +${s.length-4} more`:''}`)});this.pending={}},
   rerender(ids){if(!this.root||!$('.adm-main',this.root))return;if(!ids||ids.includes(this.tab)){const m=$('.adm-main',this.root),y=m.scrollTop;this.renderTab();m.scrollTop=y}},
   async save(silent,msg){
-    this.flushEdits();const changes=diffTabs(this.snapshot||{},C);C._ts=Date.now();
+    this.flushEdits();const changes=diffTabs(this.snapshot||{},C);
+    if(!this._asking&&JSON.stringify({...C,_ts:0})!==JSON.stringify({...(this.snapshot||{}),_ts:0})){this._asking=1;let acts=(this._acts||[]).map(a=>a[1]);if(acts.some(a=>!/^Edited /.test(a)))acts=acts.filter(a=>!/^Edited /.test(a));let ok;
+      const ed=acts.map(a=>{const m=a.match(/^Edited (.+?) — (.+)$/);return m?{t:m[1],l:m[2]}:null});let ttl,lines;
+      if(acts.length===1&&ed[0]){ttl=`Save changes to ${ed[0].t}?`;lines=[ed[0].l]}else if(acts.length===1){ttl=acts[0]+'?';lines=[]}else if(acts.length){ttl=`Save ${acts.length} changes?`;lines=acts.map((a,i)=>ed[i]?`${ed[i].t}: ${ed[i].l}`:a)}else{ttl=(changes.length?`Save changes to ${changes.join(', ')}`:(msg||'Save changes'))+'?';lines=[]}
+      try{ok=await Ask.yes(ttl,lines)}finally{this._asking=0}
+      const A=this._acts||[];this._acts=null;
+      if(!ok){C=clone(this.snapshot);this.dirty=false;this.status();renderAll();this.rerender();this.savedPop('Cancelled — nothing was changed',false);return}
+      this._actFree=1;try{A.forEach(([t,m,x])=>Activity.add(t,m,x))}finally{this._actFree=0}}
+    else if(this._acts){const A=this._acts;this._acts=null;this._actFree=1;try{A.forEach(([t,m,x])=>Activity.add(t,m,x))}finally{this._actFree=0}}
+    C._ts=Date.now();
     clearTimeout(this._rt);renderAll();const okLS=ls.set(LS_KEY,JSON.stringify(C));LiveSite.ping();if(!okLS){const m='Browser storage is full — remove some uploaded photos or use image links.';silent?this.savedPop(m,false):toast(m,5000);if(!FB.on)return}
     if(FB.on){try{await DB.save(C)}catch(e){silent?this.savedPop('Save failed: '+e.message,false):toast('Save failed: '+e.message,6000);return}}
     this.snapshot=clone(C);this.dirty=false;this.status();setMeta({savedAt:Date.now(),...(FB.on?{publishedAt:Date.now()}:{})});
@@ -4705,9 +4760,9 @@ const Admin={
     $$('[data-edit]',main).forEach(b=>b.onclick=()=>this.editProduct(ci,+b.dataset.edit));
     $$('[data-dup]',main).forEach(b=>b.onclick=()=>{const i=+b.dataset.dup,n=clone(P[i]);n.name+=' (copy)';P.splice(i+1,0,n);this.structural('product',`Duplicated "${P[i].name}" in ${cat.title}`);this.renderTab()});
     $$('[data-pmv]',main).forEach(b=>b.onclick=()=>{const i=+b.dataset.pmv,j=i+ +b.dataset.d;if(j<0||j>=P.length)return;[P[i],P[j]]=[P[j],P[i]];this.structural('reorder',`Reordered products in ${cat.title}`);this.renderTab()});
-    $$('[data-del]',main).forEach(b=>b.onclick=()=>{const i=+b.dataset.del;if(!confirm(`Delete "${P[i].name}"?`))return;const n=P[i].name;P.splice(i,1);this.structural('product',`Deleted "${n}" from ${cat.title}`);this.renderTab()});
+    $$('[data-del]',main).forEach(b=>b.onclick=()=>{const i=+b.dataset.del;if(!cfx(`Delete "${P[i].name}"?`))return;const n=P[i].name;P.splice(i,1);this.structural('product',`Deleted "${n}" from ${cat.title}`);this.renderTab()});
     $$('[data-mv]',main).forEach(b=>b.onclick=()=>{const j=ci+ +b.dataset.mv,I=C.shop.items;[I[ci],I[j]]=[I[j],I[ci]];this.shopCat=j;this.structural('reorder',`Moved ${cat.title}`);this.renderTab()});
-    $('[data-delcat]',main).onclick=()=>{if(!confirm(`Delete the whole "${cat.title}" category and its ${P.length} products?`))return;C.shop.items.splice(ci,1);this.structural('remove',`Deleted category ${cat.title}`);this.shopCat=null;this.renderTab()};
+    $('[data-delcat]',main).onclick=()=>{if(!cfx(`Delete the whole "${cat.title}" category and its ${P.length} products?`))return;C.shop.items.splice(ci,1);this.structural('remove',`Deleted category ${cat.title}`);this.shopCat=null;this.renderTab()};
   },
   editProduct(ci,pi,isNew,after){
     const cat=C.shop.items[ci],p=cat.products[pi];if(!p)return;
@@ -4720,7 +4775,7 @@ const Admin={
       this._paintPv=paint;
       if(isNew)setTimeout(()=>{const i=$('input',g);i&&(i.focus(),i.select())},250);
     },()=>{this._paintPv=null;this.flushEdits();if(after)after();else if(this.tab==='shop')this.renderTab()},`<button type="button" class="adm-btn danger" data-mdel>${icon('trash')} Delete</button>`);
-    $('[data-mdel]',m.ov).onclick=()=>{if(!confirm(`Delete "${p.name}"?`))return;const i=cat.products.indexOf(p);if(i>-1)cat.products.splice(i,1);this.structural('remove',`Deleted "${p.name}" from ${cat.title}`);m.close()};
+    $('[data-mdel]',m.ov).onclick=()=>{if(!cfx(`Delete "${p.name}"?`))return;const i=cat.products.indexOf(p);if(i>-1)cat.products.splice(i,1);this.structural('remove',`Deleted "${p.name}" from ${cat.title}`);m.close()};
   },
   quickAdd(id){const i=C.shop.items.findIndex(x=>x.id===id);if(i<0)return;this.tab='shop';this.shopCat=i;this.open();setTimeout(()=>{this.renderTab();$('[data-addp]',this.root)&&$('[data-addp]',this.root).click()},300)},
   quickEdit(id,prod){const i=C.shop.items.findIndex(x=>x.id===id);if(i<0)return;this.tab='shop';this.shopCat=i;this.open();setTimeout(()=>{this.renderTab();if(prod!=null&&prod!=='')this.editProduct(i,+prod)},300)},
@@ -4736,7 +4791,7 @@ const Admin={
     $$('[data-st]',main).forEach(b=>{b.onclick=()=>this.go(b.dataset.st);if(matchMedia('(hover:hover)').matches){b.onmousemove=e=>{const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.setProperty('--rx',(-y*10).toFixed(2)+'deg');b.style.setProperty('--ry',(x*12).toFixed(2)+'deg');b.style.setProperty('--mx',(x+.5)*100+'%');b.style.setProperty('--my',(y+.5)*100+'%')};b.onmouseleave=()=>{b.style.setProperty('--rx','0deg');b.style.setProperty('--ry','0deg')}}});
   },
   /* ================= data helpers ================= */
-  async updOrder(id,patch,msg){const ty=patch.status?'status':Object.keys(patch).some(k=>k.startsWith('payment'))?'payment':'order',he={s:patch.status||(patch['payment.status']==='paid'?'paid':patch['payment.status']?'unpaid':'edit'),t:Date.now(),who:Profile.get().name};
+  async updOrder(id,patch,msg){if(!await Ask.yes((msg||'Update order '+id)+'?',[],/cancel/i.test(JSON.stringify(patch))?'del':'upd'))throw new Error('Cancelled');const ty=patch.status?'status':Object.keys(patch).some(k=>k.startsWith('payment'))?'payment':'order',he={s:patch.status||(patch['payment.status']==='paid'?'paid':patch['payment.status']?'unpaid':'edit'),t:Date.now(),who:Profile.get().name};
     if(FB.on&&FB.user){await FB.db.collection('orders').doc(id).update({...patch,history:firebase.firestore.FieldValue.arrayUnion(he)})}else{const l=ls.json(LS_ORDERS,[]),o=l.find(x=>x.id===id);if(o){(o.history=o.history||[]).push(he)}if(o){Object.keys(patch).forEach(k=>{const ks=k.split('.');let t=o;while(ks.length>1)t=t[ks.shift()];t[ks[0]]=patch[k]});ls.set(LS_ORDERS,JSON.stringify(l))}}if(msg)Activity.add(ty,msg);this.refreshBadges();return he},
   csv(rows,name){Activity.add('export',`Exported ${name} (${rows.length-1} rows) to CSV`);dl(new Blob([rows.map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}),name+'-'+todayIso()+'.csv')},
   kc(ic,v,l,c,fm='int',sub=''){return `<div class="dk" style="--k:${c}"><span class="dk-i">${icon(ic)}</span><div><small>${l}</small><b data-cnt="${v}" data-fmt="${fm}">${fm==='money'?money(v):v}</b>${sub}</div></div>`},
@@ -4867,7 +4922,7 @@ const Admin={
     $('[data-qo-go]',main).onclick=()=>{const [ci,pi]=qv('prod').value.split(':').map(Number),p=C.shop.items[ci].products[pi],ty=qv('type').value,v=qv('val').value.trim();if(ty!=='half'&&!(num(v)>0))return toast('Enter an offer value.');
       Object.assign(p,{offType:ty,offVal:v,offLabel:qv('label').value.trim(),offFrom:qv('from').value,offTo:qv('to').value});this.structural('offer',`Put ${p.name} on special (${offerBadge(p)})`);this.refreshBadges();this.offersTab(main)};
     $('[data-cs-go]',main).onclick=()=>{const c=C.shop.items.find(x=>x.id===$('[data-cs="cat"]',main).value),pct=Math.max(1,Math.min(90,+$('[data-cs="pct"]',main).value||0));let n=0;(c.products||[]).forEach(p=>{if(basePrice(p)>0){Object.assign(p,{offType:'percent',offVal:String(pct),offLabel:'',offFrom:todayIso(),offTo:$('[data-cs="to"]',main).value});n++}});this.structural('offer',`Started ${pct}% off sale on ${c.title} (${n} products)`);toast(`${n} products on sale`);this.refreshBadges();this.offersTab(main)};
-    $('[data-cs-end]',main).onclick=()=>{const c=C.shop.items.find(x=>x.id===$('[data-cs="cat"]',main).value);if(!confirm(`End all offers in ${c.title}?`))return;let n=0;(c.products||[]).forEach(p=>{if(p.offType){p.offType='';n++}});this.structural('offer',`Ended ${n} offers in ${c.title}`);this.refreshBadges();this.offersTab(main)};
+    $('[data-cs-end]',main).onclick=()=>{const c=C.shop.items.find(x=>x.id===$('[data-cs="cat"]',main).value);if(!cfx(`End all offers in ${c.title}?`))return;let n=0;(c.products||[]).forEach(p=>{if(p.offType){p.offType='';n++}});this.structural('offer',`Ended ${n} offers in ${c.title}`);this.refreshBadges();this.offersTab(main)};
     $$('[data-oft]',main).forEach(b=>b.onclick=()=>{st.tab=b.dataset.oft;this.offersTab(main)});
     $$('[data-ofe]',main).forEach(b=>b.onclick=()=>{const [ci,pi]=b.dataset.ofe.split(':').map(Number);this.editProduct(ci,pi,false,()=>{this.refreshBadges();this.offersTab(main)})});
     $$('[data-ofx]',main).forEach(b=>b.onclick=()=>{const [ci,pi]=b.dataset.ofx.split(':').map(Number),p=C.shop.items[ci].products[pi];p.offType='';this.structural('offer',`Ended offer on ${p.name}`);this.refreshBadges();this.offersTab(main)});
@@ -4938,7 +4993,7 @@ const Admin={
     $$('[data-od]',main).forEach(r=>r.onclick=e=>{if(e.target.closest('button'))return;this.docEdit(find(r.dataset.od))});
     $$('[data-pd]',main).forEach(b=>b.onclick=()=>this.docPrint(find(b.dataset.pd)));
     $$('[data-cd]',main).forEach(b=>b.onclick=()=>{const o=find(b.dataset.cd),n={...JSON.parse(JSON.stringify(o)),id:'D'+Date.now().toString(36),no:'',date:todayIso(),created:Date.now()};this.docEdit(n)});
-    $$('[data-xd]',main).forEach(b=>b.onclick=()=>{const o=find(b.dataset.xd);if(!confirm(`Delete ${o.no}?`))return;this.docSaveList(this.docList().filter(d=>d.id!==o.id));Activity.add('doc',`Deleted ${this.DOCT[o.type].l} ${o.no}`);this.savedPop(`Deleted ${o.no}`);this.docsTab(main)});
+    $$('[data-xd]',main).forEach(b=>b.onclick=()=>{const o=find(b.dataset.xd);if(!cfx(`Delete ${o.no}?`))return;this.docSaveList(this.docList().filter(d=>d.id!==o.id));Activity.add('doc',`Deleted ${this.DOCT[o.type].l} ${o.no}`);this.savedPop(`Deleted ${o.no}`);this.docsTab(main)});
     const dq=$('[data-dq]',main);dq.oninput=()=>{st.q=dq.value;clearTimeout(this._dq2);this._dq2=setTimeout(()=>{this.docsTab(main);const i=$('[data-dq]',main);i.focus();i.setSelectionRange(i.value.length,i.value.length)},220)};
     $('[data-dt]',main).onchange=e=>{st.type=e.target.value;this.docsTab(main)};
     $('[data-biz]',main).onclick=()=>{C.docs=C.docs||{};this.modal('Business details for paperwork',box=>{[F('docs.legal','Business / legal name'),F('docs.abn','ABN (shown on tax invoices)'),F('docs.footer','Footer message'),F('docs.terms','Payment terms (invoices)','textarea')].forEach(f=>box.appendChild(this.field(f,C)));box.insertAdjacentHTML('beforeend',`<p class="hint">Address, phone and email come from Site settings → Contact. Bank details come from Shop settings.</p>`)})};
@@ -5127,7 +5182,7 @@ const Admin={
   DEN:[['n100',100,'$100'],['n50',50,'$50'],['n20',20,'$20'],['n10',10,'$10'],['n5',5,'$5'],['c2',2,'$2'],['c1',1,'$1'],['c50',.5,'$0.50'],['c20',.2,'$0.20'],['c10',.1,'$0.10']],
   tSt:{month:'',day:''},
   async cuLoad(){if(FB.on&&FB.user){const qs=await FB.db.collection('cashups').get();return qs.docs.map(d=>d.data())}return ls.json('fsn_cashups',[])},
-  async cuSave(cu,del){if(FB.on&&FB.user){const r=FB.db.collection('cashups').doc(cu.id);del?await r.delete():await r.set(cu)}else{let l=ls.json('fsn_cashups',[]);l=l.filter(x=>x.id!==cu.id);if(!del)l.push(cu);ls.set('fsn_cashups',JSON.stringify(l))}},
+  async cuSave(cu,del){if(!await Ask.yes(del?`Delete ${cu.staff}'s shift sheet for ${cu.date}?`:cu.status==='submitted'?`Submit ${cu.staff}'s ${String(cu.shift||'').toLowerCase()} shift sheet?`:cu.status==='checked'?'Mark this shift sheet as checked?':'Save this shift sheet?',[cu.date+' · '+(cu.shift||'')],del?'del':undefined))throw new Error('Cancelled');if(FB.on&&FB.user){const r=FB.db.collection('cashups').doc(cu.id);del?await r.delete():await r.set(cu)}else{let l=ls.json('fsn_cashups',[]);l=l.filter(x=>x.id!==cu.id);if(!del)l.push(cu);ls.set('fsn_cashups',JSON.stringify(l))}},
   cuCalc(cu){const N=v=>num(v),den=cu.den||{},E=cu.eft||{},r2=v=>Math.round(v*100)/100;
     const cash=r2(this.DEN.reduce((n,[k,v])=>n+(+den[k]||0)*v,0));
     const paid=r2((cu.paidOuts||[]).reduce((n,x)=>n+N(x.a),0));
@@ -5163,7 +5218,7 @@ const Admin={
     $$('[data-cued]',main).forEach(b=>b.onclick=()=>this.cuEdit(L.find(c=>c.id===b.dataset.cued)));
     $$('[data-cupr]',main).forEach(b=>b.onclick=()=>this.cuPrint(L.find(c=>c.id===b.dataset.cupr)));
     $$('[data-cuok]',main).forEach(b=>b.onclick=async()=>{const c=L.find(x=>x.id===b.dataset.cuok);c.status='checked';c.checkedBy=Profile.get().name;c.checkedAt=Date.now();await this.cuSave(c);Activity.add('cashup',`Checked ${c.staff}'s ${c.shift.toLowerCase()} shift sheet for ${c.date}`);this.savedPop('Shift sheet marked as checked');redraw()});
-    $$('[data-cudel]',main).forEach(b=>b.onclick=async()=>{const c=L.find(x=>x.id===b.dataset.cudel);if(!confirm(`Delete ${c.staff}'s shift sheet for ${c.date}?`))return;await this.cuSave(c,true);this._cu=L.filter(x=>x!==c);Activity.add('cashup',`Deleted shift sheet for ${c.date}`);this.savedPop('Shift sheet deleted');redraw()});
+    $$('[data-cudel]',main).forEach(b=>b.onclick=async()=>{const c=L.find(x=>x.id===b.dataset.cudel);if(!cfx(`Delete ${c.staff}'s shift sheet for ${c.date}?`))return;await this.cuSave(c,true);this._cu=L.filter(x=>x!==c);Activity.add('cashup',`Deleted shift sheet for ${c.date}`);this.savedPop('Shift sheet deleted');redraw()});
     $$('.cu-card .cu-h',main).forEach(h=>h.onclick=e=>{if(e.target.closest('button'))return;h.parentElement.classList.toggle('open')});
     this.countUp(main,anim);
   },
@@ -5221,7 +5276,7 @@ const Admin={
     $('[data-draft]',main).onclick=async()=>{if(await store()){Activity.add('cashup',`Saved a draft shift sheet (${cu.date}, ${cu.shift})`);this.savedPop('Draft saved')}};
     $('[data-cupv]',main).onclick=()=>this.cuPrint(cu);
     $('[data-submit]',main).onclick=async()=>{const k=this.cuCalc(cu);if(!String(cu.staff||'').trim())return toast('Enter the staff name.');if(!k.cash&&!confirm('No cash has been counted. Submit anyway?'))return;if(!k.z&&!confirm('Actual sales (Z report) is empty. Submit anyway?'))return;
-      const [sl]=this.cuState({...cu,status:'submitted'});if(!confirm(`Submit the ${cu.shift.toLowerCase()} shift sheet for ${cu.date}?\n\nBalance: ${sl}${sl!=='Balanced'?' '+money(Math.abs(k.diff)):''}`))return;
+      const [sl]=this.cuState({...cu,status:'submitted'});if(!cfx(`Submit the ${cu.shift.toLowerCase()} shift sheet for ${cu.date}?\n\nBalance: ${sl}${sl!=='Balanced'?' '+money(Math.abs(k.diff)):''}`))return;
       cu.submittedAt=Date.now();if(cu.status!=='checked')cu.status='submitted';if(!(await store()))return;
       Activity.add('cashup',`${cu.staff} closed the till (${cu.date}, ${cu.shift}) — actual sales ${money(k.z)}, ${sl}${sl!=='Balanced'?' '+money(Math.abs(k.diff)):''}`);
       this.savedPop(`Shift sheet submitted · ${sl}`);this.tSt.day=cu.date;this.tSt.month=cu.date.slice(0,7);this.drawTill(main,true)};
@@ -5298,7 +5353,7 @@ const Admin={
     $$('[data-dzfee]',main).forEach(i=>i.onchange=()=>{const a=A.find(x=>x.s!=='*'&&key(x.s,x.pc)===i.dataset.dzfee);if(a){a.fee=i.value;save(`Delivery fee for ${a.s} set to ${i.value?money(num(i.value)):'standard'}`,false)}});
     $$('[data-dzpc]',main).forEach(b=>b.onclick=()=>{const pc=b.dataset.dzpc,i=A.findIndex(a=>a.s==='*'&&a.pc===pc);if(i>-1){A.splice(i,1);save(`Removed whole postcode ${pc}`)}else{for(let j=A.length-1;j>=0;j--)if(A[j].pc===pc)A.splice(j,1);A.push({s:'*',pc,st:(R.find(r=>r.pc===pc)||{}).st||'',fee:''});save(`Allowed every suburb in ${pc}`)}});
     $$('[data-dzrm]',main).forEach(b=>b.onclick=()=>{const [s,pc]=b.dataset.dzrm.split('|'),i=A.findIndex(a=>a.s===s&&a.pc===pc);if(i>-1){A.splice(i,1);save(`Removed ${s==='*'?'postcode '+pc:s+' '+pc} from delivery`)}});
-    const clr=$('[data-dzclr]',main);clr&&(clr.onclick=()=>{if(!confirm('Remove every delivery area? Delivery will then be open to everywhere.'))return;A.splice(0);save('Cleared all delivery areas')});
+    const clr=$('[data-dzclr]',main);clr&&(clr.onclick=()=>{if(!cfx('Remove every delivery area? Delivery will then be open to everywhere.'))return;A.splice(0);save('Cleared all delivery areas')});
     const kmI=$('[data-dzkm]',main);kmI.oninput=()=>{st.km=+kmI.value;$('[data-dzkmv]',main).textContent=st.km+' km';const n=R.filter(r=>AU.km(r)<=st.km),nn=n.filter(r=>!isOn(r)).length;$('.dz-prev',main).innerHTML=`<b>${n.length}</b> suburbs within ${st.km} km · <b>${nn}</b> not yet allowed`;const ab=$('[data-dzadd]',main);ab.disabled=!nn;ab.innerHTML=`${icon('plus')} Allow these ${nn||''}`};
     $('[data-dzadd]',main).onclick=()=>{const add=R.filter(r=>AU.km(r)<=st.km&&!isOn(r));add.forEach(r=>A.push({s:r.s,pc:r.pc,st:r.st,fee:''}));save(`Allowed ${add.length} suburbs within ${st.km} km`);this.savedPop(`${add.length} suburbs added`)};
   },
@@ -5310,7 +5365,7 @@ const Admin={
     {id:'S2',name:'Milk & bread',items:'Milk, bread, eggs',days:[1,2,3,4,5,6],time:'08:00',freq:'weekly',start:t,delivery:'Same day',contact:'',phone:'',email:'',color:'#f59e0b',notes:'Example — tap Edit to change',active:true},
     {id:'S3',name:'Confectionery wholesaler',items:'Chocolate, lollies, chips',days:[3],time:'15:00',freq:'weekly',start:t,delivery:'Friday',contact:'',phone:'',email:'',color:'#db2777',notes:'Example — tap Edit to change',active:true},
     {id:'S4',name:'Ice supplier',items:'Bags of ice',days:[5],time:'12:00',freq:'fortnightly',start:t,delivery:'Saturday',contact:'',phone:'',email:'',color:'#14b8a6',notes:'Example — every second week',active:true}]},
-  supList(){let l=ls.json('fsn_suppliers',null);if(!l){l=this.supSeed();ls.set('fsn_suppliers',JSON.stringify(l))}return l},
+  supList(){return ls.json('fsn_suppliers',[])},
   supSave(l){ls.set('fsn_suppliers',JSON.stringify(l))},
   remList(){return ls.json('fsn_supreminders',[])},remSave(l){ls.set('fsn_supreminders',JSON.stringify(l))},
   oLog(){return ls.json('fsn_orderlog',{})},oLogSave(o){ls.set('fsn_orderlog',JSON.stringify(o))},
@@ -5352,11 +5407,11 @@ const Admin={
     $$('[data-done]',main).forEach(b=>b.onclick=()=>{const L=this.oLog(),k=b.dataset.done,[ds,id]=k.split('|');const x=this.dayTasks(ds).find(z=>z.k===k);if(L[k]){delete L[k];Activity.add('supplier',`Un-marked order: ${x.title} (${ds})`)}else{L[k]={by:Profile.get().name,at:Date.now()};Activity.add('supplier',`Ordered from ${x.title} for ${ds}${x.items?' — '+x.items:''}`);this.savedPop(`${x.title} marked as ordered`)}this.oLogSave(L);redraw()});
     $('[data-sadd]',main).onclick=()=>this.supEdit(null,redraw);
     $$('[data-sed]',main).forEach(b=>b.onclick=()=>this.supEdit(S.find(s=>s.id===b.dataset.sed),redraw));
-    $$('[data-sdel]',main).forEach(b=>b.onclick=()=>{const s=S.find(x=>x.id===b.dataset.sdel);if(!confirm(`Delete ${s.name}?`))return;this.supSave(S.filter(x=>x!==s));Activity.add('supplier',`Deleted supplier ${s.name}`);this.savedPop(`Deleted ${s.name}`);redraw()});
+    $$('[data-sdel]',main).forEach(b=>b.onclick=()=>{const s=S.find(x=>x.id===b.dataset.sdel);if(!cfx(`Delete ${s.name}?`))return;this.supSave(S.filter(x=>x!==s));Activity.add('supplier',`Deleted supplier ${s.name}`);this.savedPop(`Deleted ${s.name}`);redraw()});
     $('[data-rem]',main).onclick=()=>this.remEdit(null,redraw,st.day);
     $('[data-remday]',main).onclick=()=>this.remEdit(null,redraw,st.day);
     $$('[data-red]',main).forEach(b=>b.onclick=()=>this.remEdit(this.remList().find(r=>r.id===b.dataset.red),redraw));
-    $$('[data-rdel]',main).forEach(b=>b.onclick=()=>{const L=this.remList(),r=L.find(z=>z.id===b.dataset.rdel);if(!confirm('Delete this order?'))return;this.remSave(L.filter(z=>z!==r));Activity.add('supplier',`Deleted order ${r.title||''} (${r.date})`);this.savedPop('Order deleted');redraw()});
+    $$('[data-rdel]',main).forEach(b=>b.onclick=()=>{const L=this.remList(),r=L.find(z=>z.id===b.dataset.rdel);if(!cfx())return;this.remSave(L.filter(z=>z!==r));Activity.add('supplier',`Deleted order ${r.title||''} (${r.date})`);this.savedPop('Order deleted');redraw()});
   },
   supEdit(s,after){const isNew=!s,x=s?JSON.parse(JSON.stringify(s)):{id:'S'+Date.now().toString(36),name:'',items:'',days:[],time:'10:00',freq:'weekly',start:todayIso(),delivery:'',contact:'',phone:'',email:'',color:'#0ea5e9',notes:'',active:true};
     const m=this.modal(isNew?'New supplier':'Edit '+s.name,box=>{const I=(k,l,t='text',ph='')=>`<div class="adm-f"><label>${l}</label><input type="${t}" data-sk="${k}" value="${esc(x[k]||'')}" placeholder="${ph}"></div>`;
@@ -5384,7 +5439,7 @@ const Admin={
       $('[data-newsup]',box).oninput=e=>newName=e.target.value},null,`${isNew?'':`<button type="button" class="adm-btn danger" data-rdel2>${icon('trash')} Delete</button>`}<button type="button" class="adm-btn pri" data-rsave>${icon('save')} ${isNew?'Create order':'Save order'}</button>`);
     const d=$('[data-mx].pri',m.ov);d&&d.remove();
     const err=t=>{const e=$('[data-rerr]',m.ov);e.hidden=false;e.textContent=t;e.scrollIntoView({block:'nearest',behavior:'smooth'})};
-    const dl=$('[data-rdel2]',m.ov);dl&&(dl.onclick=()=>{if(!confirm('Delete this order?'))return;this.remSave(this.remList().filter(z=>z.id!==x.id));this.savedPop('Order deleted');m.close();after&&after()});
+    const dl=$('[data-rdel2]',m.ov);dl&&(dl.onclick=()=>{if(!cfx())return;this.remSave(this.remList().filter(z=>z.id!==x.id));this.savedPop('Order deleted');m.close();after&&after()});
     $('[data-rsave]',m.ov).onclick=()=>{
       if(x.sid==='__new'){if(!newName.trim())return err('Type the new supplier’s name.');const ns={id:'S'+Date.now().toString(36),name:newName.trim(),items:x.note||'',days:[],time:x.time,freq:'weekly',start:x.date,delivery:'',contact:'',phone:'',email:'',color:['#0ea5e9','#f59e0b','#db2777','#14b8a6','#7c3aed','#16a34a'][S.length%6],notes:'',active:true};this.supSave([...this.supList(),ns]);x.sid=ns.id;Activity.add('supplier',`Added supplier ${ns.name}`)}
       if(!x.sid&&!x.title.trim())return err('Choose a supplier (or type a title).');if(!x.date)return err('Pick the order date.');if(!x.note.trim())return err('Write what to order.');
@@ -5436,7 +5491,7 @@ const Admin={
   fSt:{range:'month',type:'',q:'',sort:'date',dir:-1,n:50},
   FCAT:{income:['In-store sales','Lotto commission','Parcel & postage','Wholesale','Services','Other income'],expense:['Stock purchase','Rent','Wages','Utilities','Supplies','Marketing','Bank & card fees','Insurance','Repairs','Other expense']},
   async finLoad(){if(FB.on&&FB.user){const qs=await FB.db.collection('finance').get();return qs.docs.map(d=>d.data())}return ls.json('fsn_finance',[])},
-  async finSave(e,del){if(FB.on&&FB.user){const r=FB.db.collection('finance').doc(e.id);del?await r.delete():await r.set(e)}else{let l=ls.json('fsn_finance',[]);l=l.filter(x=>x.id!==e.id);if(!del)l.push(e);ls.set('fsn_finance',JSON.stringify(l))}},
+  async finSave(e,del){if(!await Ask.yes(del?`Delete this ${e.type}: ${e.category} ${money(+e.amount)}?`:`Save ${e.type}: ${e.category} ${money(+e.amount)}?`,[e.desc||'',e.date||''].filter(Boolean),del?'del':undefined))throw new Error('Cancelled');if(FB.on&&FB.user){const r=FB.db.collection('finance').doc(e.id);del?await r.delete():await r.set(e)}else{let l=ls.json('fsn_finance',[]);l=l.filter(x=>x.id!==e.id);if(!del)l.push(e);ls.set('fsn_finance',JSON.stringify(l))}},
   async financeTab(main){main.innerHTML='<p class="hint">Loading finance…</p>';let o=[],f=[];try{let cu;[o,f,cu]=await Promise.all([this.loadOrders(),this.finLoad(),this.cuLoad()]);this._finCu=cu.filter(x=>x.status!=='draft')}catch(e){main.innerHTML=`<p class="adm-err">${esc(e.message)}</p>`;return}this._fin={o,f};this.drawFinance(main,true)},
   drawFinance(main,anim){
     const st=this.fSt,[a,b]=this.dateRange(st),{o,f}=this._fin,q=st.q.toLowerCase();
@@ -5461,7 +5516,7 @@ const Admin={
     const svg=$('.dc-fchart svg',main);svg&&$$('[data-m]',svg).forEach(g=>{const m=M[g.dataset.m];g.onmousemove=e=>{$$('[data-m]',svg).forEach(x=>x.classList.toggle('on',x===g));this.tip(e,`<b>${m.lf}</b><span style="color:#86efac">Income ${money(m.i)}</span><span style="color:#fca5a5">Expenses ${money(m.e)}</span><span>Profit ${money(m.i-m.e)}</span>`)};g.onmouseleave=()=>{g.classList.remove('on');this.untip()}});
     $$('[data-fadd]',main).forEach(b=>b.onclick=()=>this.finEntry({type:b.dataset.fadd},()=>redraw(true)));
     $$('[data-fed]',main).forEach(b=>b.onclick=()=>this.finEntry(f.find(x=>x.id===b.dataset.fed),()=>redraw()));
-    $$('[data-fdel]',main).forEach(b=>b.onclick=async()=>{const e=f.find(x=>x.id===b.dataset.fdel);if(!e||!confirm(`Delete this ${e.type}: ${e.category} ${money(+e.amount)}?`))return;await this.finSave(e,true);f.splice(f.indexOf(e),1);Activity.add('finance',`Deleted ${e.type} ${e.category} ${money(+e.amount)}`);redraw()});
+    $$('[data-fdel]',main).forEach(b=>b.onclick=async()=>{const e=f.find(x=>x.id===b.dataset.fdel);if(!e||!cfx(`Delete this ${e.type}: ${e.category} ${money(+e.amount)}?`))return;await this.finSave(e,true);f.splice(f.indexOf(e),1);Activity.add('finance',`Deleted ${e.type} ${e.category} ${money(+e.amount)}`);redraw()});
     $('[data-csv]',main).onclick=()=>this.csv([['Date','Type','Category','Description','Method','Amount']].concat(T.map(r=>[r.date,r.type,r.category,r.desc||'',r.method||'',(r.type==='expense'?-1:1)*(+r.amount)])),'finance');
   },
   finChart(M){const max=Math.max(...M.map(m=>Math.max(m.i,m.e)),0);if(!max)return this.noData('No income or expenses yet.');
@@ -5588,7 +5643,7 @@ const Admin={
           if(a==='up'&&i>0){[arr[i-1],arr[i]]=[arr[i],arr[i-1]];this.structural('move',`Moved "${nm(it)}" up in ${f.l}`);draw(i-1)}
           if(a==='down'&&i<arr.length-1){[arr[i+1],arr[i]]=[arr[i],arr[i+1]];this.structural('move',`Moved "${nm(it)}" down in ${f.l}`);draw(i+1)}
           if(a==='dup'){if(f.max&&arr.length>=f.max)return toast(`Maximum ${f.max}.`);arr.splice(i+1,0,clone(it));this.structural('product',`Duplicated "${nm(it)}" in ${f.l}`);draw(i+1)}
-          if(a==='del'&&confirm(`Delete "${nm(it)}"?`)){arr.splice(i,1);this.structural('delete',`Deleted "${nm(it)}" from ${f.l}`);draw()}});
+          if(a==='del'&&cfx(`Delete "${nm(it)}"?`)){arr.splice(i,1);this.structural('delete',`Deleted "${nm(it)}" from ${f.l}`);draw()}});
         list.appendChild(det);
       });
       $('[data-add]',w).onclick=()=>{const n=f.make();arr.push(n);this.structural('add',`Added "${nm(n)}" to ${f.l}`);draw(arr.length-1)};
@@ -5687,7 +5742,7 @@ service cloud.firestore {
       try{DB.last={};Cloud.last={};const n=await DB.seed(t=>stt.textContent=t);stt.textContent=`✓ Done — ${n} rows saved to the database.`;Activity.add('settings',`Uploaded ${n} rows from this browser to the database`)}catch(e){stt.textContent='Stopped: '+DB.why(e)}mg.disabled=false});
     $('[data-exp]',w).onclick=()=>{dl(new Blob([JSON.stringify(C,null,2)],{type:'application/json'}),'firestation-content-'+todayIso()+'.json');Activity.add('settings','Exported a content backup')};
     $('[data-imp]',w).onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(!d.brand||!d.hero)throw 0;C=withDefaults(merge(clone(BAKED),d));this.structural('import',`Imported content from ${file.name}`);this.renderTab()}catch(x){toast('That file is not a valid content export.')}};
-    $('[data-reset]',w).onclick=()=>{if(!confirm('Reset ALL content to the original version? This saves straight away.'))return;C=withDefaults(clone(BAKED));this.structural('reset','Reset all content to the original version');this.renderTab()};
+    $('[data-reset]',w).onclick=()=>{if(!cfx('Reset ALL content to the original version? This saves straight away.'))return;C=withDefaults(clone(BAKED));this.structural('reset','Reset all content to the original version');this.renderTab()};
     const ldi=$('[data-loadsecs]',w);if(ldi)ldi.onchange=()=>{const v=Math.max(1,Math.min(10,parseFloat(ldi.value)||2.5));ldi.value=v;ls.set(LS_LOADSECS,String(v));Activity.add('settings',`Set the login loading screen to ${v} seconds`)};
     const sp=$('[data-setpin]',w);if(sp)sp.onclick=()=>{const em=$('[data-lem]',w).value.trim(),v=$('[data-pin]',w).value,v2=$('[data-pin2]',w).value;if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter a valid email address.');if(v||v2){if(v.length<4)return toast('Password must be at least 4 characters.');if(v!==v2)return toast('The two passwords do not match.');ls.set(LS_PIN,v)}ls.set(LS_LOGIN_EMAIL,em);$('[data-pin]',w).value=$('[data-pin2]',w).value='';Activity.add('settings','Updated the staff login');this.savedPop('Staff login updated')};
     $('[data-fbsave]',w).onclick=async()=>{let cfg;try{const raw=$('[data-fbcfg]',w).value.trim().replace(/^[^{]*/,'').replace(/[^}]*$/,'');cfg=Function('"use strict";return ('+raw+')')();if(!cfg.apiKey||!cfg.projectId)throw 0}catch(x){return toast('Paste the config object that contains apiKey and projectId.',4000)}

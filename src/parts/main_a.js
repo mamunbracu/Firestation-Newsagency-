@@ -32,7 +32,7 @@ const esc=s=>escRaw(tok(s));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine=matchMedia('(pointer: fine)').matches;
-const ls={get(k,d=null){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v);if(typeof Cloud!=='undefined')Cloud.push(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}},json(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}};
+const ls={get(k,d=null){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){if(typeof Guard!=='undefined'&&Guard.wants(k,v))return Guard.hold(k,v);try{localStorage.setItem(k,v);if(typeof Cloud!=='undefined')Cloud.push(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}},json(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}};
 const BAKED=JSON.parse($('#site-data').textContent);
 const DEFAULTS={sidebar:{cardTitle:'Need something?',cardText:"Call ahead and we'll have it ready at the counter.",cardBtn:'Call the store',cardHref:'tel:+61293601250'},hours:{eyebrow:'Opening hours',title:'Open seven days.',text:'',special:[],note:''}};
 let C, gen=0;
@@ -123,3 +123,33 @@ function delAreas(){const s=C.shop.settings;if(!Array.isArray(s.areas)){s.areas=
 function delMatch(suburb,pc){suburb=String(suburb||'').trim().toLowerCase();pc=String(pc||'').trim();const A=delAreas();if(!A.length)return {ok:true,any:true};
   const a=A.find(x=>x.pc===pc&&(x.s==='*'||x.s.toLowerCase()===suburb))||null;return a?{ok:true,area:a}:{ok:false}}
 function delSummary(){const A=delAreas();if(!A.length)return 'all areas';const n=A.map(a=>a.s==='*'?a.pc:a.s);return n.slice(0,3).join(', ')+(n.length>3?` +${n.length-3} more`:'')}
+
+/* ---------------- Confirm every add / update / delete ---------------- */
+const Ask={q:Promise.resolve(),
+  kind(t){t=String(t||'');return /delet|remov|clear|reset|end all|cancel order/i.test(t)?'del':/\badd|new |creat|duplicat|import|allow/i.test(t)?'add':'upd'},
+  verb(t){return String(t||'').replace(/^(Deleted|Added|Updated|Removed|Allowed|Duplicated|Moved|Created|Cleared|Ended|Imported|Renamed|Edited|Changed|Turned|Set|Saved|Marked|Copied|Uploaded)\b/,m=>({Deleted:'Delete',Added:'Add',Updated:'Update',Removed:'Remove',Allowed:'Allow',Duplicated:'Duplicate',Moved:'Move',Created:'Create',Cleared:'Clear',Ended:'End',Imported:'Import',Renamed:'Rename',Edited:'Edit',Changed:'Change',Turned:'Turn',Set:'Set',Saved:'Save',Marked:'Mark',Copied:'Copy',Uploaded:'Upload'})[m])},
+  yes(title,lines=[],kind){title=this.verb(title);lines=lines.map(l=>this.verb(l));kind=kind||this.kind(title+' '+lines.join(' '));const run=()=>new Promise(res=>{
+      const K={add:['plus','#16a34a','Yes, add'],upd:['edit','#2563eb','Yes, save'],del:['trash','#dc2626','Yes, delete']}[kind];
+      const ov=document.createElement('div');ov.className='ask-ov';ov.innerHTML=`<div class="ask" role="alertdialog" aria-modal="true" style="--k:${K[1]}"><span class="ask-ic">${icon(K[0])}</span><h3>${esc(title)}</h3>${lines.length?`<ul>${lines.slice(0,8).map(l=>`<li>${esc(l)}</li>`).join('')}${lines.length>8?`<li>…and ${lines.length-8} more</li>`:''}</ul>`:''}<p>${FB.on?'This saves to the live database straight away.':'This saves on this device.'}</p><div class="ask-b"><button type="button" class="adm-btn" data-no>No, cancel</button><button type="button" class="adm-btn pri" data-yes>${K[2]}</button></div></div>`;
+      document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));const prev=document.activeElement;
+      const done=v=>{removeEventListener('keydown',kd,true);ov.classList.remove('on');setTimeout(()=>ov.remove(),200);try{prev&&prev.focus&&prev.focus({preventScroll:true})}catch(e){}res(v)};
+      const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}else if(e.key==='Enter'&&!e.target.matches('textarea')){e.preventDefault();e.stopPropagation();done(true)}};addEventListener('keydown',kd,true);
+      $('[data-yes]',ov).onclick=()=>done(true);$('[data-no]',ov).onclick=()=>done(false);ov.onclick=e=>{if(e.target===ov)done(false)};setTimeout(()=>$('[data-yes]',ov).focus(),60)});
+    const p=this.q.then(run);this.q=p.catch(()=>{});return p}
+};
+function cfx(){return true} /* old browser confirms — replaced by Ask */
+/* Back-office lists saved in the browser / database: ask before writing */
+const Guard={KEYS:{fsn_suppliers:['supplier','name'],fsn_supreminders:['supplier order','title'],fsn_orderlog:['supplier order tick',''],fsn_docs:['document','no']},busy:0,cap:null,
+  wants(k,v){if(this.busy||!this.KEYS[k])return false;try{return !!(Admin.root&&$('.adm-drawer',Admin.root))&&ls.get(k)!==v}catch(e){return false}},
+  describe(k,a,b){const [what,nf]=this.KEYS[k];let A,B;try{A=JSON.parse(a||'null')}catch(e){}try{B=JSON.parse(b||'null')}catch(e){}
+    const nm=x=>x&&(x[nf]||x.name||x.title||x.no||x.id)||'',L=[];
+    if(Array.isArray(B)||Array.isArray(A)){A=A||[];B=B||[];const ia=new Map(A.map(x=>[x.id,x])),ib=new Map(B.map(x=>[x.id,x]));
+      B.forEach(x=>{if(!ia.has(x.id))L.push(['add',`Add ${what}: ${nm(x)}`]);else if(JSON.stringify(ia.get(x.id))!==JSON.stringify(x))L.push(['upd',`Update ${what}: ${nm(x)}`])});A.forEach(x=>{if(!ib.has(x.id))L.push(['del',`Delete ${what}: ${nm(x)}`])})}
+    else{A=A||{};B=B||{};Object.keys(B).forEach(x=>{if(!(x in A))L.push(['add',`Mark ordered: ${x.replace('|',' · ')}`])});Object.keys(A).forEach(x=>{if(!(x in B))L.push(['del',`Undo ordered: ${x.replace('|',' · ')}`])})}
+    const kind=L.some(x=>x[0]==='del')?'del':L.every(x=>x[0]==='add')&&L.length?'add':'upd';
+    return {kind,title:L.length===1?L[0][1]+'?':`Save ${L.length||1} change${L.length===1?'':'s'} to ${what}s?`,lines:L.length>1?L.map(x=>x[1]):[]}},
+  hold(k,v){const d=this.describe(k,ls.get(k),v);const cap=this.cap=[];setTimeout(()=>{if(this.cap===cap)this.cap=null},0);
+    Ask.yes(d.title,d.lines,d.kind).then(ok=>{if(ok){this.busy++;try{ls.set(k,v)}finally{this.busy--}cap.forEach(([t,m,x])=>Activity.add(t,m,x));Admin.savedPop(d.title.replace(/\?$/,''))}else Admin.savedPop('Cancelled — nothing was changed',false);Admin.rerender()});return true}
+};
+
+addEventListener('unhandledrejection',e=>{if(e.reason&&e.reason.message==='Cancelled')e.preventDefault()});
