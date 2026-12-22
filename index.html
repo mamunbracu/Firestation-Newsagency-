@@ -4010,14 +4010,21 @@ const LiveSite={bc:null,pend:null,
 };
 
 /* ---------------- Busy: real "Saving… / Loading…" indicator for every database call ---------------- */
-const Busy={n:{save:0,load:0},t:null,el:null,
+const Busy={n:{save:0,load:0},t:null,el:null,warned:0,
   show(){if(!this.el){this.el=document.createElement('div');this.el.className='busy';document.body.appendChild(this.el)}const s=this.n.save,l=this.n.load;
     if(!s&&!l){clearTimeout(this.t);this.t=null;this.el.classList.remove('on');return}
-    this.el.innerHTML=`<span class="ac-sp"></span>${s?'Saving to the database…':'Loading from the database…'}`;if(!this.t&&!this.el.classList.contains('on'))this.t=setTimeout(()=>{this.t=null;if(this.n.save||this.n.load)this.el.classList.add('on')},260)},
-  track(p,k){if(!p||typeof p.then!=='function')return p;this.n[k]++;this.show();const end=()=>{this.n[k]=Math.max(0,this.n[k]-1);this.show()};p.then(end,end);return p}};
-function trackDB(o){if(!o||typeof o!=='object')return o;return new Proxy(o,{get(t,k){if(k==='__t')return t;const v=t[k];if(typeof v!=='function')return v;
+    this.el.innerHTML=`<span class="ac-sp"></span>${s?'Saving to the database…':'Loading from the database…'}`;if(!this.t&&!this.el.classList.contains('on'))this.t=setTimeout(()=>{this.t=null;if(this.n.save||this.n.load)this.el.classList.add('on')},s?300:700)},
+  track(p,k){if(!p||typeof p.then!=='function')return p;this.n[k]++;this.show();let done=false;
+    const end=()=>{if(done)return;done=true;clearTimeout(slow);this.n[k]=Math.max(0,this.n[k]-1);this.show()};
+    /* never leave the bar stuck: a database call that hasn't answered in 12 s is reported once, then hidden */
+    const slow=setTimeout(()=>{end();if(k==='save'){DB.set('offline','Waiting for the database — check the internet (an ad-blocker can also block it).');if(!this.warned){this.warned=1;toast('⚠ The database is not answering. Your change is kept and will be sent when the connection is back. If this keeps happening, turn off the ad-blocker for this site.',8000)}}},12000);
+    p.then(()=>{if(k==='save'&&DB.state==='offline'){DB.set('live');this.warned=0}end()},end);return p}};
+const QUIET_COLS=['activity','staff','counters'];
+function trackDB(o,col){if(!o||typeof o!=='object')return o;return new Proxy(o,{get(t,k){if(k==='__t')return t;const v=t[k];if(typeof v!=='function')return v;
   return (...a)=>{const r=v.apply(t,a.map(x=>x&&x.__t?x.__t:x));
-    if(['collection','doc','where','orderBy','limit','batch','startAfter'].includes(k))return trackDB(r);
+    if(k==='collection')return trackDB(r,a[0]);
+    if(['doc','where','orderBy','limit','batch','startAfter'].includes(k))return trackDB(r,col);
+    if(QUIET_COLS.includes(col))return r;
     if(['set','update','delete','commit','add'].includes(k))return Busy.track(r,'save');
     if(k==='get')return Busy.track(r,'load');return r}}})}
 /* ---------------- Roles: super admin · manager · staff ----------------
