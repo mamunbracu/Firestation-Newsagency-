@@ -20,12 +20,16 @@ suppliers and paperwork.
 
 ## 2. Connect the website
 
-1. Open the website → user icon → log in → **Admin → Data & publishing → Live mode (Firebase)**.
-2. Paste the config → **Connect Firebase** → sign in with the Firebase staff email + password.
-3. Press **Copy this browser's data to Firebase** — uploads content, finance, shift sheets, orders,
-   activity, suppliers, reminders, paperwork and document numbers. Safe to run twice.
-4. **Download website (index.html)** with *Include Firebase settings* ticked, and upload that file to your hosting /
-   GitHub. Every visitor now gets live mode.
+The project **firestation-newsagency** is already built into `index.html` (live mode is on for every visitor).
+After step 1 is finished:
+
+1. Open the website → user icon → sign in with the staff email you added in Firebase (e.g. `f@gmail.com`) and its password (6+ characters).
+2. **Admin → Data & publishing → Copy this browser's data to Firebase** — do this on the computer/browser where you have been editing,
+   so your products, prices, finance, shift sheets, suppliers and paperwork are uploaded. Safe to run twice.
+3. From then on every change saves to Firebase and shows instantly for every customer and staff device.
+
+If Firebase can't be reached (no internet, or setup not finished) the website still works from its built-in content,
+and online orders are kept in the customer's browser.
 
 ## 3. Database ("tables")
 

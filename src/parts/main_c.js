@@ -184,7 +184,7 @@ const Login3D={
           <div class="l3d-lockic">${icon('lock')}</div>
           <h2>Sign in</h2><p class="l3d-sub">Staff access to ${esc(C.brand.name)}</p>
           <form class="l3d-form" autocomplete="on" novalidate>
-            <label class="l3d-f"><span>Email address</span><span class="l3d-in">${icon('mail')}${fbMode?`<input type="email" name="email" required autocomplete="username" placeholder="you@example.com">`:`<input type="text" name="email" value="${esc(em)}" readonly tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-label="Staff email (fixed)" class="l3d-fixed"><span class="l3d-lockchip" title="Fixed staff email">${icon('check')}</span>`}</span></label>
+            <label class="l3d-f"><span>Email address</span><span class="l3d-in">${icon('mail')}${fbMode?`<input type="email" name="email" required autocomplete="username" placeholder="you@example.com" value="${esc(ls.get(LS_LOGIN_EMAIL)||'f@gmail.com')}">`:`<input type="text" name="email" value="${esc(em)}" readonly tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-label="Staff email (fixed)" class="l3d-fixed"><span class="l3d-lockchip" title="Fixed staff email">${icon('check')}</span>`}</span></label>
             <label class="l3d-f"><span>Password</span><span class="l3d-in">${icon('lock')}<input type="password" name="pw" required autocomplete="${fbMode?'current-password':'off'}" data-lpignore="true" placeholder="••••••••"><button type="button" class="l3d-eye" aria-label="Show password">${icon('eye')}</button></span><small class="l3d-caps" hidden>${icon('info')} Caps Lock is on</small></label>
             <div class="l3d-row"><label class="l3d-rem"><input type="checkbox" name="rem"><i></i>Keep me signed in</label><button type="button" class="l3d-forgot">Forgot password?</button></div>
             <div class="l3d-err" role="alert"></div>
@@ -217,7 +217,7 @@ const Login3D={
     f.onsubmit=async e=>{e.preventDefault();err.textContent='';if(!fbMode)f.email.value=Admin.loginEmail();const mail=f.email.value.trim(),pw=f.pw.value.trim();
       if(!/^\S+@\S+\.\S+$/.test(mail))return fail('Enter a valid email address.');if(!pw)return fail('Enter your password.');
       go.classList.add('busy');
-      if(fbMode){try{await FB.auth.signInWithEmailAndPassword(mail,pw);this.success()}catch(x){fail(x.message.replace('Firebase: ',''))}return}
+      if(fbMode){try{await FB.auth.signInWithEmailAndPassword(mail,pw);ls.set(LS_LOGIN_EMAIL,mail);this.success()}catch(x){fail(fbErr(x))}return}
       await new Promise(r=>setTimeout(r,450));
       if(mail.toLowerCase()===Admin.loginEmail().toLowerCase()&&pw===String(Admin.pin()).trim()){sessionStorage.setItem(SS_AUTH,'1');if(f.rem.checked)ls.set(LS_REMEMBER,'1');this.success()}
       else fail('That password is not right. Please try again.')};
@@ -324,7 +324,7 @@ const Admin={
     :`<p style="text-align:center">Enter the staff PIN to edit the website.</p><div class="pin-dots">${'<i></i>'.repeat(Math.max(4,this.pin().length))}</div><input type="password" name="pw" inputmode="numeric" aria-label="PIN" style="position:absolute;opacity:0;pointer-events:none;width:1px"><div class="adm-err" style="text-align:center"></div><div class="pin-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" data-k="del" aria-label="Delete">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" aria-label="Enter" style="background:var(--red);color:#fff;border-color:var(--red)">✓</button></div>`}</form>`;
     $('[data-x]',d).onclick=()=>this.close();
     const f=$('form',d),err=$('.adm-err',f);
-    if(fbMode){setTimeout(()=>f.email.focus(),300);f.onsubmit=async e=>{e.preventDefault();err.textContent='';try{await FB.auth.signInWithEmailAndPassword(f.email.value.trim(),f.pw.value)}catch(x){err.textContent=x.message.replace('Firebase: ','');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}};return}
+    if(fbMode){setTimeout(()=>f.email.focus(),300);f.onsubmit=async e=>{e.preventDefault();err.textContent='';try{await FB.auth.signInWithEmailAndPassword(f.email.value.trim(),f.pw.value)}catch(x){err.textContent=fbErr(x);f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}};return}
     let val='';const dots=$$('.pin-dots i',f),pinLen=this.pin().length;
     const paint=()=>dots.forEach((i,k)=>i.classList.toggle('on',k<val.length));
     const tryPin=()=>{if(val===this.pin()){sessionStorage.setItem(SS_AUTH,'1');this.authed=true;Activity.add('login',`Signed in with PIN`);this.renderPanel(d);renderPage()}else{err.textContent='Wrong PIN — try again.';const p=$('.pin-dots',f);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');val='';setTimeout(paint,250)}};

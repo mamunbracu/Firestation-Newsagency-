@@ -8,7 +8,8 @@
      (Admin → Data & publish) or by connecting Firebase for live editing.
    ===================================================================== */
 const PRISTINE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-const FIREBASE_CONFIG = null; /* e.g. {"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."} */
+const FIREBASE_CONFIG = {"apiKey":"AIzaSyAeuBao0cjRUNK4fmvBBdC4d-iyp_O5l0M","authDomain":"firestation-newsagency.firebaseapp.com","projectId":"firestation-newsagency","storageBucket":"firestation-newsagency.firebasestorage.app","messagingSenderId":"81973143780","appId":"1:81973143780:web:fafde75aa996f7f776a4f1"}; /* live mode (Firebase) — the apiKey is public by design; Firestore rules protect the data */
+function fbErr(x){const c=(x&&x.code)||'',M={'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No staff account with that email — add it in Firebase → Authentication → Users.','auth/invalid-email':'That email address doesn\'t look right.','auth/too-many-requests':'Too many tries — wait a few minutes, then try again.','auth/network-request-failed':'No internet connection — check the Wi-Fi and try again.','auth/operation-not-allowed':'Email/password sign-in is not switched on yet — Firebase → Authentication → Sign-in method → Email/Password → Enable.','auth/configuration-not-found':'Firebase sign-in is not set up yet — Firebase → Authentication → Get started → enable Email/Password.','auth/unauthorized-domain':'This web address is not allowed yet — Firebase → Authentication → Settings → Authorized domains → add '+location.hostname+'.','auth/user-disabled':'This staff account has been disabled.'};return M[c]||String((x&&x.message)||x).replace('Firebase: ','')}
 
 (function(){
 'use strict';
